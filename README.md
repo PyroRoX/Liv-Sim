@@ -16,6 +16,22 @@ Den här mappen är spelet paketerat som en installerbar webbapp (PWA). När den
 
 Tryck sedan på **Slå på notiser** längst ner i appen.
 
+## Molnsparning (samma människa på alla enheter)
+
+1. Gå till **console.firebase.google.com** och logga in med ett Google-konto. Klicka **Skapa ett projekt**, ge det ett namn (t.ex. `livet`) och klicka dig igenom. Google Analytics behövs inte.
+2. I menyn: **Build → Realtime Database → Skapa databas**. Välj plats **Europa (europe-west1)** och starta i **låst läge**.
+3. Öppna fliken **Regler**, ersätt allt med följande och tryck **Publicera**:
+
+```json
+{ "rules": { "saves": { "$kod": { ".read": true, ".write": true } } } }
+```
+
+4. Kopiera databasens adress längst upp under fliken **Data**. Den ser ut ungefär så här: `https://livet-1234-default-rtdb.europe-west1.firebasedatabase.app`
+5. Öppna appen → **Inställningar** → klistra in adressen under **Molnsparning** och tryck **Slå på molnsparning**.
+6. På nästa enhet: fyll i **samma adress och samma synkkod** och slå på. Appen frågar om du vill hämta människan från molnet.
+
+Appen sparar till molnet ungefär en gång i minuten och när du lämnar den. Synkkoden fungerar som ett lösenord: den som har både adressen och koden kan läsa och skriva din sparning, så dela den inte. Firebase är gratis i den här storleken.
+
 ## Bra att veta
 
 - **Notiser** skickas när din människa blir hungrig, trött eller ensam, när ett barn gråter och när ett val väntar. De fungerar medan appen är igång i bakgrunden. När telefonen stänger ner appen helt kommer inga notiser, men allt som hänt räknas ut och visas när du öppnar den igen. Notiser som kommer även när appen är helt stängd kräver en push-server.
