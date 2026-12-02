@@ -19,5 +19,5 @@ Tryck sedan på **Slå på notiser** längst ner i appen.
 ## Bra att veta
 
 - **Notiser** skickas när din människa blir hungrig, trött eller ensam, när ett barn gråter och när ett val väntar. De fungerar medan appen är igång i bakgrunden. När telefonen stänger ner appen helt kommer inga notiser, men allt som hänt räknas ut och visas när du öppnar den igen. Notiser som kommer även när appen är helt stängd kräver en push-server.
-- **Sparning** sker på enheten. Mobilen och datorn har alltså var sin människa.
+- **Sparning** sker på enheten. Vill du flytta din människa mellan dator och mobil: tryck **Flytta sparning** längst ner, kopiera koden och klistra in den på den andra enheten.
 - **Uppdatera spelet:** ladda upp en ny `index.html` på samma sätt. Ändra gärna `livet-v1` till `livet-v2` i `sw.js` samtidigt, så hämtar alla den nya versionen direkt.
