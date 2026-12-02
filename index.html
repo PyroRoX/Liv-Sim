@@ -26,6 +26,22 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 .scene{position:relative;border-radius:18px;background:#f3d9b1;box-shadow:0 10px 30px #0002}
 .scene{overflow-x:auto;scrollbar-width:thin}.scene svg{display:block;width:100%;height:auto}
 #ch{transition:transform 1.1s ease,opacity .6s}
+.phone{max-width:1240px;margin:auto;padding:16px max(4vw,14px) 30px}
+.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px;background:linear-gradient(160deg,light-dark(#fbe9d3,#2a221b),light-dark(#f3d9b8,#1f1a15));border-radius:24px;padding:20px 12px;max-width:560px;margin:0 auto}
+.apps[hidden]{display:none}
+.ai{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;min-height:0;cursor:pointer}
+.ic{position:relative;width:min(64px,17vw);aspect-ratio:1;border-radius:22%;display:grid;place-items:center;box-shadow:0 4px 10px #0003,inset 0 -3px 0 #0002;transition:transform .15s}
+.ic svg{width:56%;height:56%}
+.ai:active .ic{transform:scale(.92)}
+.al{font-size:12.5px;font-weight:700;line-height:1.1;text-align:center}
+.badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#d92d20;color:#fff;font:700 12px/22px Nunito,sans-serif;padding:0 6px;box-shadow:0 0 0 2px var(--bg)}
+#screens .card{display:none;max-width:760px;margin:0 auto}
+#screens .card.open{display:block;animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.appbar{display:flex;align-items:center;gap:10px;margin:-4px 0 12px}
+.appbar h2{margin:0}
+.back{min-height:40px;padding:4px 12px;border-radius:99px}
+@media(prefers-reduced-motion:reduce){#screens .card.open{animation:none}.ic{transition:none}}
 .kd{transition:transform 1.4s ease}
 @keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(40px)}}.snowf{animation:fall 6s linear infinite}@media(prefers-reduced-motion:reduce){.snowf{animation:none}}
 .steps{list-style:none;padding:0;margin:8px 0 12px}.steps li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:15px}.steps li i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;background:var(--track)}.steps li.ok i{background:var(--teal);color:#fff}.steps li.now{font-weight:700}.steps li.now i{background:var(--acc);color:#fff}.steps li.lock{color:var(--mute)}
@@ -224,11 +240,12 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
  <div id="ev" aria-live="polite"></div>
 </section>
 
-<section class="grid">
- <div class="card"><h2>Behov</h2><div id="needs"></div><div class="chips" id="moodlets"></div></div>
- <div class="card"><h2>Dagbok</h2><ol id="log"></ol></div>
- <div class="card"><h2>Mål och önskningar</h2><div id="goals"></div></div>
- <div class="card"><h2>Gör något</h2>
+<section class="phone"><nav class="apps" id="apps" aria-label="Appar"><button class="ai" data-open="behov"><span class="ic" style="background:#e2553f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#fff"/></svg><b class="badge" id="bd-behov" hidden></b></span><span class="al">Behov</span></button><button class="ai" data-open="gora"><span class="ic" style="background:#2f7f86"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l9 6-9 6z" fill="#fff"/></svg><b class="badge" id="bd-gora" hidden></b></span><span class="al">Gör något</span></button><button class="ai" data-open="dagbok"><span class="ic" style="background:#8a5432"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z" fill="#fff"/><path d="M9 8h6M9 11h6M9 14h4" stroke="#8a5432" stroke-width="1.6"/></svg><b class="badge" id="bd-dagbok" hidden></b></span><span class="al">Dagbok</span></button><button class="ai" data-open="mal"><span class="ic" style="background:#c9a227"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="#fff"/></svg><b class="badge" id="bd-mal" hidden></b></span><span class="al">Mål</span></button><button class="ai" data-open="hem"><span class="ic" style="background:#e0a33a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="#fff"/></svg><b class="badge" id="bd-hem" hidden></b></span><span class="al">Hem</span></button><button class="ai" data-open="profil"><span class="ic" style="background:#3a4a6b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#fff"/><path d="M4 20c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5z" fill="#fff"/></svg><b class="badge" id="bd-profil" hidden></b></span><span class="al">Profil</span></button><button class="ai" data-open="familj"><span class="ic" style="background:#7b4fa0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3" fill="#fff"/><circle cx="16" cy="9" r="2.4" fill="#fff"/><path d="M3 19c.6-3.6 3-5.6 5.5-5.6s4.9 2 5.5 5.6zM13.5 19c.4-2.6 1.6-4.3 3-4.3 1.6 0 3.2 1.4 3.5 4.3z" fill="#fff"/></svg><b class="badge" id="bd-familj" hidden></b></span><span class="al">Familj</span></button><button class="ai" data-open="installningar"><span class="ic" style="background:#6b7280"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><b class="badge" id="bd-installningar" hidden></b></span><span class="al">Inställningar</span></button></nav>
+<div id="screens">
+ <div class="card" id="app-behov"><h2>Behov</h2><div id="needs"></div><div class="chips" id="moodlets"></div></div>
+ <div class="card" id="app-dagbok"><h2>Dagbok</h2><ol id="log"></ol></div>
+ <div class="card" id="app-mal"><h2>Mål och önskningar</h2><div id="goals"></div></div>
+ <div class="card" id="app-gora"><h2>Gör något</h2>
   <div class="ctrl">
    <button id="auto" aria-pressed="true">Autopilot på</button>
    <select id="focus" aria-label="Fokus när behoven är fyllda">
@@ -240,10 +257,13 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
   </div>
   <div id="acts"></div>
  </div>
- <div class="card"><h2>Hem och inredning</h2><p class="sub" style="margin:-6px 0 12px">Bättre möbler ger större bonus och mer trivsel, men kostar mer. De finaste kräver ett större hem. Ett spel-dygn är ett levnadsår.</p><div id="home"></div><div id="shop"></div></div>
- <div class="card"><h2>Egenskaper och familj</h2><div id="skills"></div></div>
+ <div class="card" id="app-hem"><h2>Hem och inredning</h2><p class="sub" style="margin:-6px 0 12px">Bättre möbler ger större bonus och mer trivsel, men kostar mer. De finaste kräver ett större hem. Ett spel-dygn är ett levnadsår.</p><div id="home"></div><div id="shop"></div></div>
+ <div class="card" id="app-profil"><h2>Profil</h2><div id="skills"></div></div>
+ <div class="card" id="app-familj"><h2>Familj och vänner</h2><div id="family"></div></div>
+ <div class="card" id="app-installningar"><h2>Inställningar</h2><div class="foot" style="padding:0;flex-direction:column;align-items:flex-start"><span>Sparas i den här webbläsaren och lever vidare när sidan är stängd. 1× = riktig tid.</span><span class="row" style="margin:0"><button id="xfer">Flytta sparning</button><button id="notif" hidden>Slå på notiser</button><button id="reset">Börja om</button></span></div></div>
+</div>
 </section>
-<div class="foot"><span>Sparas i den här webbläsaren och lever vidare när sidan är stängd. 1× = riktig tid.</span><span class="row" style="margin:0"><button id="xfer">Flytta sparning</button><button id="notif" hidden>Slå på notiser</button><button id="reset">Börja om</button></span></div>
+
 
 <div class="modal" id="modal" hidden><div class="box" id="mbox"></div></div>
 
@@ -753,6 +773,7 @@ function renderKids(id,p){
 function render(){
  if(!S)return;
  const show=(i,v)=>{$(i).style.display=v?'':'none'};
+ badges();
  const m=mood(),h=hour();
  $('#nm').textContent=S.name;
  $('#clock').textContent=`${age()} år · ${hhmm(S.t)} · ${job()} · ${holiday()||season()}`;
@@ -814,12 +835,27 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  // egenskaper
  $('#skills').innerHTML=SK.map(([k,n])=>{const x=S.xp[k],l=lvl(x),lo=LV[l],hi=LV[l+1]||lo,pr=hi>lo?(x-lo)/(hi-lo)*100:100;return`<div class="sk"><b><span>${n}</span><span>Nivå ${l}</span></b><div class="bar"><i style="width:${pr}%"></i></div></div>`}).join('')
   +S.traits.map(t=>`<div class="trait"><b>${t}</b>${TRAITS[t].d}</div>`).join('')
-  +`<div class="trait"><b>Ålder</b>${age()} år · ${stage()}${S.gen>1?' · generation '+S.gen:''}</div>${S.sick?`<div class="trait"><b>Hälsa</b>${esc(S.name)} är ${ILL[S.sick.k].n} · ${fmtDur(S.sick.until-S.t)} kvar</div>`:''}<div class="trait"><b>Kärlek</b>${S.partner?'Bor med '+esc(S.partner):'Singel · relation '+Math.round(S.rel)+'/100'}</div>${S.pet?`<div class="trait"><b>Husdjur</b>Katten ${esc(S.pet)}</div>`:''}<div class="trait"><b>Barn</b>${S.kids.length?'':S.babyDue?'Väntar barn':'Inga än'}${S.babyDue&&S.kids.length?'Väntar ett till':''}</div>`+S.kids.map(kidCard).join('')
-  +(S.friends.length?`<p class="sub" style="margin:14px 0 4px;font-size:14px">Vänner och grannar</p>`+S.friends.slice().sort((a,b)=>b.rel-a.rel).map(f=>`<div class="need" style="grid-template-columns:minmax(0,1.2fr) 1fr 74px;margin:4px 0;font-size:14px"><span>${esc(f.n)} <span class="sub" style="font-size:12px">${f.k}</span></span><div class="bar"><i style="width:${f.rel}%"></i></div><span class="num" style="font-size:12px">${FRL(f.rel)}</span></div>`).join(''):'')
+  +`<div class="trait"><b>Ålder</b>${age()} år · ${stage()}${S.gen>1?' · generation '+S.gen:''}</div>${S.sick?`<div class="trait"><b>Hälsa</b>${esc(S.name)} är ${ILL[S.sick.k].n} · ${fmtDur(S.sick.until-S.t)} kvar</div>`:''}`
   +`<div class="trait"><b>Minne</b>${esc(S.mem)}</div><div class="trait"><b>Jobb</b>${job()} inom ${CAREERS[S.career].n.toLowerCase()} · lönen stiger med ${skn(CAREERS[S.career].sk[0]).toLowerCase()} och ${skn(CAREERS[S.career].sk[1]).toLowerCase()}</div>`;
+  $('#family').innerHTML=`<div class="trait"><b>Kärlek</b>${S.partner?'Bor med '+esc(S.partner):'Singel · relation '+Math.round(S.rel)+'/100'}</div>${S.pet?`<div class="trait"><b>Husdjur</b>Katten ${esc(S.pet)}</div>`:''}<div class="trait"><b>Barn</b>${S.kids.length?'':S.babyDue?'Väntar barn':'Inga än'}${S.babyDue&&S.kids.length?'Väntar ett till':''}</div>`+S.kids.map(kidCard).join('')
+  +(S.friends.length?`<p class="sub" style="margin:14px 0 4px;font-size:14px">Vänner och grannar</p>`+S.friends.slice().sort((a,b)=>b.rel-a.rel).map(f=>`<div class="need" style="grid-template-columns:minmax(0,1.2fr) 1fr 74px;margin:4px 0;font-size:14px"><span>${esc(f.n)} <span class="sub" style="font-size:12px">${f.k}</span></span><div class="bar"><i style="width:${f.rel}%"></i></div><span class="num" style="font-size:12px">${FRL(f.rel)}</span></div>`).join(''):'');
  if(S.log.length!==logLen||S.log[0]&&S.log[0].t!==render.lt){logLen=S.log.length;render.lt=S.log[0]&&S.log[0].t;$('#log').innerHTML=S.log.slice(0,60).map(e=>`<li><time>${stamp(e.t)}</time>${esc(e.s)}</li>`).join('')}
 }
 
+
+let openApp=null;
+function setApp(k){openApp=k;document.querySelectorAll('#screens .card').forEach(c=>c.classList.toggle('open',c.id==='app-'+k));$('#apps').hidden=!!k;
+ if(k==='dagbok'&&S)S.logSeen=S.log[0]?S.log[0].t:S.t;if(k){const c=$('#app-'+k);c&&c.scrollIntoView({block:'nearest',behavior:'smooth'})}else $('#apps').scrollIntoView({block:'nearest',behavior:'smooth'});render()}
+document.querySelectorAll('#screens .card').forEach(c=>{const h=c.querySelector('h2');const bar=document.createElement('div');bar.className='appbar';bar.innerHTML='<button class="back" aria-label="Tillbaka till appar">‹ Appar</button>';h.parentNode.insertBefore(bar,h);bar.appendChild(h);bar.querySelector('.back').onclick=()=>setApp(null)});
+$('#apps').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)setApp(b.dataset.open)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&openApp&&$('#modal').hidden)setApp(null)});
+function badges(){if(!S)return;const bd=(k,v)=>{const e=$('#bd-'+k);if(!e)return;e.hidden=!v;e.textContent=v===true?'!':v};
+ const low=NEEDS.some(N=>S.needs[N.k]<30)||homeKids().some(k=>k.hunger<30||k.att<25);bd('behov',low);
+ if(S.logSeen==null)S.logSeen=S.t;if(openApp==='dagbok'&&S.log[0])S.logSeen=S.log[0].t;const seen=S.logSeen;const un=S.log.filter(e=>e.t>seen).length;bd('dagbok',openApp==='dagbok'?0:un>9?'9+':un);
+ bd('mal',(!S.asp?true:0)||S.wishes.length);
+ bd('familj',homeKids().some(k=>k.hunger<30||k.att<25));
+ bd('hem',HOMES[S.home+1]&&S.money>=HOMES[S.home+1].p?true:0);
+ bd('gora',S.sick?true:0)}
 buildStatic();
 $('#acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;const k=b.dataset.a;if(k==='stop'){if(S.act)stopAct(true);S.idleUntil=S.t+30}else start(k,false);save();render()});
 $('#ev').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b||!S||S.dead||!S.events.length)return;resolve(0,+b.dataset.c,false);save();render()});
