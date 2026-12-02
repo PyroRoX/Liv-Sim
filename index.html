@@ -214,6 +214,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
     <g id="chb">
      <ellipse id="shd" cx="0" cy="2" rx="16" ry="4" fill="#0003"/>
      <rect id="legL" x="-9" y="-16" width="7" height="18" rx="3" fill="#36485a"/><rect id="legR" x="2" y="-16" width="7" height="18" rx="3" fill="#36485a"/>
+     <path id="skirt" d="M-13 -18H13L16 -4Q0 -1 -16 -4Z" style="fill:var(--shirt);display:none"/>
      <rect x="-13" y="-42" width="26" height="30" rx="11" style="fill:var(--shirt)"/>
      <rect x="-18" y="-38" width="7" height="20" rx="3.5" style="fill:var(--shirt)"/><rect id="armR" x="11" y="-38" width="7" height="20" rx="3.5" style="fill:var(--shirt)"/>
      <circle cx="0" cy="-56" r="15" style="fill:var(--skin)"/>
@@ -223,6 +224,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
      <g id="sickc" style="display:none" fill="#9bc47a" opacity=".6"><ellipse cx="-9" cy="-50" rx="3.4" ry="2.4"/><ellipse cx="9" cy="-50" rx="3.4" ry="2.4"/></g>
      <g id="lids" style="display:none;fill:var(--skin)"><rect x="-8" y="-59.5" width="6" height="3.4"/><rect x="2" y="-59.5" width="6" height="3.4"/></g>
      <path id="eyesC" style="display:none" d="M-7 -56q2 1.6 4 0M3 -56q2 1.6 4 0" stroke="#2b2118" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+     <path id="lash" style="display:none" d="M-7.6 -57.6l-2 -1.4M7.6 -57.6l2 -1.4" stroke="#2b2118" stroke-width="1.2" stroke-linecap="round"/>
      <path id="brows" d="M-8 -63L-3 -63M3 -63L8 -63" stroke="#2b2118" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>
      <path id="mouth" d="M-5 -49Q0 -45 5 -49" stroke="#2b2118" stroke-width="1.8" fill="none" stroke-linecap="round"/>
      <g id="p-paint" style="display:none"><ellipse cx="-17" cy="-23" rx="8" ry="5" fill="#e9d6b0"/><circle cx="-20" cy="-24" r="1.6" fill="#e2553f"/><circle cx="-16" cy="-26" r="1.6" fill="#2f7f86"/><circle cx="-13" cy="-23" r="1.6" fill="#e0a33a"/><path d="M15 -20L25 -42" stroke="#7b5236" stroke-width="2" stroke-linecap="round"/><circle cx="25.5" cy="-43" r="2.2" fill="#e2553f"/><circle cx="15" cy="-21" r="3.2" style="fill:var(--skin)"/></g>
@@ -312,7 +314,13 @@ const TRAITS={
  Kreativ:{d:'Målar med glöd',xp:{kreativitet:1.5}},
  Rastlös:{d:'Får tråkigt fort',rate:{fun:1.4}}};
 const MEMS=[{n:'Växte upp på en bondgård',xp:{styrka:180}},{n:'Var bokslukare som barn',xp:{intellekt:180}},{n:'Gick i teaterklubben',xp:{charm:180}},{n:'Gick kvällskurser i konst',xp:{kreativitet:180}},{n:'Hjälpte farmor i köket',xp:{matlagning:180}},{n:'Växte upp i en musikalisk familj',xp:{musik:180}}];
-const NAMES=['Alva','Elsa','Maja','Leo','Noah','Hugo','Saga','Ella','Liam','Vera','Otto','Iris'];
+const NAMES_K=['Alva','Elsa','Maja','Saga','Ella','Vera','Iris','Ebba','Alice','Stella','Linnea','Hanna','Sara','Nora','Wilma','Emma','Sofia','Julia','Moa','Astrid'];
+const NAMES_M=['Leo','Noah','Hugo','Liam','Otto','Elias','Axel','Oscar','William','Lucas','Gustav','Oskar','Johan','Erik','Viktor','Isak','Arvid','Sixten'];
+const NAMES=[...NAMES_K.slice(0,10),...NAMES_M.slice(0,10)];
+const guessG=n=>NAMES_K.includes(n)?'k':NAMES_M.includes(n)?'m':/a$/i.test(n||'')?'k':'m';
+const nameFor=(g,ex=[])=>pick1((g==='k'?NAMES_K.slice(0,10):NAMES_M.slice(0,10)).filter(x=>!ex.includes(x)));
+function gtx(t,g){g=g||(S&&S.look&&S.look.g);if(!g||typeof t!=='string')return t;const k=g==='k';return t.replace(/\bhens\b/g,k?'hennes':'hans').replace(/\bHens\b/g,k?'Hennes':'Hans').replace(/\bhen\b/g,k?'hon':'han').replace(/\bHen\b/g,k?'Hon':'Han')}
+function gOf(name){if(!S||!name)return null;const k=S.kids.find(k=>k.name===name);return k&&k.look?k.look.g:null}
 const A={
  eat:{n:'Laga mat',dur:30,fx:{hunger:2.3,bladder:-.2},xp:{matlagning:1},cost:35,p:'kitchen',full:'hunger'},
  guitar:{n:'Spela musik',dur:60,fx:{fun:1.2},xp:{musik:1},p:'sofa'},
@@ -367,7 +375,7 @@ const tripCost=t=>Math.round(t.p*(1+(S.partner?1:0)+homeKids().length*.5)*(t.dom
 
 /* ---- vänner ---- */
 const FRL=r=>r>=85?'Bästa vän':r>=60?'God vän':r>=30?'Vän':'Bekant';
-function newFriend(kind){const used=[S.name,S.partner,...S.kids.map(k=>k.name),...S.friends.map(f=>f.n)];const pool=['Gustav','Linnea','Oskar','Hanna','Johan','Sara','Erik','Nora','Ebba','Wilma','Viktor','Emma','Elias','Sofia','Axel','Julia','Isak','Moa'].filter(n=>!used.includes(n));if(!pool.length)return null;const f={n:pick1(pool),k:kind,rel:15,look:randLook(),best:false};S.friends.push(f);return f}
+function newFriend(kind){const used=[S.name,S.partner,...S.kids.map(k=>k.name),...S.friends.map(f=>f.n)];const pool=['Gustav','Linnea','Oskar','Hanna','Johan','Sara','Erik','Nora','Ebba','Wilma','Viktor','Emma','Elias','Sofia','Axel','Julia','Isak','Moa'].filter(n=>!used.includes(n));if(!pool.length)return null;const nn=pick1(pool);const f={n:nn,k:kind,rel:15,look:randLook(guessG(nn)),best:false};S.friends.push(f);return f}
 const topFriend=()=>S.friends.slice().sort((a,b)=>b.rel-a.rel)[0];
 const pickFriend=()=>S.friends.length?S.friends.slice().sort((a,b)=>a.rel-b.rel)[Math.random()<.6?0:rnd(S.friends.length)]:null;
 function friendGain(f,v){if(!f)return;const was=FRL(f.rel);f.rel=Math.min(100,f.rel+v);const now=FRL(f.rel);if(now!==was){log(`${f.n} är nu ${now.toLowerCase()} med ${S.name}.`);if(now==='Bästa vän'){addM('Har en bästa vän',8,2880)}}}
@@ -430,11 +438,12 @@ const HAIRS={kort:'M-15 -58Q-14 -74 0 -73Q15 -74 15 -58Q8 -66 -2 -64Q-10 -63 -15
  spretigt:'M-14 -60L-11 -72L-6 -66L-2 -76L2 -66L7 -74L9 -66L14 -70L15 -58Q8 -65 0 -65Q-8 -65 -14 -60Z',
  snaggat:'M-14.5 -60Q-12 -71 0 -71Q12 -71 14.5 -60Q8 -66 0 -66Q-8 -66 -14.5 -60Z'};
 const rnd=n=>Math.floor(Math.random()*n);
-const randLook=()=>({s:rnd(SKINS.length),h:rnd(HAIRC.length),st:pick1(Object.keys(HAIRS)),e:rnd(EYES.length),c:rnd(SHIRTS.length)});
+const HSTY={k:['långt','knut','lockigt','kort','långt'],m:['kort','snaggat','spretigt','lockigt','kort']};
+const randLook=g=>{g=g||(Math.random()<.5?'k':'m');return{g,s:rnd(SKINS.length),h:rnd(HAIRC.length),st:pick1(HSTY[g]),e:rnd(EYES.length),c:rnd(SHIRTS.length)}};
 function inheritLook(a,b){const pk=()=>Math.random()<.5?a:b;
- return{s:Math.random()<.6?clamp(Math.round((a.s+b.s)/2+(Math.random()-.5)),0,SKINS.length-1):pk().s,h:Math.random()<.1?rnd(HAIRC.length):pk().h,e:pk().e,st:pick1(Object.keys(HAIRS)),c:rnd(SHIRTS.length)}}
+ const g=Math.random()<.5?'k':'m';return{g,s:Math.random()<.6?clamp(Math.round((a.s+b.s)/2+(Math.random()-.5)),0,SKINS.length-1):pk().s,h:Math.random()<.1?rnd(HAIRC.length):pk().h,e:pk().e,st:pick1(HSTY[g]),c:rnd(SHIRTS.length)}}
 const hairCol=(L,ag)=>ag>=65?'#d9d4cc':ag>=55?'#8f8a84':HAIRC[L.h];
-function figure(L,ag){return`<ellipse cx="0" cy="2" rx="14" ry="4" fill="#0003"/><rect x="-8" y="-16" width="6" height="18" rx="3" fill="#36485a"/><rect x="2" y="-16" width="6" height="18" rx="3" fill="#36485a"/><rect x="-17" y="-38" width="7" height="20" rx="3.5" fill="${SHIRTS[L.c]}"/><rect x="10" y="-38" width="7" height="20" rx="3.5" fill="${SHIRTS[L.c]}"/><rect x="-12" y="-42" width="24" height="30" rx="11" fill="${SHIRTS[L.c]}"/><circle cx="0" cy="-56" r="15" fill="${SKINS[L.s]}"/><path d="${HAIRS[L.st]}" fill="${hairCol(L,ag)}"/><circle cx="-5" cy="-56" r="2" fill="${EYES[L.e]}"/><circle cx="5" cy="-56" r="2" fill="${EYES[L.e]}"/><path class="km" d="M-5 -49Q0 -45 5 -49" stroke="#2b2118" stroke-width="1.8" fill="none"/>`}
+function figure(L,ag){return`<ellipse cx="0" cy="2" rx="14" ry="4" fill="#0003"/><rect x="-8" y="-16" width="6" height="18" rx="3" fill="#36485a"/><rect x="2" y="-16" width="6" height="18" rx="3" fill="#36485a"/>${L.g==='k'?`<path d="M-12 -18H12L15 -5Q0 -2 -15 -5Z" fill="${SHIRTS[L.c]}"/>`:''}<rect x="-17" y="-38" width="7" height="20" rx="3.5" fill="${SHIRTS[L.c]}"/><rect x="10" y="-38" width="7" height="20" rx="3.5" fill="${SHIRTS[L.c]}"/><rect x="-12" y="-42" width="24" height="30" rx="11" fill="${SHIRTS[L.c]}"/><circle cx="0" cy="-56" r="15" fill="${SKINS[L.s]}"/><path d="${HAIRS[L.st]}" fill="${hairCol(L,ag)}"/>${L.g==='k'?'<path d="M-7.6 -57.6l-2 -1.4M7.6 -57.6l2 -1.4" stroke="#2b2118" stroke-width="1.2"/>':''}<circle cx="-5" cy="-56" r="2" fill="${EYES[L.e]}"/><circle cx="5" cy="-56" r="2" fill="${EYES[L.e]}"/><path class="km" d="M-5 -49Q0 -45 5 -49" stroke="#2b2118" stroke-width="1.8" fill="none"/>`}
 
 const kAge=k=>Math.floor((S.t-k.born)/1440);
 const kStage=k=>{const a=kAge(k);return a<3?'Bebis':a<13?'Barn':a<18?'Tonåring':'Vuxen'};
@@ -680,7 +689,7 @@ function resolve(i,c,auto){
  const q=S.events[i],e=EVM[q.id];if(!e){S.events.splice(i,1);return}
  S.events.splice(i,1);
  const r=e.o[c].f(S,q.x);
- log(`${auto?S.name+' väntade på svar och bestämde själv':'Du valde'}: ${e.o[c].t.toLowerCase()}. ${r}`)}
+ log(`${auto?S.name+' väntade på svar och bestämde själv':'Du valde'}: ${e.o[c].t.toLowerCase()}. ${r}`,gOf(q.x))}
 
 const POS={gym:[602,208],garden:[722,208],pool:[898,224],date:[200,208],bed:[92,132,1],bath:[150,206],kitchen:[245,206],desk:[338,206],sofa:[428,200],idle:[200,208],out:[200,208]};
 const JOBS=['Praktikant','Kontorsassistent','Handläggare','Projektledare','Chef'];
@@ -711,7 +720,7 @@ function music(on){clearInterval(mInt);mInt=null;if(!on)return;const c=ac();if(!
 function saveAU(){try{localStorage.setItem('livssim-audio',JSON.stringify(AU))}catch(e){}}
 
 function notify(t){try{if(bulk||!window.PWA||!S.notify||!document.hidden||Notification.permission!=='granted')return;navigator.serviceWorker.ready.then(r=>r.showNotification(S.name,{body:t,icon:'icon-192.png',badge:'icon-192.png',tag:'ls'+t.length})).catch(()=>{})}catch(e){}}
-function log(s){S.log.unshift({t:S.t,s});if(S.log.length>120)S.log.length=120}
+function log(s,g){s=gtx(s,g);S.log.unshift({t:S.t,s});if(S.log.length>120)S.log.length=120}
 function addM(t,v,dur){S.moodlets=S.moodlets.filter(x=>x.t!==t);S.moodlets.push({t,v,until:S.t+dur})}
 function gain(k,v){const b=lvl(S.xp[k]);S.xp[k]+=v;const a=lvl(S.xp[k]);if(a>b){const n=SK.find(s=>s[0]===k)[1];log(`${S.name} nådde nivå ${a} i ${n.toLowerCase()}!`);addM('Blev bättre på '+n.toLowerCase(),10,240);sfx('level');if(S.wishes)wish('lvl',k)}}
 
@@ -734,7 +743,7 @@ function stopAct(early){
  if(id==='work')log(early?`Gick hem tidigt från jobbet (+${Math.round(S.pay)} kr).`:`Jobbade ett pass som ${job().toLowerCase()} och tjänade ${Math.round(S.pay)} kr.`);
  if(!early){
   if(id==='date'){const g=(10+3*lvl(S.xp.charm))*moodMult()*(S.perks.charmig?1.5:1);S.rel=Math.min(100,S.rel+g);addM('Fin kväll',6,240);
-   if(S.rel>=100&&!S.partner){S.partner=pick1(NAMES.filter(x=>x!==S.name));S.plook=randLook();log(`${S.name} blev kär och ${S.partner} flyttade in!`);addM('Nyförälskad',12,2880)}
+   if(S.rel>=100&&!S.partner){{const pg=S.look.g==='k'?'m':'k';S.partner=nameFor(pg,[S.name]);S.plook=randLook(pg)}log(`${S.name} blev kär och ${S.partner} flyttade in!`);addM('Nyförälskad',12,2880)}
    else log(`${S.name} var på dejt. Relationen: ${Math.round(S.rel)}/100.`)}
   if(id==='kid'){S.babyDue=S.t+1440;log(`${S.name} och ${S.partner} väntar barn!`)}
   if(id==='play'||id==='kidpaint')addM('Familjemys',8,240);
@@ -797,7 +806,7 @@ function step(){
  if(S.kids.length)kidTick();
  if(S.t%60===0){evTick();wishTick();aspTick();if(!bulk)holidayTick();if(S.t%360===0)illCheck();if(S.sick&&S.t>=S.sick.until){log(`${S.name} är frisk igen.`);S.sick=null}}
  if(S.t%1440===0)midnight();
- if(S.babyDue&&S.t>=S.babyDue){const nm=pick1(NAMES.filter(x=>x!==S.name&&x!==S.partner&&!S.kids.some(k=>k.name===x)));S.kids.push({name:nm,born:S.t,col:KCOL[S.kids.length%3],look:inheritLook(S.look,S.plook||randLook())});initKid(S.kids[S.kids.length-1]);S.babyDue=0;log(`${S.name} och ${S.partner} fick ett barn: ${nm}!`);addM('Nybliven förälder',10,2880)}
+ if(S.babyDue&&S.t>=S.babyDue){const lk=inheritLook(S.look,S.plook||randLook());const nm=nameFor(lk.g,[S.name,S.partner,...S.kids.map(k=>k.name)])||pick1(NAMES);S.kids.push({name:nm,born:S.t,col:KCOL[S.kids.length%3],look:lk});initKid(S.kids[S.kids.length-1]);S.babyDue=0;log(`${S.name} och ${S.partner} fick ${lk.g==='k'?'en dotter':'en son'}: ${nm}!`);addM('Nybliven förälder',10,2880)}
  S.moodlets=S.moodlets.filter(x=>x.until>S.t);
  if(S.health<=0){S.health=0;S.dead=true;S.cause='health';S.act=null;log(`${S.name} dog, bara ${age()} år gammal.`);return}
  if(S.dead)return;
@@ -805,7 +814,7 @@ function step(){
 }
 
 function save(){if(S)S.savedAt=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(K));if(!s||s.v!==1)return null;const d={events:[],evLast:{},due:[],payMult:1,shifts:0,strain:0,pet:null,home:0,furn:{},rel:0,partner:null,kids:[],babyDue:0,age0:20,born:0,gen:1,cause:null};for(const k in d)if(s[k]===undefined)s[k]=d[k];if(s.own){const m={bed:'bed',fridge:'kitchen',shower:'shower',tv:'tv',books:'books',easel:'easel',phone:'phone',plant:'decor'};for(const o in s.own)if(m[o])s.furn[m[o]]=1;delete s.own}for(const k in FURN)if(s.furn[k]==null)s.furn[k]=0;s.look??={s:1,h:1,st:'kort',e:0,c:0};s.career??='kontor';s.asp??=null;s.aspStep??=0;s.aspDone??=false;s.lp??=0;s.perks??={};s.wishes??=[];s.stats??={sold:0,race:0,calls:0,earned:0};s.tree??=[];s.friends??=[];s.car??=0;s.married??=false;s.alarm??=false;s.retired??=false;s.saleUntil??=0;s.trip??=null;s.souv??=[];s.xp.matlagning??=0;s.xp.musik??=0;{const RN={Amir:'Gustav',Fatima:'Hanna',Ali:'Ebba',Adam:'Axel'};for(const f of s.friends)if(RN[f.n])f.n=RN[f.n]}s.sick??=null;s.lastHol??=null;if(s.partner&&!s.plook)s.plook=randLook();s.kids.forEach((k,i)=>{k.look??=inheritLook(s.look,s.plook||randLook());k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0;k.col??=KCOL[i%3]});return s}catch(e){return null}}
+function load(){try{const s=JSON.parse(localStorage.getItem(K));if(!s||s.v!==1)return null;const d={events:[],evLast:{},due:[],payMult:1,shifts:0,strain:0,pet:null,home:0,furn:{},rel:0,partner:null,kids:[],babyDue:0,age0:20,born:0,gen:1,cause:null};for(const k in d)if(s[k]===undefined)s[k]=d[k];if(s.own){const m={bed:'bed',fridge:'kitchen',shower:'shower',tv:'tv',books:'books',easel:'easel',phone:'phone',plant:'decor'};for(const o in s.own)if(m[o])s.furn[m[o]]=1;delete s.own}for(const k in FURN)if(s.furn[k]==null)s.furn[k]=0;s.look??={s:1,h:1,st:'kort',e:0,c:0};s.look.g??=guessG(s.name);if(s.plook)s.plook.g??=(s.look.g==='k'?'m':'k');(s.kids||[]).forEach(k=>{if(k.look)k.look.g??=guessG(k.name)});(s.friends||[]).forEach(f=>{if(f.look)f.look.g??=guessG(f.n)});s.career??='kontor';s.asp??=null;s.aspStep??=0;s.aspDone??=false;s.lp??=0;s.perks??={};s.wishes??=[];s.stats??={sold:0,race:0,calls:0,earned:0};s.tree??=[];s.friends??=[];s.car??=0;s.married??=false;s.alarm??=false;s.retired??=false;s.saleUntil??=0;s.trip??=null;s.souv??=[];s.xp.matlagning??=0;s.xp.musik??=0;{const RN={Amir:'Gustav',Fatima:'Hanna',Ali:'Ebba',Adam:'Axel'};for(const f of s.friends)if(RN[f.n])f.n=RN[f.n]}s.sick??=null;s.lastHol??=null;if(s.partner&&!s.plook)s.plook=randLook();s.kids.forEach((k,i)=>{k.look??=inheritLook(s.look,s.plook||randLook());k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0;k.col??=KCOL[i%3]});return s}catch(e){return null}}
 
 function roll(){
  const keys=Object.keys(TRAITS);let a,b;
@@ -837,7 +846,7 @@ function inherit(kid){
  if(kid.traits){[a,b]=kid.traits}else{a=pick1(P.traits);do{b=pick1(keys)}while(b===a||TRAITS[a].x===b)}
  const xp={};for(const [k] of SK)xp[k]=Math.round(P.xp[k]*.5);xp.intellekt+=kid.bonus||0;if(kid.up)for(const u in kid.up)xp[UPSK[u]]+=Math.round(kid.up[u]*6);
  newLife(kid.name,{traits:[a,b],mem:{n:`Växte upp hos ${P.name}${kid.up?' ('+(Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][1]>0?'mest '+UPN[Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][0]]:'lite uppfostran')+')':''}`,xp}},{t:P.t,money:Math.max(0,P.money)+250,gen:P.gen+1,age0:Math.max(18,kAge(kid)),look:kid.look,career:P.career,tree,home:P.home,furn:P.furn,log:P.log,pet:P.pet,focus:P.focus,speed:P.speed})}
-function modal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;paused=true}
+function modal(html){$('#mbox').innerHTML=gtx(html);$('#modal').hidden=false;paused=true}
 function closeModal(){$('#modal').hidden=true;paused=false;if(S)S.last=Date.now()}
 
 
@@ -862,11 +871,12 @@ function showIntro(){let i=0;const T=[['Välkommen hem!',`Det här är ${esc(S.n
   $('#in').onclick=()=>{if(i<T.length-1){i++;d()}else done()};if($('#ib'))$('#ib').onclick=()=>{i--;d()};if($('#is'))$('#is').onclick=done};d()}
 const introSeen=()=>{try{return localStorage.getItem('livssim-intro')==='1'}catch(e){return true}};
 function showCreate(){
- let asp=pick1(Object.keys(ASP)),r=roll(),nm=pick1(NAMES),sel=[...r.traits],mi=MEMS.findIndex(m=>m.n===r.mem.n),L=randLook(),car=pick1(Object.keys(CAREERS));
+ let asp=pick1(Object.keys(ASP)),r=roll(),sel=[...r.traits],mi=MEMS.findIndex(m=>m.n===r.mem.n),L=randLook(),nm=nameFor(L.g),car=pick1(Object.keys(CAREERS));
  const sw=(key,arr)=>`<div class="sw">${arr.map((c,i)=>`<button data-l="${key}" data-v="${i}" class="${L[key]===i?'on':''}" style="background:${c}" aria-label="Färg ${i+1}" aria-pressed="${L[key]===i}"></button>`).join('')}</div>`;
  const draw=()=>{
   const keys=Object.keys(TRAITS);
   modal(`<h2>Skapa en människa</h2>
+  <div class="tg" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><button data-gen="m" class="${L.g==='m'?'on':''}" aria-pressed="${L.g==='m'}"><b>Man</b></button><button data-gen="k" class="${L.g==='k'?'on':''}" aria-pressed="${L.g==='k'}"><b>Kvinna</b></button></div>
   <div class="cr"><svg viewBox="-34 -84 68 92" class="pv" aria-label="Förhandsvisning">${figure(L,22)}</svg><div style="flex:1">
   <label for="nameIn"><b>Namn</b></label><input id="nameIn" maxlength="16" value="${esc(nm)}">
   <p><b>Hudton</b></p>${sw('s',SKINS)}<p><b>Hårfärg</b></p>${sw('h',HAIRC)}</div></div>
@@ -884,12 +894,13 @@ function showCreate(){
   const keep=()=>{nm=$('#nameIn').value};
   const st=$('#mbox').scrollTop;const re=()=>{draw();$('#mbox').scrollTop=st};
   document.querySelectorAll('#mbox [data-l]').forEach(b=>b.onclick=()=>{keep();L[b.dataset.l]=+b.dataset.v;re()});
+  document.querySelectorAll('#mbox [data-gen]').forEach(b=>b.onclick=()=>{keep();const g=b.dataset.gen;if(L.g!==g){L.g=g;L.st=HSTY[g][0];if(guessG(nm)!==g)nm=nameFor(g)}re()});
   document.querySelectorAll('#mbox [data-st]').forEach(b=>b.onclick=()=>{keep();L.st=b.dataset.st;re()});
   document.querySelectorAll('#mbox [data-asp]').forEach(b=>b.onclick=()=>{keep();asp=b.dataset.asp;re()});
   document.querySelectorAll('#mbox [data-car]').forEach(b=>b.onclick=()=>{keep();car=b.dataset.car;re()});
   document.querySelectorAll('#mbox [data-t]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.t;sel=sel.includes(k)?sel.filter(x=>x!==k):[...sel,k];re()});
   document.querySelectorAll('#mbox [data-m]').forEach(b=>b.onclick=()=>{keep();mi=+b.dataset.m;re()});
-  $('#reroll').onclick=()=>{keep();r=roll();sel=[...r.traits];mi=MEMS.findIndex(m=>m.n===r.mem.n);L=randLook();car=pick1(Object.keys(CAREERS));re()};
+  $('#reroll').onclick=()=>{keep();r=roll();sel=[...r.traits];mi=MEMS.findIndex(m=>m.n===r.mem.n);L=randLook();nm=nameFor(L.g);car=pick1(Object.keys(CAREERS));re()};
   $('#go').onclick=()=>{if(sel.length<2)return;const v=$('#nameIn').value.trim()||pick1(NAMES);closeModal();newLife(v,{traits:sel,mem:MEMS[mi],look:{...L}},{career:car,asp});if(!introSeen())showIntro()}};
  draw()}
 function showDeath(){
@@ -967,19 +978,26 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  const id=S.act?S.act.id:null,a=id?A[id]:null,p=POS[a?a.p:'idle'];
  show('#poolfront',id==='pool');
  {const pl=a?a.p:'idle',scn=document.querySelector('.scene');if(pl!==render.pl&&scn&&scn.scrollWidth>scn.clientWidth+4){render.pl=pl;if(pl!=='out')scn.scrollTo({left:Math.max(0,p[0]/W*sc.clientWidth-scn.clientWidth/2),behavior:'smooth'})}else render.pl=pl}
- {const ch=$('#ch'),lp=render.cp||p;const dist=Math.hypot(p[0]-lp[0],p[1]-lp[1]);if(dist>2){const d=Math.min(3,Math.max(.5,dist/150));ch.style.transition=`transform ${d}s linear,opacity .6s`;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(a&&a.p==='out')){ch.classList.add('walking');clearTimeout(render.wt);render.wt=setTimeout(()=>ch.classList.remove('walking'),d*1000)}}render.cp=p;ch.style.transform=`translate(${p[0]}px,${p[1]}px)`;}
- $('#chb').setAttribute('transform',p[2]?'rotate(-90)':'');$('#chb').style.transform='';$('#shd').style.display=p[2]?'none':'';$('#cover').style.display=p[2]?'':'none';$('#cover').setAttribute('fill',S.furn.bed>2?'#c9a227':S.furn.bed>1?'#7b4fa0':'#e2553f');
+ {const ch=$('#ch'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,out=a&&a.p==='out',SB=[126,206];
+  const walk=to=>{const lp=render.cp||to;const dist=Math.hypot(to[0]-lp[0],to[1]-lp[1]);let d=0;if(dist>2){d=Math.min(3,Math.max(.5,dist/150));ch.style.transition=`transform ${d}s linear,opacity .6s`;if(!rm&&!out){ch.classList.add('walking');clearTimeout(render.wt);render.wt=setTimeout(()=>ch.classList.remove('walking'),d*1000)}}render.cp=to;ch.style.transform=`translate(${to[0]}px,${to[1]}px)`;return d};
+  const lie=on=>{$('#chb').setAttribute('transform',on?'rotate(-90)':'');$('#chb').style.transform='';$('#shd').style.display=on?'none':'';$('#cover').style.display=on?'':'none';render.lying=on};
+  if(p[2]){if(!render.lying&&!render.toBed){const d=walk(SB);render.toBed=true;clearTimeout(render.bt);render.bt=setTimeout(()=>{render.toBed=false;const aa=S&&S.act&&A[S.act.id];if(!aa||!POS[aa.p][2])return;clearTimeout(render.wt);ch.classList.remove('walking');ch.style.transition='transform .35s ease';render.cp=p;ch.style.transform=`translate(${p[0]}px,${p[1]}px)`;lie(true)},d*1000+80)}}
+  else{if(render.toBed){clearTimeout(render.bt);render.toBed=false}
+   if(render.lying){lie(false);ch.style.transition='none';render.cp=SB;ch.style.transform=`translate(${SB[0]}px,${SB[1]}px)`;if(ch.getBoundingClientRect)ch.getBoundingClientRect()}
+   walk(p)}
+  $('#cover').setAttribute('fill',S.furn.bed>2?'#c9a227':S.furn.bed>1?'#7b4fa0':'#e2553f')}
+
  $('#ch').style.opacity=a&&a.p==='out'?0:1;
  $('#away').setAttribute('opacity',a&&a.p==='out'?1:0);$('#awayt').textContent={work:'På jobbet',date:'På dejt',garden:'I trädgården',pool:'I poolen',gig:'På puben',trip:S.trip?'Semester: '+TRIPS.find(x=>x.k===S.trip).n:'På semester'}[id]||'På gymmet';
- $('#zz').setAttribute('opacity',id==='sleep'?1:0);
+ $('#zz').setAttribute('opacity',id==='sleep'&&render.lying?1:0);
  {const sl=id==='sleep',tired=!sl&&S.needs.energy<20,angry=S.moodlets.some(x=>/Bråk|Gräl|Osams|Uppbrott/.test(x.t)),sad=m<35;
- $('#eyes').style.opacity=sl?0:1;show('#eyesC',sl);show('#lids',tired);show('#blush',!sl&&m>=75&&!S.sick);show('#sickc',!!S.sick);
+ $('#eyes').style.opacity=sl?0:1;show('#skirt',S.look.g==='k');show('#lash',S.look.g==='k'&&!sl);show('#eyesC',sl);show('#lids',tired);show('#blush',!sl&&m>=75&&!S.sick);show('#sickc',!!S.sick);
  $('#brows').setAttribute('d',angry?'M-8 -64.5L-3 -62M3 -62L8 -64.5':sad||S.sick?'M-8 -62L-3 -64.5M3 -64.5L8 -62':m>=75?'M-8 -64Q-5.5 -65.5 -3 -64M3 -64Q5.5 -65.5 8 -64':'M-8 -63L-3 -63M3 -63L8 -63')}const PROP={guitar:'p-guitar',read:'book',paint:'p-paint',call:'p-call',drink:'p-drink',game:'p-game',eat:'p-eat',snack:'p-eat',homegym:'p-gym'};for(const g of ['p-guitar','book','p-paint','p-call','p-drink','p-game','p-eat','p-gym'])$('#'+g).style.display=PROP[id]===g?'':'none';$('#armR').style.display=id==='call'||id==='drink'?'none':'';$('#eyes').setAttribute('transform',id==='read'?'translate(0 1.5)':'');
  $('#tv').setAttribute('fill',id==='game'?'#7fd3e6':'#3b4a52');$('#tv2').setAttribute('fill',id==='game'?'#7fd3e6':'#3b4a52');
  const c=(m-50)/8;$('#mouth').setAttribute('d',`M-5 -49Q0 ${-49+c} 5 -49`);
  $('#status').innerHTML=S.dead?'':a?`${esc(S.name)}: ${a.n.toLowerCase()} <small>· ${fmtDur(S.act.left)} kvar</small>`:`${esc(S.name)} ${S.auto?'funderar på vad som ska göras':'står och väntar'} <small>${S.auto?'':'· autopilot är av'}</small>`;
  const ek=S.events.length?S.events.length+'|'+S.events[0].id+S.events[0].t:'';
- if(ek!==render.ek){render.ek=ek;const q=S.events[0],e=q&&EVM[q.id];$('#ev').innerHTML=e?`<div class="evc"><b class="h">Ett val väntar${S.events.length>1?' · '+S.events.length+' st':''}</b><p>${esc(e.t(S,q.x))}</p><div class="row">${e.o.map((o,i)=>`<button data-c="${i}"${i===0?' class="primary"':''}>${esc(o.t)}</button>`).join('')}</div></div>`:''}
+ if(ek!==render.ek){render.ek=ek;const q=S.events[0],e=q&&EVM[q.id];$('#ev').innerHTML=e?`<div class="evc"><b class="h">Ett val väntar${S.events.length>1?' · '+S.events.length+' st':''}</b><p>${esc(gtx(e.t(S,q.x),gOf(q.x)))}</p><div class="row">${e.o.map((o,i)=>`<button data-c="${i}"${i===0?' class="primary"':''}>${esc(o.t)}</button>`).join('')}</div></div>`:''}
  {const gk=JSON.stringify([S.asp,S.aspStep,S.aspDone,Math.floor(S.lp/50),S.perks,S.wishes.map(w=>w.t),S.dead]);
  if(gk!==render.gk){render.gk=gk;let h='';
   if(!S.asp)h=`<p class="sub" style="margin:0 0 8px">Välj ett livsmål för ${esc(S.name)}:</p><div class="tg">${Object.entries(ASP).map(([k,a])=>`<button data-asp2="${k}"><b>${a.n}</b><span>${a.d}</span></button>`).join('')}</div>`;
