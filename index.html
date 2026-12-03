@@ -344,7 +344,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
  <div class="card" id="app-familj"><h2>Familj och vänner</h2><div id="family"></div></div>
  <div class="card" id="app-pengar"><h2>Pengar och företag</h2><div id="econ"></div></div>
  <div class="card" id="app-resor"><h2>Bil och resor</h2><div id="travel"></div></div>
- <div class="card" id="app-installningar"><h2>Inställningar</h2><div class="foot" style="padding:0;flex-direction:column;align-items:flex-start"><span>Sparas i den här webbläsaren och lever vidare när sidan är stängd. 1× = riktig tid.</span><span class="row" style="margin:0"><button id="sfxb">Ljudeffekter</button><button id="musb">Musik</button><button id="xfer">Flytta sparning</button><button id="notif" hidden>Slå på notiser</button><button id="reset">Börja om</button></span></div><div id="cloudbox" hidden style="margin-top:16px;width:100%"><p style="margin:0 0 6px"><b>Molnsparning</b> <span class="sub">· samma människa på alla enheter</span></p>
+ <div class="card" id="app-installningar"><h2>Inställningar</h2><div class="foot" style="padding:0;flex-direction:column;align-items:flex-start"><span>Sparas i den här webbläsaren och lever vidare när sidan är stängd. 1× = riktig tid.</span><span class="row" style="margin:0"><button id="mgb">Minispel</button><button id="sfxb">Ljudeffekter</button><button id="musb">Musik</button><button id="xfer">Flytta sparning</button><button id="notif" hidden>Slå på notiser</button><button id="reset">Börja om</button></span></div><div id="cloudbox" hidden style="margin-top:16px;width:100%"><p style="margin:0 0 6px"><b>Molnsparning</b> <span class="sub">· samma människa på alla enheter</span></p>
 <label class="sub" for="clurl" style="font-size:14px">Adress till din Firebase-databas</label><input id="clurl" placeholder="https://ditt-projekt-default-rtdb.europe-west1.firebasedatabase.app" style="width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;margin:4px 0 8px">
 <label class="sub" for="clcode" style="font-size:14px">Synkkod (samma på alla dina enheter, håll den hemlig)</label><input id="clcode" style="width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;margin:4px 0 8px">
 <div class="row" style="margin-top:4px"><button id="clon">Slå på molnsparning</button><button id="clnow">Spara nu</button></div><p id="clmsg" class="sub" style="font-size:14px;margin:6px 0 0"></p></div></div>
@@ -940,6 +940,58 @@ function buyHome(mode){const N=HOMES[S.home+1];if(!N)return;
  if(mode==='cash'){if(S.money<N.p)return;S.money-=N.p}
  else{const down=Math.ceil(N.p*.15);if(S.money<down||maxLoan()<N.p-down)return;S.money-=down;const add=N.p-down;S.loan=S.loan?{orig:S.loan.rem+add,rem:S.loan.rem+add,paid:S.loan.paid||0}:{orig:add,rem:add,paid:0}}
  S.home++;sfx('coin');log(`${S.name} flyttade till ${N.n.toLowerCase()}${mode==='loan'?' med bolån':''}! Hyran är nu ${N.rent} kr per dygn.`);addM('Nyinflyttad',12,2880);addMem(`flyttade till ${N.n.toLowerCase()}`,6);react('good',[['Nytt hem!',true]],{icon:'heart',big:true});save();render()}
+
+/* ===== minispel ===== */
+const MGS=(()=>{let o={ask:true};try{Object.assign(o,JSON.parse(localStorage.getItem('livssim-mg')||'{}'))}catch(e){}return o})();
+const saveMG=()=>{try{localStorage.setItem('livssim-mg',JSON.stringify(MGS))}catch(e){}};
+const QUIZ={
+ kontor:()=>{const a=2+rnd(18),b=2+rnd(12),op=Math.random()<.5?'+':'×',r=op==='+'?a+b:a*b;const o=[r,r+1+rnd(4),Math.max(0,r-1-rnd(4))].sort(()=>Math.random()-.5);return{q:`${a} ${op} ${b} = ?`,o:o.map(String),c:o.indexOf(r)}},
+ vard:()=>{const P=[['Blå','#3d6fa8'],['Röd','#e2553f'],['Gul','#e0a33a'],['Grön','#5e9a58']];const i=rnd(4);const o=[...P].sort(()=>Math.random()-.5);return{q:`Patienten ska ha den ${P[i][0].toLowerCase()}a tabletten`,o:o.map(x=>`<span style="display:inline-block;width:22px;height:14px;border-radius:7px;background:${x[1]};vertical-align:middle;margin-right:6px"></span>${x[0]}`),c:o.indexOf(P[i]),html:1}},
+ tech:()=>{const ok=['let total = 0;','return result;','if (x > 10) {','console.log(data);','const list = [];','for (i = 0; i < n; i++)'],bad=['retrun result;','cosnt list = [];','if (x > 10 {','consol.log(data);','let total = 0'];const L=[...ok].sort(()=>Math.random()-.5).slice(0,3);const b=pick1(bad);const o=[...L,b].sort(()=>Math.random()-.5);return{q:'Vilken rad innehåller buggen?',o:o.map(x=>`<code style="font-size:13px">${esc(x)}</code>`),c:o.indexOf(b),html:1}},
+ konst:()=>{const M=[['Blå','Gul','Grön','#5e9a58'],['Röd','Blå','Lila','#7b4fa0'],['Röd','Gul','Orange','#e07b2a'],['Röd','Vit','Rosa','#f2a0b8'],['Svart','Vit','Grå','#9aa6ab']];const m=pick1(M);const all=[['Grön','#5e9a58'],['Lila','#7b4fa0'],['Orange','#e07b2a'],['Rosa','#f2a0b8'],['Grå','#9aa6ab']];const o=[all.find(x=>x[0]===m[2]),...all.filter(x=>x[0]!==m[2]).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);return{q:`${m[0]} + ${m[1]} blir…`,o:o.map(x=>`<span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${x[1]};vertical-align:middle;margin-right:6px"></span>${x[0]}`),c:o.findIndex(x=>x[0]===m[2]),html:1}}};
+function mgInfo(k){if(k==='eat')return{n:'Laga mat',g:'timing',d:'Tryck när markören är i det gröna fältet – hacka, krydda och stek.',L:['Hacka','Krydda','Stek']};
+ if(k==='guitar'||k==='gig')return{n:k==='gig'?'Spela på puben':'Spela musik',g:'rhythm',d:'Tryck på rätt sträng när tonen når den streckade linjen.'};
+ if(k==='garden')return{n:'Odla',g:'simon',d:'Plantorna lyser i en viss ordning. Vattna dem i samma ordning.'};
+ if(k==='gym'||k==='homegym')return{n:'Träna',g:'mash',d:'Tryck så snabbt du kan i 5 sekunder!'};
+ if(k==='work'){if(S.career==='idrott')return{n:'Träningsmatch',g:'timing',d:'Skjut när markören är i det gröna – tre skott mot mål.',L:['Skott 1','Skott 2','Skott 3']};
+  return{n:{kontor:'Kontorsdagen',vard:'Ronden på sjukhuset',tech:'Buggjakt',konst:'Färgblandning'}[S.career],g:'quiz',v:S.career,d:{kontor:'Räkna ut så många som möjligt på 20 sekunder.',vard:'Ge rätt tablett till varje patient – snabbt!',tech:'Hitta raden med buggen innan tiden tar slut.',konst:'Vilken färg blir det när man blandar?'}[S.career]}}
+ return null}
+let mgLoop=null;const mgStop=()=>{if(mgLoop){cancelAnimationFrame(mgLoop);mgLoop=null}clearInterval(mgStop.i);clearTimeout(mgStop.t)};
+function mgOffer(k){const I=mgInfo(k);if(!I||!MGS.ask)return;
+ modal(`<p class="sub" style="margin:0">Minispel · valfritt</p><h2>${I.n}</h2><p>${I.d}</p><p class="sub">Ett bra resultat ger bonus. Hoppar du över blir det ett vanligt resultat.</p><div class="row"><button class="primary" id="mgp">Spela</button><button id="mgs">Hoppa över</button></div>`);
+ $('#mgp').onclick=()=>mgRun(k,I);$('#mgs').onclick=()=>closeModal()}
+function mgRun(k,I){const box=$('#mbox');box.innerHTML=`<h2>${I.n}</h2><div id="mg" style="margin-top:10px"></div>`;const g=$('#mg');const done=q=>{mgStop();mgEnd(k,I,q)};
+ if(I.g==='timing'){let r=0,sc=0;const L=I.L;const round=()=>{const zw=20-r*3,zx=10+Math.random()*(80-zw),sp=.9+r*.45;let x=0,dir=1,last=performance.now();
+   g.innerHTML=`<p style="margin:0 0 8px;font-weight:700">${L[r]} <span class="sub">(${r+1}/${L.length})</span></p><div style="position:relative;height:34px;border-radius:17px;background:var(--track);overflow:hidden"><div style="position:absolute;left:${zx}%;width:${zw}%;top:0;bottom:0;background:#7aa86a"></div><div id="mk" style="position:absolute;top:2px;bottom:2px;width:6px;border-radius:3px;background:var(--ink)"></div></div><div class="row"><button class="primary" id="tap" style="flex:1;min-height:56px;font-size:18px">Tryck!</button></div>`;
+   const mk=$('#mk');const tick=t=>{const dt=(t-last)/1000;last=t;x+=dir*sp*60*dt;if(x>=100){x=100;dir=-1}if(x<=0){x=0;dir=1}mk.style.left=`calc(${x}% - 3px)`;mgLoop=requestAnimationFrame(tick)};mgLoop=requestAnimationFrame(tick);
+   $('#tap').onclick=()=>{mgStop();const c=x>=zx&&x<=zx+zw?1:(x>=zx-6&&x<=zx+zw+6?.5:0);sc+=c;sfx(c===1?'coin':c?'tap':'sad');g.insertAdjacentHTML('beforeend',`<p style="font-weight:700;color:${c===1?'#1f7a4f':c?'#b8860b':'#c0392b'}">${c===1?'Perfekt!':c?'Nästan!':'Miss!'}</p>`);r++;mgStop.t=setTimeout(()=>r<L.length?round():done(sc/L.length),650)}};round()}
+ else if(I.g==='rhythm'){const N=12,notes=Array.from({length:N},(_,i)=>({lane:rnd(3),t:900+i*620+rnd(160),hit:false,miss:false}));let hits=0;const t0=performance.now(),fall=1700;
+  g.innerHTML=`<div id="lanes" style="position:relative;height:240px;border-radius:14px;background:#2b2118;overflow:hidden">${[0,1,2].map(i=>`<div style="position:absolute;left:${i*33.33}%;width:33.33%;top:0;bottom:0;border-left:1px solid #4a3a2e"></div>`).join('')}<div style="position:absolute;left:0;right:0;top:82%;border-top:3px dashed #e0a33a"></div></div><div class="row">${[0,1,2].map(i=>`<button data-ln="${i}" style="flex:1;min-height:56px;font-size:18px;background:${['#e2553f','#2f7f86','#7b4fa0'][i]};color:#fff;border:0">♪</button>`).join('')}</div><p class="sub" id="rs">Träffar: 0</p>`;
+  const lanes=$('#lanes');const els=notes.map(n=>{const e=document.createElement('div');e.style.cssText=`position:absolute;left:calc(${n.lane*33.33+16.66}% - 14px);width:28px;height:28px;border-radius:50%;background:${['#e2553f','#2f7f86','#7b4fa0'][n.lane]};box-shadow:0 0 0 3px #fff3;display:none`;lanes.appendChild(e);return e});
+  const tick=t=>{const el=t-t0;notes.forEach((n,i)=>{const p=(el-(n.t-fall))/fall;const e=els[i];if(n.hit||p<0||p>1.15){e.style.display='none';if(p>1.08&&!n.hit&&!n.miss){n.miss=true}}else{e.style.display='';e.style.top=`calc(${p*82}% - 14px)`}});if(el>notes[N-1].t+500){done(hits/N);return}mgLoop=requestAnimationFrame(tick)};mgLoop=requestAnimationFrame(tick);
+  g.querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{const el=performance.now()-t0,ln=+b.dataset.ln;const n=notes.find(n=>!n.hit&&!n.miss&&n.lane===ln&&Math.abs(el-n.t)<230);if(n){n.hit=true;hits++;sfx('tap');$('#rs').textContent='Träffar: '+hits}else sfx('sad')})}
+ else if(I.g==='simon'){const P=['#e2553f','#e0a33a','#5e9a58','#3d6fa8'];let round=0,sc=0;
+  g.innerHTML=`<p id="sm" style="font-weight:700;margin:0 0 8px">Titta noga…</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${P.map((c,i)=>`<button data-pl="${i}" style="min-height:76px;border-radius:16px;background:${c};opacity:.45;border:0;font-size:26px;color:#fff">🌱</button>`).join('')}</div>`;
+  const btns=[...g.querySelectorAll('[data-pl]')];btns.forEach(b=>b.textContent='');const flash=i=>{btns[i].style.opacity=1;setTimeout(()=>btns[i].style.opacity=.45,380)};
+  const play=()=>{const len=3+round,seq=Array.from({length:len},()=>rnd(4));let i=0,pos=0,lock=true;$('#sm').textContent=`Runda ${round+1} av 3 – titta noga…`;
+   mgStop.i=setInterval(()=>{if(i<len){flash(seq[i]);sfx('tap');i++}else{clearInterval(mgStop.i);lock=false;$('#sm').textContent='Din tur – vattna i samma ordning!'}},620);
+   btns.forEach(b=>b.onclick=()=>{if(lock)return;const v=+b.dataset.pl;flash(v);if(v===seq[pos]){pos++;if(pos===len){lock=true;sc++;sfx('coin');round++;mgStop.t=setTimeout(()=>round<3?play():done(sc/3),600)}}else{lock=true;sfx('sad');$('#sm').textContent='Fel planta!';round++;mgStop.t=setTimeout(()=>round<3?play():done(sc/3),800)}})};play()}
+ else if(I.g==='mash'){let n=0,left=5,on=false;g.innerHTML=`<p style="font-size:42px;font-weight:700;text-align:center;margin:6px 0" id="mc">0</p><div style="height:14px;border-radius:7px;background:var(--track);overflow:hidden"><i id="mbar" style="display:block;height:100%;width:0;background:var(--teal)"></i></div><p class="sub" id="mt">5 sekunder</p><button class="primary" id="mbtn" style="width:100%;min-height:90px;font-size:22px">Lyft!</button>`;
+  $('#mbtn').onclick=()=>{if(!on&&left===5){on=true;mgStop.i=setInterval(()=>{left--;$('#mt').textContent=left+' sekunder';if(left<=0){done(Math.min(1,n/35))}},1000)}if(!on)return;n++;$('#mc').textContent=n;$('#mbar').style.width=Math.min(100,n/35*100)+'%'}}
+ else if(I.g==='quiz'){let i=0,sc=0,left=20;const N=6;g.innerHTML=`<p class="sub" id="qt" style="margin:0">20 sekunder kvar</p><div id="qq"></div>`;
+  mgStop.i=setInterval(()=>{left--;$('#qt').textContent=left+' sekunder kvar';if(left<=0)done(sc/N)},1000);
+  const ask=()=>{const Q=QUIZ[I.v]();$('#qq').innerHTML=`<p style="font-size:19px;font-weight:700;margin:10px 0">${esc(Q.q)} <span class="sub" style="font-size:14px">(${i+1}/${N})</span></p><div class="tg" style="grid-template-columns:1fr 1fr">${Q.o.map((o,j)=>`<button data-qa="${j}" style="min-height:52px;justify-content:center;align-items:center">${Q.html?o:esc(o)}</button>`).join('')}</div>`;
+   $('#qq').querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.qa===Q.c;if(ok){sc++;sfx('coin')}else sfx('sad');i++;if(i>=N)done(sc/N);else ask()})};ask()}}
+function mgEnd(k,I,q){const b=snap();const st=q>=.85?3:q>=.5?2:q>0?1:0;
+ if(k==='eat'){S.needs.hunger=clamp(S.needs.hunger+25*q);gain('matlagning',50*q);if(st>=2)addM(st===3?'Mästerkock för en dag':'Lyckad middag',st*3,360)}
+ else if(k==='guitar'){S.needs.fun=clamp(S.needs.fun+25*q);gain('musik',60*q);if(st===3)addM('Perfekt låt',8,360)}
+ else if(k==='gig'){S.gigBonus=1+q*.8;if(st===3)addM('Publiken jublade',8,480)}
+ else if(k==='garden'){const v=Math.round(80*q*(S.furn.garden||1));S.money+=v;S.stats.earned+=v;gain('kreativitet',30*q);if(st===3)addM('Rekordskörd',6,480)}
+ else if(k==='gym'||k==='homegym'){gain('styrka',70*q);S.needs.fun=clamp(S.needs.fun+10*q);if(st===3)addM('Nytt personbästa',8,480)}
+ else if(k==='work'){const base=Math.round((1.2+.12*carLv())*240*S.payMult*.35*q);S.money+=base;S.stats.earned+=base;const c=CAREERS[S.career].sk;gain(c[0],30*q);gain(c[1],30*q);if(st>=2)addM(st===3?'Stjärna på jobbet':'Bra dag på jobbet',st*3,720);S.mgBest=Math.max(S.mgBest||0,q)}
+ S.stats.mg=(S.stats.mg||0)+1;const ch=diffChips(b);
+ $('#mbox').innerHTML=`<h2>${['Prova igen nästa gång','Bra försök','Snyggt!','Perfekt!'][st]}</h2><p style="font-size:34px;letter-spacing:6px;margin:4px 0;color:#e0a33a">${'★'.repeat(st)}<span style="color:var(--track)">${'★'.repeat(3-st)}</span></p><p class="sub">Resultat ${Math.round(q*100)} %</p>${ch.length?`<div class="chips">${ch.map(c=>`<span class="chip ${c[1]?'pos':'neg'}">${esc(c[0])}</span>`).join('')}</div>`:'<p class="sub">Ingen bonus den här gången.</p>'}<div class="row"><button class="primary" id="mgok">Fortsätt</button></div>`;
+ $('#mgok').onclick=()=>{closeModal();react(st>=2?'good':'meh',ch,{big:st===3,icon:k==='guitar'||k==='gig'?'note':undefined})};save()}
 function chain(id,mins,x){S.chain=S.chain||[];S.chain.push({id,at:S.t+mins,x:x??null})}
 function evTick(){
  for(let i=(S.chain||[]).length-1;i>=0;i--){const c=S.chain[i];if(S.t>=c.at){S.chain.splice(i,1);const e=EVM[c.id];if(e&&(!e.v||e.v(S,c.x))){S.events.unshift({id:c.id,t:S.t,x:c.x,ch:1});sfx('event');notify('Följd av ett tidigare val: '+e.t(S,c.x))}}}
@@ -1143,7 +1195,7 @@ function stopAct(early){
   if(id==='dinner'){addM('Middag tillsammans',6,360);if(S.pa)S.pa.mood=clamp(S.pa.mood+5)}
   if(id==='eat'&&lvl(S.xp.matlagning)>=4)addM('Utsökt middag',6,240);
   if((id==='eat'||id==='snack'||id==='dinner')&&S.traits.includes('Glupsk'))addM('Matglädje',5,240);
-  if(id==='gig'){const pay=Math.round(120*lvl(S.xp.musik)*moodMult());S.money+=pay;S.stats.earned+=pay;addM('Applåder på puben',10,480);log(`${S.name} spelade på puben och fick ${pay} kr.`);react('good',[['+'+pay+' kr',true],['Applåder!',true]],{icon:'note'})}
+  if(id==='gig'){const pay=Math.round(120*lvl(S.xp.musik)*moodMult()*(S.gigBonus||1));S.gigBonus=1;S.money+=pay;S.stats.earned+=pay;addM('Applåder på puben',10,480);log(`${S.name} spelade på puben och fick ${pay} kr.`);react('good',[['+'+pay+' kr',true],['Applåder!',true]],{icon:'note'})}
   if((id==='garden'||id==='pool')&&S.wx&&['regn','åska'].includes(S.wx.k))addM('Blev dyblöt',-4,240);
   if(id==='garden'&&S.furn.garden>0){const v=30*S.furn.garden;S.money+=v;S.stats.earned+=v;if(Math.random()<.3)log(`${S.name} sålde grönsaker från trädgården för ${v} kr.`)}
   if(id==='trip'&&S.trip){const t=TRIPS.find(x=>x.k===S.trip);S.souv.unshift({n:t.n,a:age()});if(!S.souv.slice(1).some(x=>x.n===t.n))addMem(`reste till ${t.n}`,7);addM('Semesterminne från '+t.n,15,2880);log(`Vykort från ${t.n}: "${t.pc}"`);S.trip=null}
@@ -1244,7 +1296,7 @@ function inherit(kid){
  const xp={};for(const [k] of SK)xp[k]=Math.round(P.xp[k]*.5);xp.intellekt+=kid.bonus||0;if(kid.up)for(const u in kid.up)xp[UPSK[u]]+=Math.round(kid.up[u]*6);
  newLife(kid.name,{traits:[a,b],mem:{n:`Växte upp hos ${P.name}${kid.up?' ('+(Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][1]>0?'mest '+UPN[Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][0]]:'lite uppfostran')+')':''}`,xp}},{t:P.t,money:Math.max(0,P.money)+250,gen:P.gen+1,age0:Math.max(18,kAge(kid)),look:kid.look,career:P.career,tree,fam,sav:P.sav,fund:P.fund,loan:P.loan,biz:P.biz,home:P.home,furn:P.furn,log:P.log,pet:P.pet,focus:P.focus,speed:P.speed})}
 function modal(html){$('#mbox').innerHTML=gtx(html);$('#modal').hidden=false;paused=true}
-function closeModal(){$('#modal').hidden=true;paused=false;if(S)S.last=Date.now()}
+function closeModal(){if(typeof mgStop==='function')mgStop();$('#modal').hidden=true;paused=false;if(S)S.last=Date.now()}
 
 
 const CL=(()=>{let o={url:'',code:'',on:false,last:0};try{Object.assign(o,JSON.parse(localStorage.getItem('livssim-cloud')||'{}'))}catch(e){}if(!o.code)o.code=Array.from({length:12},()=>'abcdefghjkmnpqrstuvwxyz23456789'[rnd(31)]).join('');return o})();
@@ -1499,7 +1551,7 @@ function badges(){if(!S)return;const bd=(k,v)=>{const e=$('#bd-'+k);if(!e)return
  bd('hem',HOMES[S.home+1]&&S.money>=HOMES[S.home+1].p?true:0);
  bd('gora',S.sick?true:0)}
 buildStatic();
-$('#acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;ac();sfx('tap');const k=b.dataset.a;if(k==='stop'){if(S.act)stopAct(true);S.idleUntil=S.t+30}else start(k,false);save();render()});
+$('#acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;ac();sfx('tap');const k=b.dataset.a;if(k==='stop'){if(S.act)stopAct(true);S.idleUntil=S.t+30}else if(start(k,false)!==false&&S.act&&S.act.id===k)mgOffer(k);save();render()});
 $('#ev').addEventListener('click',e=>{if(e.target.closest('button[data-ok]')){lastRes=null;render();return}const b=e.target.closest('button[data-c]');if(!b||!S||S.dead||!S.events.length)return;{const q=S.events[0],e=EVM[q.id];if(b.disabled)return}resolve(0,+b.dataset.c,false);save();render()});
 $('#econ').addEventListener('click',e=>{const b=e.target.closest('button[data-ec]');if(!b||!S||S.dead)return;const c=b.dataset.ec;
  if(c.startsWith('sav+')){const v=+c.slice(4);if(S.money<v)return;S.money-=v;S.sav=(S.sav||0)+v}else if(c==='sav-'){S.money+=S.sav;S.sav=0}
@@ -1517,7 +1569,8 @@ $('#career').onchange=e=>{if(!S)return;const v=e.target.value;if(v===S.career)re
 $('#focus').onchange=e=>{if(!S)return;S.focus=e.target.value;save()};
 $('#speed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;S.speed=+b.dataset.s;acc=0;syncCtrl();save()});
 if(window.PWA&&'Notification' in window){const nb=$('#notif');nb.hidden=false;const upd=()=>{nb.textContent=S&&S.notify&&Notification.permission==='granted'?'Notiser på':'Slå på notiser'};upd();nb.onclick=async()=>{if(!S)return;try{const r=await Notification.requestPermission();S.notify=r==='granted'&&!S.notify?true:r==='granted'?!S.notify:false;save();upd()}catch(e){}}}
-{const up=()=>{$('#sfxb').textContent='Ljudeffekter: '+(AU.sfx?'på':'av');$('#musb').textContent='Musik: '+(AU.music?'på':'av');$('#sfxb').classList.toggle('on',AU.sfx);$('#musb').classList.toggle('on',AU.music)};up();
+{const um=()=>{$('#mgb').textContent='Minispel: '+(MGS.ask?'fråga':'av');$('#mgb').classList.toggle('on',MGS.ask)};um();$('#mgb').onclick=()=>{MGS.ask=!MGS.ask;saveMG();um()};
+ const up=()=>{$('#sfxb').textContent='Ljudeffekter: '+(AU.sfx?'på':'av');$('#musb').textContent='Musik: '+(AU.music?'på':'av');$('#sfxb').classList.toggle('on',AU.sfx);$('#musb').classList.toggle('on',AU.music)};up();
  $('#sfxb').onclick=()=>{AU.sfx=!AU.sfx;ac();saveAU();up();sfx('tap')};$('#musb').onclick=()=>{AU.music=!AU.music;saveAU();music(AU.music);up()};
  addEventListener('pointerdown',function f(){ac();if(AU.music)music(true);removeEventListener('pointerdown',f)},{once:true})}
 if(window.PWA){const cb=$('#cloudbox');cb.hidden=false;$('#clurl').value=CL.url;$('#clcode').value=CL.code;const up=()=>{$('#clon').textContent=CL.on?'Molnsparning: på':'Slå på molnsparning';$('#clon').classList.toggle('on',CL.on)};up();
