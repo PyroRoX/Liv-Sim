@@ -1233,11 +1233,17 @@ function edBar(){const eb=$('#editbar');eb.hidden=false;const its=Object.keys(IT
  const mov=ITEMS[edSel];
  eb.innerHTML=`<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Inredningsläge</h2><button class="primary" id="edok">Klar</button></div>
   <p class="sub" style="margin:6px 0 10px;font-size:14px">Tryck på något i rummet eller välj nedan. Dra möbler i bilden eller använd pilarna.</p>
+  <div id="ednav" hidden style="margin:0 0 10px"><p class="sub" style="margin:0 0 6px;font-size:14px">Visa del av hemmet</p><div class="row" style="margin:0;align-items:center;flex-wrap:nowrap"><button data-pan="-1" aria-label="Visa mer åt vänster" style="min-width:48px;font-size:18px">‹</button><div class="chips" style="margin:0;flex:1;justify-content:center">${EDROOMS.slice(0,S.home+1).map(r=>`<button data-room="${(r[1]+r[2])/2}" style="min-height:36px;padding:4px 12px;border-radius:99px">${r[0]}</button>`).join('')}</div><button data-pan="1" aria-label="Visa mer åt höger" style="min-width:48px;font-size:18px">›</button></div></div>
   <div class="chips" style="margin:0 0 10px">${chips.map(([k,n])=>`<button data-es="${k}" class="${k===edSel?'on':''}" style="min-height:36px;padding:4px 12px;border-radius:99px">${n}</button>`).join('')}</div>
   ${mov?`<div class="row" style="margin:0 0 10px;align-items:center"><button data-mv="-1" style="min-width:64px;font-size:20px" aria-label="Flytta vänster">◀</button><b style="flex:1;text-align:center">${mov.n}</b><button data-mv="1" style="min-width:64px;font-size:20px" aria-label="Flytta höger">▶</button></div>`:''}
   ${sw?`<p class="sub" style="margin:4px 0 6px;font-size:14px">${{wall:'Väggfärg',floor:'Golv',sofa:'Soffans färg',blanket:'Täckets färg',rug:'Mattans färg'}[colKey]}</p><div class="sw">${sw}</div>`:''}
   <div class="row" style="margin-top:12px"><button id="edreset">Återställ allt</button></div></div>`;
- document.querySelectorAll('#sc .it').forEach(e=>e.classList.toggle('sel',e.dataset.it===edSel))}
+ document.querySelectorAll('#sc .it').forEach(e=>e.classList.toggle('sel',e.dataset.it===edSel));requestAnimationFrame(edNav)}
+const EDROOMS=[['Vardagsrum',0,480],['Extrarum',480,640],['Trädgård',640,800],['Pool',800,960]];
+const scnEl=()=>document.querySelector('.scene');
+function edScrollTo(x,inst){const scn=scnEl();if(!scn)return;const W=render.W||480;scn.scrollTo({left:Math.max(0,x/W*scn.scrollWidth-scn.clientWidth/2),behavior:inst?'auto':'smooth'})}
+function edWhere(){const scn=scnEl(),W=render.W||480;if(!scn||scn.scrollWidth<=scn.clientWidth+4)return'';const cx=(scn.scrollLeft+scn.clientWidth/2)/scn.scrollWidth*W;const r=EDROOMS.find(r=>cx>=r[1]&&cx<r[2])||EDROOMS[0];return r[0]}
+function edNav(){const nv=$('#ednav');if(!nv)return;const scn=scnEl();const can=scn&&scn.scrollWidth>scn.clientWidth+4;nv.hidden=!can;if(!can)return;const w=edWhere();nv.querySelectorAll('[data-room]').forEach(b=>{const on=b.textContent===w;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const L=nv.querySelector('[data-pan="-1"]'),R=nv.querySelector('[data-pan="1"]');if(L)L.disabled=scn.scrollLeft<=2;if(R)R.disabled=scn.scrollLeft>=scn.scrollWidth-scn.clientWidth-2}
 function edMove(dir){const k=edSel;if(!ITEMS[k])return;let o=off(k);for(let st=4;st<=320;st+=4){const n=o+dir*st;if(layValid(k,n)){S.lay[k]=n;edChanged=true;break}if(ITEMS[k].b[0]+n<0||ITEMS[k].b[1]+n>480)break}applyLay();render()}
 function svgX(e){const sc=$('#sc'),pt=sc.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(sc.getScreenCTM().inverse()).x}
 
@@ -2070,10 +2076,11 @@ $('#econ').addEventListener('click',e=>{const b=e.target.closest('button[data-ec
  sfx('coin');save();render()});
 $('#edbtn').onclick=()=>edOpen();
 $('#editbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='edok')return edClose();if(b.id==='edreset'){S.lay={};S.deco={};edChanged=true;applyLay();render();edBar();return}
- if(b.dataset.es){edSel=b.dataset.es;edBar();return}if(b.dataset.mv){edMove(+b.dataset.mv);return}
+ if(b.dataset.es){edSel=b.dataset.es;edBar();if(ITEMS[edSel]){const I=ITEMS[edSel];edScrollTo((I.b[0]+I.b[1])/2+off(edSel))}return}if(b.dataset.pan){const scn=scnEl();scn.scrollBy({left:+b.dataset.pan*scn.clientWidth*.6,behavior:'smooth'});return}if(b.dataset.room){edScrollTo(+b.dataset.room);return}if(b.dataset.mv){edMove(+b.dataset.mv);return}
  if(b.dataset.dc){const[k,v]=b.dataset.dc.split(':');S.deco[k]=+v;if(k==='wall'&&+v===0)S.deco.wall=null;edChanged=true;applyLay();render.W=null;render();edBar()}});
 $('#sc').addEventListener('pointerdown',e=>{if(!render.edit)return;const it=e.target.closest('.it');if(!it)return;edSel=it.dataset.it;edBar();edDrag={k:edSel,x0:svgX(e),o0:off(edSel)};$('#sc').setPointerCapture(e.pointerId);e.preventDefault()});
-$('#sc').addEventListener('pointermove',e=>{if(!edDrag)return;const n=Math.round((edDrag.o0+svgX(e)-edDrag.x0)/4)*4;if(n!==off(edDrag.k)&&layValid(edDrag.k,n)){S.lay[edDrag.k]=n;edChanged=true;applyLay()}});
+scnEl().addEventListener('scroll',()=>{if(render.edit)edNav()},{passive:true});
+$('#sc').addEventListener('pointermove',e=>{if(!edDrag)return;{const scn=scnEl(),r=scn.getBoundingClientRect();if(e.clientX<r.left+40)scn.scrollLeft-=8;else if(e.clientX>r.right-40)scn.scrollLeft+=8}const n=Math.round((edDrag.o0+svgX(e)-edDrag.x0)/4)*4;if(n!==off(edDrag.k)&&layValid(edDrag.k,n)){S.lay[edDrag.k]=n;edChanged=true;applyLay()}});
 $('#sc').addEventListener('pointerup',()=>{if(edDrag){edDrag=null;render()}});
 $('#school').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;
  if(b.dataset.uni){S.edu.cur={k:b.dataset.uni,p:0};S.edu.csn+=12000;S.money+=4000;log(`${S.name} började plugga ${UNI[b.dataset.uni].n.toLowerCase()} med studielån.`);addMem(`började plugga ${UNI[b.dataset.uni].n.toLowerCase()}`,5);react('good',[['Student!',true],['+4 000 kr studiemedel',true]],{icon:'spark'})}
