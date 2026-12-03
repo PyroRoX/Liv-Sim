@@ -92,6 +92,12 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 .puff{transform-box:fill-box;transform-origin:center;animation:puff 2s ease-out forwards}@keyframes puff{0%{opacity:.7;transform:scale(.5)}100%{opacity:0;transform:translateY(-26px) scale(2.2)}}
 .drip{animation:drip 1s ease-in forwards}@keyframes drip{0%{opacity:.9}100%{opacity:0;transform:translateY(16px)}}
 @media(prefers-reduced-motion:reduce){.torso,#eyes,#ch [id^="p-"],#ch #chb,#ch #mouth{animation:none!important}}
+
+.cl1{animation:drift 70s linear infinite alternate}.cl2{animation:drift 50s linear infinite alternate-reverse}@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
+.rainf{animation:rain .45s linear infinite}@keyframes rain{from{transform:translate(0,0)}to{transform:translate(-6px,20px)}}
+#flash.on{animation:flash .7s ease}@keyframes flash{0%,100%{opacity:0}10%{opacity:.75}20%{opacity:.1}30%{opacity:.6}}
+.walker{transition:transform 14s linear}
+@media(prefers-reduced-motion:reduce){.cl1,.cl2,.rainf{animation:none}}
 .kd{transition:transform 1.4s ease}
 @keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(40px)}}.snowf{animation:fall 6s linear infinite}@media(prefers-reduced-motion:reduce){.snowf{animation:none}}
 .steps{list-style:none;padding:0;margin:8px 0 12px}.steps li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:15px}.steps li i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;background:var(--track)}.steps li.ok i{background:var(--teal);color:#fff}.steps li.now{font-weight:700}.steps li.now i{background:var(--acc);color:#fff}.steps li.lock{color:var(--mute)}
@@ -210,6 +216,17 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
    <g id="stars" fill="#fff"><circle cx="205" cy="45" r="1.4"/><circle cx="240" cy="40" r="1"/><circle cx="257" cy="62" r="1.3"/><circle cx="218" cy="74" r="1"/><circle cx="250" cy="52" r="5" fill="#f4eccd"/></g>
    <g id="d-snow" style="display:none" fill="#fff"><g class="snowf"><circle cx="200" cy="40" r="1.6"/><circle cx="215" cy="60" r="1.2"/><circle cx="238" cy="45" r="1.5"/><circle cx="255" cy="70" r="1.2"/><circle cx="262" cy="38" r="1"/><circle cx="208" cy="82" r="1.4"/><circle cx="246" cy="88" r="1.1"/>
     <circle cx="660" cy="30" r="2"/><circle cx="700" cy="70" r="1.6"/><circle cx="740" cy="20" r="1.8"/><circle cx="780" cy="90" r="1.5"/><circle cx="820" cy="40" r="2"/><circle cx="860" cy="80" r="1.6"/><circle cx="900" cy="25" r="1.8"/><circle cx="940" cy="65" r="1.5"/><circle cx="532" cy="50" r="1.3"/><circle cx="556" cy="66" r="1.2"/></g></g>
+   <clipPath id="skyclip"><rect x="192" y="32" width="76" height="64"/><rect x="524" y="38" width="40" height="36"/><rect x="640" y="0" width="160" height="150"/><rect x="800" y="0" width="160" height="120"/></clipPath>
+   <g id="wx" clip-path="url(#skyclip)" pointer-events="none">
+    <circle id="wsun" cx="250" cy="48" r="9" fill="#ffd25a" style="display:none"/><circle id="wsun2" cx="760" cy="34" r="14" fill="#ffd25a" style="display:none"/>
+    <rect id="wtint" width="960" height="172" fill="#56606b" opacity="0"/>
+    <g id="wstreet"><rect x="192" y="84" width="76" height="12" fill="#9fb3c2" opacity=".55"/><path d="M196 84v-8h8v8M210 84v-12h10v12M226 84v-6h8v6M240 84v-10h12v10M256 84v-7h9v7" fill="#7f95a6" opacity=".7"/></g>
+    <g id="wwalk"></g>
+    <g id="wclouds" style="display:none"><g class="cl1"><ellipse cx="200" cy="44" rx="16" ry="7" fill="#eef2f5"/><ellipse cx="212" cy="40" rx="11" ry="8" fill="#eef2f5"/></g><g class="cl2"><ellipse cx="240" cy="62" rx="14" ry="6" fill="#e3e8ec"/><ellipse cx="250" cy="58" rx="9" ry="7" fill="#e3e8ec"/></g>
+     <g class="cl1"><ellipse cx="680" cy="30" rx="26" ry="10" fill="#eef2f5"/><ellipse cx="698" cy="24" rx="16" ry="11" fill="#eef2f5"/></g><g class="cl2"><ellipse cx="860" cy="40" rx="24" ry="9" fill="#e3e8ec"/><ellipse cx="876" cy="34" rx="14" ry="10" fill="#e3e8ec"/></g></g>
+    <g id="wrain" style="display:none" stroke="#a9c7e6" stroke-width="1.2" opacity=".85"><g class="rainf"><path d="M196 -20l-3 9"/><path d="M196 0l-3 9"/><path d="M196 20l-3 9"/><path d="M196 40l-3 9"/><path d="M196 60l-3 9"/><path d="M196 80l-3 9"/><path d="M196 100l-3 9"/><path d="M196 120l-3 9"/><path d="M196 140l-3 9"/><path d="M205 -20l-3 9"/><path d="M205 0l-3 9"/><path d="M205 20l-3 9"/><path d="M205 40l-3 9"/><path d="M205 60l-3 9"/><path d="M205 80l-3 9"/><path d="M205 100l-3 9"/><path d="M205 120l-3 9"/><path d="M205 140l-3 9"/><path d="M214 -20l-3 9"/><path d="M214 0l-3 9"/><path d="M214 20l-3 9"/><path d="M214 40l-3 9"/><path d="M214 60l-3 9"/><path d="M214 80l-3 9"/><path d="M214 100l-3 9"/><path d="M214 120l-3 9"/><path d="M214 140l-3 9"/><path d="M223 -20l-3 9"/><path d="M223 0l-3 9"/><path d="M223 20l-3 9"/><path d="M223 40l-3 9"/><path d="M223 60l-3 9"/><path d="M223 80l-3 9"/><path d="M223 100l-3 9"/><path d="M223 120l-3 9"/><path d="M223 140l-3 9"/><path d="M232 -20l-3 9"/><path d="M232 0l-3 9"/><path d="M232 20l-3 9"/><path d="M232 40l-3 9"/><path d="M232 60l-3 9"/><path d="M232 80l-3 9"/><path d="M232 100l-3 9"/><path d="M232 120l-3 9"/><path d="M232 140l-3 9"/><path d="M241 -20l-3 9"/><path d="M241 0l-3 9"/><path d="M241 20l-3 9"/><path d="M241 40l-3 9"/><path d="M241 60l-3 9"/><path d="M241 80l-3 9"/><path d="M241 100l-3 9"/><path d="M241 120l-3 9"/><path d="M241 140l-3 9"/><path d="M250 -20l-3 9"/><path d="M250 0l-3 9"/><path d="M250 20l-3 9"/><path d="M250 40l-3 9"/><path d="M250 60l-3 9"/><path d="M250 80l-3 9"/><path d="M250 100l-3 9"/><path d="M250 120l-3 9"/><path d="M250 140l-3 9"/><path d="M259 -20l-3 9"/><path d="M259 0l-3 9"/><path d="M259 20l-3 9"/><path d="M259 40l-3 9"/><path d="M259 60l-3 9"/><path d="M259 80l-3 9"/><path d="M259 100l-3 9"/><path d="M259 120l-3 9"/><path d="M259 140l-3 9"/><path d="M528 -20l-3 9"/><path d="M528 0l-3 9"/><path d="M528 20l-3 9"/><path d="M528 40l-3 9"/><path d="M528 60l-3 9"/><path d="M528 80l-3 9"/><path d="M528 100l-3 9"/><path d="M528 120l-3 9"/><path d="M528 140l-3 9"/><path d="M537 -20l-3 9"/><path d="M537 0l-3 9"/><path d="M537 20l-3 9"/><path d="M537 40l-3 9"/><path d="M537 60l-3 9"/><path d="M537 80l-3 9"/><path d="M537 100l-3 9"/><path d="M537 120l-3 9"/><path d="M537 140l-3 9"/><path d="M546 -20l-3 9"/><path d="M546 0l-3 9"/><path d="M546 20l-3 9"/><path d="M546 40l-3 9"/><path d="M546 60l-3 9"/><path d="M546 80l-3 9"/><path d="M546 100l-3 9"/><path d="M546 120l-3 9"/><path d="M546 140l-3 9"/><path d="M555 -20l-3 9"/><path d="M555 0l-3 9"/><path d="M555 20l-3 9"/><path d="M555 40l-3 9"/><path d="M555 60l-3 9"/><path d="M555 80l-3 9"/><path d="M555 100l-3 9"/><path d="M555 120l-3 9"/><path d="M555 140l-3 9"/><path d="M646 -20l-3 9"/><path d="M646 0l-3 9"/><path d="M646 20l-3 9"/><path d="M646 40l-3 9"/><path d="M646 60l-3 9"/><path d="M646 80l-3 9"/><path d="M646 100l-3 9"/><path d="M646 120l-3 9"/><path d="M646 140l-3 9"/><path d="M658 -20l-3 9"/><path d="M658 0l-3 9"/><path d="M658 20l-3 9"/><path d="M658 40l-3 9"/><path d="M658 60l-3 9"/><path d="M658 80l-3 9"/><path d="M658 100l-3 9"/><path d="M658 120l-3 9"/><path d="M658 140l-3 9"/><path d="M670 -20l-3 9"/><path d="M670 0l-3 9"/><path d="M670 20l-3 9"/><path d="M670 40l-3 9"/><path d="M670 60l-3 9"/><path d="M670 80l-3 9"/><path d="M670 100l-3 9"/><path d="M670 120l-3 9"/><path d="M670 140l-3 9"/><path d="M682 -20l-3 9"/><path d="M682 0l-3 9"/><path d="M682 20l-3 9"/><path d="M682 40l-3 9"/><path d="M682 60l-3 9"/><path d="M682 80l-3 9"/><path d="M682 100l-3 9"/><path d="M682 120l-3 9"/><path d="M682 140l-3 9"/><path d="M694 -20l-3 9"/><path d="M694 0l-3 9"/><path d="M694 20l-3 9"/><path d="M694 40l-3 9"/><path d="M694 60l-3 9"/><path d="M694 80l-3 9"/><path d="M694 100l-3 9"/><path d="M694 120l-3 9"/><path d="M694 140l-3 9"/><path d="M706 -20l-3 9"/><path d="M706 0l-3 9"/><path d="M706 20l-3 9"/><path d="M706 40l-3 9"/><path d="M706 60l-3 9"/><path d="M706 80l-3 9"/><path d="M706 100l-3 9"/><path d="M706 120l-3 9"/><path d="M706 140l-3 9"/><path d="M718 -20l-3 9"/><path d="M718 0l-3 9"/><path d="M718 20l-3 9"/><path d="M718 40l-3 9"/><path d="M718 60l-3 9"/><path d="M718 80l-3 9"/><path d="M718 100l-3 9"/><path d="M718 120l-3 9"/><path d="M718 140l-3 9"/><path d="M730 -20l-3 9"/><path d="M730 0l-3 9"/><path d="M730 20l-3 9"/><path d="M730 40l-3 9"/><path d="M730 60l-3 9"/><path d="M730 80l-3 9"/><path d="M730 100l-3 9"/><path d="M730 120l-3 9"/><path d="M730 140l-3 9"/><path d="M742 -20l-3 9"/><path d="M742 0l-3 9"/><path d="M742 20l-3 9"/><path d="M742 40l-3 9"/><path d="M742 60l-3 9"/><path d="M742 80l-3 9"/><path d="M742 100l-3 9"/><path d="M742 120l-3 9"/><path d="M742 140l-3 9"/><path d="M754 -20l-3 9"/><path d="M754 0l-3 9"/><path d="M754 20l-3 9"/><path d="M754 40l-3 9"/><path d="M754 60l-3 9"/><path d="M754 80l-3 9"/><path d="M754 100l-3 9"/><path d="M754 120l-3 9"/><path d="M754 140l-3 9"/><path d="M766 -20l-3 9"/><path d="M766 0l-3 9"/><path d="M766 20l-3 9"/><path d="M766 40l-3 9"/><path d="M766 60l-3 9"/><path d="M766 80l-3 9"/><path d="M766 100l-3 9"/><path d="M766 120l-3 9"/><path d="M766 140l-3 9"/><path d="M778 -20l-3 9"/><path d="M778 0l-3 9"/><path d="M778 20l-3 9"/><path d="M778 40l-3 9"/><path d="M778 60l-3 9"/><path d="M778 80l-3 9"/><path d="M778 100l-3 9"/><path d="M778 120l-3 9"/><path d="M778 140l-3 9"/><path d="M790 -20l-3 9"/><path d="M790 0l-3 9"/><path d="M790 20l-3 9"/><path d="M790 40l-3 9"/><path d="M790 60l-3 9"/><path d="M790 80l-3 9"/><path d="M790 100l-3 9"/><path d="M790 120l-3 9"/><path d="M790 140l-3 9"/><path d="M802 -20l-3 9"/><path d="M802 0l-3 9"/><path d="M802 20l-3 9"/><path d="M802 40l-3 9"/><path d="M802 60l-3 9"/><path d="M802 80l-3 9"/><path d="M802 100l-3 9"/><path d="M802 120l-3 9"/><path d="M802 140l-3 9"/><path d="M814 -20l-3 9"/><path d="M814 0l-3 9"/><path d="M814 20l-3 9"/><path d="M814 40l-3 9"/><path d="M814 60l-3 9"/><path d="M814 80l-3 9"/><path d="M814 100l-3 9"/><path d="M814 120l-3 9"/><path d="M814 140l-3 9"/><path d="M826 -20l-3 9"/><path d="M826 0l-3 9"/><path d="M826 20l-3 9"/><path d="M826 40l-3 9"/><path d="M826 60l-3 9"/><path d="M826 80l-3 9"/><path d="M826 100l-3 9"/><path d="M826 120l-3 9"/><path d="M826 140l-3 9"/><path d="M838 -20l-3 9"/><path d="M838 0l-3 9"/><path d="M838 20l-3 9"/><path d="M838 40l-3 9"/><path d="M838 60l-3 9"/><path d="M838 80l-3 9"/><path d="M838 100l-3 9"/><path d="M838 120l-3 9"/><path d="M838 140l-3 9"/><path d="M850 -20l-3 9"/><path d="M850 0l-3 9"/><path d="M850 20l-3 9"/><path d="M850 40l-3 9"/><path d="M850 60l-3 9"/><path d="M850 80l-3 9"/><path d="M850 100l-3 9"/><path d="M850 120l-3 9"/><path d="M850 140l-3 9"/><path d="M862 -20l-3 9"/><path d="M862 0l-3 9"/><path d="M862 20l-3 9"/><path d="M862 40l-3 9"/><path d="M862 60l-3 9"/><path d="M862 80l-3 9"/><path d="M862 100l-3 9"/><path d="M862 120l-3 9"/><path d="M862 140l-3 9"/><path d="M874 -20l-3 9"/><path d="M874 0l-3 9"/><path d="M874 20l-3 9"/><path d="M874 40l-3 9"/><path d="M874 60l-3 9"/><path d="M874 80l-3 9"/><path d="M874 100l-3 9"/><path d="M874 120l-3 9"/><path d="M874 140l-3 9"/><path d="M886 -20l-3 9"/><path d="M886 0l-3 9"/><path d="M886 20l-3 9"/><path d="M886 40l-3 9"/><path d="M886 60l-3 9"/><path d="M886 80l-3 9"/><path d="M886 100l-3 9"/><path d="M886 120l-3 9"/><path d="M886 140l-3 9"/><path d="M898 -20l-3 9"/><path d="M898 0l-3 9"/><path d="M898 20l-3 9"/><path d="M898 40l-3 9"/><path d="M898 60l-3 9"/><path d="M898 80l-3 9"/><path d="M898 100l-3 9"/><path d="M898 120l-3 9"/><path d="M898 140l-3 9"/><path d="M910 -20l-3 9"/><path d="M910 0l-3 9"/><path d="M910 20l-3 9"/><path d="M910 40l-3 9"/><path d="M910 60l-3 9"/><path d="M910 80l-3 9"/><path d="M910 100l-3 9"/><path d="M910 120l-3 9"/><path d="M910 140l-3 9"/><path d="M922 -20l-3 9"/><path d="M922 0l-3 9"/><path d="M922 20l-3 9"/><path d="M922 40l-3 9"/><path d="M922 60l-3 9"/><path d="M922 80l-3 9"/><path d="M922 100l-3 9"/><path d="M922 120l-3 9"/><path d="M922 140l-3 9"/><path d="M934 -20l-3 9"/><path d="M934 0l-3 9"/><path d="M934 20l-3 9"/><path d="M934 40l-3 9"/><path d="M934 60l-3 9"/><path d="M934 80l-3 9"/><path d="M934 100l-3 9"/><path d="M934 120l-3 9"/><path d="M934 140l-3 9"/><path d="M946 -20l-3 9"/><path d="M946 0l-3 9"/><path d="M946 20l-3 9"/><path d="M946 40l-3 9"/><path d="M946 60l-3 9"/><path d="M946 80l-3 9"/><path d="M946 100l-3 9"/><path d="M946 120l-3 9"/><path d="M946 140l-3 9"/></g></g>
+    <rect id="wfog" width="960" height="172" fill="#f4f4f2" opacity="0"/>
+   </g>
    <path d="M230 32V96M192 64H268" stroke="#7b5236" stroke-width="4"/>
    <rect x="182" y="100" width="96" height="6" rx="3" fill="#7b5236"/>
    <!-- säng -->
@@ -295,6 +312,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
    <rect id="cover" x="62" y="116" width="56" height="32" rx="8" fill="#e2553f" style="display:none"/>
    <text id="zz" x="70" y="108" font-family="Fredoka" font-size="18" fill="#2f7f86" opacity="0">Z z z</text>
    <g id="floaters" pointer-events="none"></g>
+   <rect id="flash" width="960" height="240" fill="#fff" opacity="0" pointer-events="none"/>
    <rect id="night" width="960" height="240" fill="#0b1238" opacity="0" pointer-events="none"/>
    <g id="away" opacity="0"><g id="awayg"><rect x="300" y="12" width="168" height="30" rx="15" fill="#2b2118" opacity=".85"/><text id="awayt" x="384" y="32" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="14" fill="#fff">Ute</text></g></g>
   </svg>
@@ -572,20 +590,20 @@ function kidBirthdays(){
 
 const EV=[
  {id:'promo',c:S=>S.shifts>=3&&S.payMult<2,t:S=>`Chefen erbjuder ${S.name} en befordran. Lönen höjs med 25 %, men ansvaret och stressen ökar.`,d:1,o:[
-  {t:'Tacka ja',f:S=>{S.payMult*=1.25;addM('Stressad på nya tjänsten',-8,1440);return'Lönen höjdes med 25 %.'}},
+  {t:'Tacka ja',f:S=>{S.payMult*=1.25;if(Math.random()<.6)chain('burnout',2880+rnd(1440));addM('Stressad på nya tjänsten',-8,1440);return'Lönen höjdes med 25 %.'}},
   {t:'Tacka nej',f:S=>{addM('Lugn i själen',4,720);return'Livet fortsätter i lugn takt.'}}]},
  {id:'loan',c:S=>S.money>=500,t:S=>`En kompis ringer: hen behöver låna 500 kr till hyran och lovar att betala tillbaka.`,d:1,o:[
   {t:'Låna ut',f:S=>{S.money-=500;addM('Hjälpte en vän',6,1440);S.needs.social=clamp(S.needs.social+15);if(Math.random()<.7)S.due.push({t:S.t+2880,amt:600,s:'Kompisen betalade tillbaka 600 kr, med lite extra som tack!'});else S.due.push({t:S.t+2880,amt:0,s:'Kompisen har slutat svara i telefon. Pengarna är nog borta.'});return'500 kr skickade.'}},
-  {t:'Säg nej',f:S=>{S.needs.social=clamp(S.needs.social-15);addM('Dåligt samvete',-5,720);return'Det blev lite stelt.'}}]},
+  {t:'Säg nej',f:S=>{chain('loan_no',2880);S.needs.social=clamp(S.needs.social-15);addM('Dåligt samvete',-5,720);return'Det blev lite stelt.'}}]},
  {id:'neighbor',c:S=>{const h=hour();return h>=22||h<3},t:S=>`Grannen spelar hög musik mitt i natten. ${S.name} kan inte sova.`,d:1,o:[
-  {t:'Knacka och klaga',f:S=>{if(Math.random()<.6){addM('Fick tyst på grannen',4,480);return'Grannen bad om ursäkt och sänkte.'}addM('Bråk med grannen',-8,1440);return'Grannen blev sur och höjde i stället.'}},
+  {t:'Knacka och klaga',f:S=>{if(Math.random()<.6){addM('Fick tyst på grannen',4,480);return'Grannen bad om ursäkt och sänkte.'}addM('Bråk med grannen',-8,1440);chain('neigh_fight',1440);return'Grannen blev sur och höjde i stället.'}},
   {t:'Stå ut',f:S=>{S.needs.energy=clamp(S.needs.energy-20);return'Det blev en dålig natt.'}},
-  {t:'Gå dit och festa',f:S=>{S.needs.social=clamp(S.needs.social+35);S.needs.fun=clamp(S.needs.fun+30);S.needs.energy=clamp(S.needs.energy-30);gain('charm',25);return'Det blev en oväntat rolig natt!'}}]},
+  {t:'Gå dit och festa',f:S=>{S.needs.social=clamp(S.needs.social+35);S.needs.fun=clamp(S.needs.fun+30);S.needs.energy=clamp(S.needs.energy-30);gain('charm',25);{const f=newFriend('granne');if(f)friendGain(f,15)}chain('neigh_party',2880);return'Det blev en oväntat rolig natt – och grannen blev en ny vän!'}}]},
  {id:'wallet',c:S=>true,t:S=>`${S.name} hittar en plånbok med 800 kr på gatan.`,d:0,o:[
-  {t:'Lämna in den',f:S=>{addM('Gjorde det rätta',10,1440);gain('charm',15);if(Math.random()<.35){S.money+=200;return'Ägaren gav 200 kr i hittelön!'}return'Ägaren blev väldigt glad.'}},
-  {t:'Behålla pengarna',f:S=>{S.money+=800;addM('Skuldkänslor',-10,2880);return'+800 kr, men samvetet gnager.'}}]},
+  {t:'Lämna in den',f:S=>{chain('wallet_ret',2880);addM('Gjorde det rätta',10,1440);gain('charm',15);if(Math.random()<.35){S.money+=200;return'Ägaren gav 200 kr i hittelön!'}return'Ägaren blev väldigt glad.'}},
+  {t:'Behålla pengarna',f:S=>{chain('wallet_keep',1440);S.money+=800;addM('Skuldkänslor',-10,2880);return'+800 kr, men samvetet gnager.'}}]},
  {id:'course',c:S=>S.money>=600,t:S=>`En kvällskurs i programmering kostar 600 kr. Den skulle ge ett lyft för intellektet.`,d:1,o:[
-  {t:'Gå kursen',f:S=>{S.money-=600;gain('intellekt',150);S.needs.energy=clamp(S.needs.energy-20);return'Hjärnan fick sig en rejäl uppgradering.'}},
+  {t:'Gå kursen',f:S=>{chain('course2',2880+rnd(1440));S.money-=600;gain('intellekt',150);S.needs.energy=clamp(S.needs.energy-20);return'Hjärnan fick sig en rejäl uppgradering.'}},
   {t:'Inte nu',f:S=>'Kanske en annan gång.'}]},
  {id:'ill',c:S=>false,t:(S,x)=>`${S.name} är ${ILL[x].n}. Hur ska hen ta hand om sig?`,d:1,o:[
   {t:'Gå till doktorn',f:(S,x)=>{const c=S.career==='vard'?0:200;S.money-=c;if(S.sick)S.sick.until=S.t+Math.round((S.sick.until-S.t)/3);addM('Fick hjälp av doktorn',4,720);return c?`Doktorn skrev ut medicin (200 kr). Snart frisk igen!`:'Kollegorna på jobbet fixade medicin gratis.'}},
@@ -620,7 +638,7 @@ const EV=[
   {t:'Gå på festen',f:S=>{S.money-=100;S.needs.social=clamp(S.needs.social+40);S.needs.fun=clamp(S.needs.fun+30);S.needs.energy=clamp(S.needs.energy-35);if(!S.partner){S.rel=Math.min(99,S.rel+10);return'En lång kväll, och ett intressant möte.'}return'En lång och rolig kväll.'}},
   {t:'Stanna hemma',f:S=>{S.needs.energy=clamp(S.needs.energy+10);S.needs.fun=clamp(S.needs.fun-10);return'Lugn kväll hemma.'}}]},
  {id:'cat',c:S=>!S.pet,t:S=>`En hemlös katt jamar utanför dörren och ser hungrig ut.`,d:2,o:[
-  {t:'Ta in katten',f:S=>{S.pet=pick1(['Misse','Sotis','Tiger','Smulan']);addM('Ny familjemedlem',10,2880);return`Katten heter nu ${S.pet}. Den kostar 20 kr om dagen men gör hemmet varmare.`}},
+  {t:'Ta in katten',f:S=>{if(Math.random()<.4)chain('cat_owner',4320);S.pet=pick1(['Misse','Sotis','Tiger','Smulan']);addM('Ny familjemedlem',10,2880);return`Katten heter nu ${S.pet}. Den kostar 20 kr om dagen men gör hemmet varmare.`}},
   {t:'Ge mat',f:S=>{S.money-=20;addM('Snäll mot djur',4,720);return'Katten åt och gick vidare.'}},
   {t:'Strunta i den',f:S=>{addM('Tänker på katten',-3,720);return'Jamandet tystnade till slut.'}}]},
  {id:'lotto',c:S=>S.money>=30,t:S=>`Kiosken säljer skraplotter för 30 kr. Ska ${S.name} chansa?`,d:1,o:[
@@ -628,16 +646,63 @@ const EV=[
   {t:'Låt bli',f:S=>'Pengarna stannar i plånboken.'}]},
  {id:'fight',c:S=>!!S.partner,t:S=>`${S.partner} känner sig bortprioriterad och vill prata.`,d:1,o:[
   {t:'Lyssna och be om ursäkt',f:S=>{S.strain=0;S.needs.social=clamp(S.needs.social+20);addM('Nära varandra',6,1440);return'Samtalet förde er närmare.'}},
-  {t:'Försvara sig',f:S=>{S.strain++;if(S.strain>=3){const p=S.partner;S.partner=null;S.rel=30;S.strain=0;addM('Uppbrott',-20,4320);return`${p} har fått nog och flyttar ut.`}addM('Gräl hemma',-10,1440);return'Det blev ett gräl.'}}]},
+  {t:'Försvara sig',f:S=>{S.strain++;if(S.strain>=3){const p=S.partner;S.partner=null;S.rel=30;S.strain=0;addM('Uppbrott',-20,4320);return`${p} har fått nog och flyttar ut.`}addM('Gräl hemma',-10,1440);chain('fight2',1440);return'Det blev ett gräl.'}}]},
  {id:'homework',c:S=>kidsIn(6,17).length>0,x:S=>pick1(kidsIn(6,17)).name,t:(S,x)=>`${x} sitter fast med en svår läxa och ber om hjälp.`,d:1,o:[
   {t:'Hjälpa till',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);if(k){k.up.book+=8;k.att=clamp(k.att+20)}gain('intellekt',20);S.needs.energy=clamp(S.needs.energy-10);addM('Stolt förälder',6,720);return`${x} lärde sig mycket, och det märks när hen blir stor.`}},
   {t:'Inte nu',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);if(k)k.att=clamp(k.att-15);addM('Lite skuld',-4,720);return`${x} fick klara sig själv.`}}]},
  {id:'pmood',c:S=>S.pa&&S.partner&&S.pa.mood<38,t:S=>`${S.partner} verkar nere och har varit tyst hela dagen.`,d:1,o:[
   {t:'Fråga hur det är',f:S=>{S.pa.mood=clamp(S.pa.mood+25);S.needs.social=clamp(S.needs.social+15);S.strain=Math.max(0,(S.strain||0)-1);return`Det blev ett långt samtal. ${S.partner} kände sig sedd.`}},
   {t:'Ge utrymme',f:S=>{S.pa.mood=clamp(S.pa.mood+5);return'Ibland behöver man vara ifred.'}}]},
+ {id:'loan_no',c:S=>false,t:S=>`Kompisen som ${S.name} sa nej till hör av sig: det löste sig till slut, men hen låter lite sårad.`,d:1,o:[
+  {t:'Bjuda på fika och be om ursäkt',f:S=>{S.money-=60;S.needs.social=clamp(S.needs.social+20);friendGain(pickFriend(),10);addM('Rensade luften',4,720);return'Vänskapen är som vanligt igen.'}},
+  {t:'Låta det rinna ut i sanden',f:S=>{const f=pickFriend();if(f)f.rel=Math.max(0,f.rel-15);return'Det blev lite tystare mellan er.'}}]},
+ {id:'burnout',c:S=>false,v:S=>!S.retired,t:S=>`${S.name} sover dåligt och känner sig helt slut. Det nya ansvaret på jobbet tar på krafterna.`,d:1,o:[
+  {t:'Sjukskriva sig några dagar',f:S=>{S.workedDay=day();if(S.act&&S.act.id==='work')S.act=null;S.money-=300;S.needs.energy=100;S.moodlets=S.moodlets.filter(m=>!/Stressad/.test(m.t));addM('Vilar upp sig',8,2880);return'Vilan gjorde underverk.'}},
+  {t:'Kämpa på',f:S=>{S.health=Math.max(5,S.health-15);if(Math.random()<.4){S.money-=3000;S.sick={k:'influensa',until:S.t+2880};addM('Gick in i väggen',-18,4320);return'Hen kollapsade på jobbet. Sjukhusbesöket kostade 3 000 kr.'}addM('Sliten men stolt',-4,1440);return'Det gick – den här gången.'}},
+  {t:'Gå ner i tid',f:S=>{S.payMult*=.9;S.moodlets=S.moodlets.filter(m=>!/Stressad/.test(m.t));addM('Bättre balans',8,2880);return'Lite lägre lön, men mycket mer ork.'}}]},
+ {id:'wallet_keep',c:S=>false,t:S=>`Det sitter lappar på stan: ”Borttappad plånbok – pengarna var till min mammas medicin.”`,d:1,o:[
+  {t:'Lämna tillbaka anonymt',f:S=>{S.money-=800;S.moodlets=S.moodlets.filter(m=>m.t!=='Skuldkänslor');addM('Rent samvete',14,2880);return'Ett kuvert i brevlådan. Det kändes rätt.'}},
+  {t:'Strunta i det',f:S=>{addM('Tungt samvete',-10,4320);return'Lapparna sitter kvar länge.'}}]},
+ {id:'wallet_ret',c:S=>false,t:S=>`Ägaren till plånboken driver ett café och vill tacka ordentligt!`,d:0,o:[
+  {t:'Hälsa på caféet',f:S=>{const f=newFriend('vän');if(f)friendGain(f,25);S.needs.hunger=clamp(S.needs.hunger+30);addM('Gratis fika för alltid',8,2880);return f?`${f.n} bjöd på kaffe och bulle – och ni blev vänner.`:'Kaffe och bulle på huset!'}},
+  {t:'Säga att det inte behövs',f:S=>{gain('charm',20);return'En vänlig handling räcker.'}}]},
+ {id:'neigh_fight',c:S=>false,t:S=>`Grannen har ställt sina soppåsar utanför ${S.name}s dörr. Med flit?`,d:1,o:[
+  {t:'Baka en kaka och försonas',f:S=>{S.money-=50;gain('matlagning',20);const f=newFriend('granne');if(f)friendGain(f,15);addM('Försonades med grannen',6,1440);return f?`${f.n} blev rörd – nu hälsar ni alltid i trappan.`:'Grannen blev rörd.'}},
+  {t:'Klaga hos hyresvärden',f:S=>{addM('Kall stämning i trappan',-4,4320);return'Hyresvärden skickade en lapp. Stämningen är iskall.'}}]},
+ {id:'neigh_party',c:S=>false,t:S=>`Grannen från festen bjuder igen – nu på grillfest på gården!`,d:1,o:[
+  {t:'Gå dit',f:S=>{S.needs.social=clamp(S.needs.social+35);S.needs.hunger=clamp(S.needs.hunger+40);S.needs.fun=clamp(S.needs.fun+20);friendGain(S.friends.filter(f=>f.k==='granne').slice(-1)[0],12);return'Korv, potatissallad och skratt.'}},
+  {t:'Tacka nej',f:S=>'Kanske nästa gång.'}]},
+ {id:'cat_owner',c:S=>false,v:S=>!!S.pet,t:S=>`En affisch på anslagstavlan: ”Saknad katt”. Det är ju ${S.pet}!`,d:1,o:[
+  {t:'Lämna tillbaka',f:S=>{const n=S.pet;S.pet=null;S.money+=500;addM('Gjorde det rätta',8,2880);return`Ägaren grät av glädje och gav 500 kr. Det blir tomt utan ${n}.`}},
+  {t:'Behålla katten',f:S=>{addM('Hemlighet i hemmet',-6,2880);return`${S.pet} får stanna. Affischen sitter kvar.`}}]},
+ {id:'fight2',c:S=>false,v:S=>!!S.partner,t:S=>`${S.partner} säger att ni måste prata om er relation.`,d:2,o:[
+  {t:'Parterapi (1 500 kr)',f:S=>{S.money-=1500;S.strain=0;if(S.pa)S.pa.mood=clamp(S.pa.mood+30);addM('Starkare tillsammans',10,4320);return'Terapin hjälpte er att förstå varandra.'}},
+  {t:'Dejtkväll (400 kr)',f:S=>{S.money-=400;S.strain=Math.max(0,(S.strain||0)-1);if(S.pa)S.pa.mood=clamp(S.pa.mood+15);return'Middag och promenad. Det kändes som förr.'}},
+  {t:'Låtsas att allt är bra',f:S=>{S.strain=(S.strain||0)+1;if(S.pa)S.pa.mood=clamp(S.pa.mood-10);return`${S.partner} suckade och gick därifrån.`}}]},
+ {id:'course2',c:S=>false,v:S=>!S.retired,t:S=>`Kursen har gett resultat: ett techbolag erbjuder ${S.name} jobb!`,d:1,o:[
+  {t:'Byta till teknik',f:S=>{S.career='tech';S.payMult=1.1;S.shifts=0;syncCtrl();addM('Nytt jobb!',10,2880);return`Välkommen till techbranschen som ${job().toLowerCase()}!`}},
+  {t:'Stanna och förhandla',f:S=>{S.payMult*=1.05;return'Chefen ville inte tappa hen – lönen höjdes 5 %.'}}]},
+ {id:'blind2',c:S=>false,v:S=>!S.partner,t:S=>`Dejten från blinddejten skickar sms: ”Ses vi igen?”`,d:0,o:[
+  {t:'Ja!',f:S=>{S.rel=Math.min(99,S.rel+25);addM('Pirr i magen',8,1440);return'Det blir en dejt till på lördag.'}},
+  {t:'Nej tack',f:S=>{S.rel=Math.max(0,S.rel-10);return'Det kändes inte rätt.'}}]},
+ {id:'talang2',c:S=>false,t:S=>`Ett skivbolag hörde talangjakten och vill spela in en låt med ${S.name}!`,d:0,o:[
+  {t:'Spela in',f:S=>{S.money+=4000;S.stats.earned+=4000;gain('musik',100);addM('Låt på radion',15,4320);return'Låten spelas på radion! +4 000 kr.'}},
+  {t:'Tacka nej',f:S=>'Musiken får vara en hobby.'}]},
+ {id:'kfight2',c:S=>false,v:(S,x)=>S.kids.some(k=>k.name===x),t:(S,x)=>`${x} och klasskompisen från bråket har blivit bästa vänner!`,d:0,o:[
+  {t:'Underbart',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.att=clamp(k.att+20);k.up.social+=6;addM('Stolt förälder',6,1440);return'Att prata lugnt lönade sig.'}}]},
+ {id:'kfight3',c:S=>false,v:(S,x)=>S.kids.some(k=>k.name===x),t:(S,x)=>`${x} pluggade under utegångsförbudet och fick bästa betyget på provet!`,d:0,o:[
+  {t:'Bra jobbat!',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.up.book+=6;k.att=clamp(k.att+10);addM('Stolt förälder',5,1440);return'Ibland blir det bra ändå.'}}]},
+ {id:'inbrott2',c:S=>false,v:S=>!S.alarm,t:S=>`Inbrottstjuven kom tillbaka! Den här gången försvann 1 000 kr.`,d:1,o:[
+  {t:'Installera larm nu (2 000 kr)',f:S=>{S.money-=3000;S.alarm=true;return'Nu är det slut på det.'}},
+  {t:'Byta lås (500 kr)',f:S=>{S.money-=1500;addM('Otrygg hemma',-8,2880);return'Nya lås. Förhoppningsvis räcker det.'}}]},
+ {id:'prop2',c:S=>false,v:S=>!!S.partner&&!S.married,t:S=>`${S.partner} har lämnat en ringkatalog uppslagen på köksbordet…`,d:1,o:[
+  {t:'Fria nu!',f:S=>{S.married=true;S.money-=3000;if(S.pa)S.pa.mood=100;addM('Nygifta',20,4320);return`JA! ${S.name} och ${S.partner} gifte sig (3 000 kr).`}},
+  {t:'Låtsas inte se den',f:S=>{if(S.pa)S.pa.mood=clamp(S.pa.mood-12);return'Katalogen försvann tyst från bordet.'}}]},
+ {id:'bluff2',c:S=>false,t:S=>`Banken ringer: de lyckades stoppa en del av bluffen.`,d:0,o:[
+  {t:'Skönt!',f:S=>{S.money+=1000;return'1 000 kr kom tillbaka till kontot.'}}]},
  {id:'kfight',c:S=>kidsIn(7,16).length>0,x:S=>pick1(kidsIn(7,16)).name,t:(S,x)=>`Skolan ringer: ${x} har bråkat på rasten.`,d:1,o:[
-  {t:'Prata lugnt',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.up.social+=6;k.att=clamp(k.att+15);return`${x} lovade att be om ursäkt.`}},
-  {t:'Utegångsförbud',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.up.book+=6;k.att=clamp(k.att-20);return`${x} blev sur men fick plugga i stället.`}}]},
+  {t:'Prata lugnt',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.up.social+=6;k.att=clamp(k.att+15);chain('kfight2',2880,x);return`${x} lovade att be om ursäkt.`}},
+  {t:'Utegångsförbud',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.up.book+=6;k.att=clamp(k.att-20);chain('kfight3',2880,x);return`${x} blev sur men fick plugga i stället.`}}]},
  {id:'klove',c:S=>kidsIn(13,17).length>0,x:S=>pick1(kidsIn(13,17)).name,t:(S,x)=>`${x} är kär för första gången och vill prata.`,d:1,o:[
   {t:'Ge goda råd',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.up.social+=6;k.att=clamp(k.att+30);gain('charm',15);return`${x} kändes mycket lugnare efteråt.`}},
   {t:'Skämta bort det',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.att=clamp(k.att-20);return`${x} himlade med ögonen och gick in på sitt rum.`}}]},
@@ -689,14 +754,14 @@ const EV=[
  {id:'skatt',c:S=>S.shifts>=3,t:S=>`Deklarationen är klar!`,d:0,o:[
   {t:'Öppna brevet',f:S=>{if(Math.random()<.65){S.money+=1200;addM('Skatteåterbäring',6,720);return'Skatteåterbäring på 1 200 kr!'}S.money-=800;addM('Kvarskatt',-5,720);return'Kvarskatt på 800 kr. Suck.'}}]},
  {id:'bluff',c:S=>S.money>=2000,t:S=>`Ett sms: ”Ditt paket väntar. Betala 29 kr i tullavgift via länken.”`,d:1,o:[
-  {t:'Klicka på länken',f:S=>{S.money-=2000;addM('Lurad på nätet',-12,2880);return'Det var en bluff – 2 000 kr försvann från kontot.'}},
+  {t:'Klicka på länken',f:S=>{chain('bluff2',1440);S.money-=2000;addM('Lurad på nätet',-12,2880);return'Det var en bluff – 2 000 kr försvann från kontot.'}},
   {t:'Radera sms:et',f:S=>{addM('Lät sig inte luras',3,480);return'Smart! Det var en bluff.'}}]},
  {id:'rea',c:S=>true,t:S=>`Stor möbelrea! 30 % rabatt på alla uppgraderingar i ett dygn.`,d:0,o:[
   {t:'Kolla in rean',f:S=>{S.saleUntil=S.t+1440;return'Rean gäller i ett dygn – titta i appen Hem.'}},
   {t:'Strunta i det',f:S=>{S.saleUntil=S.t+1440;return'Rean gäller ändå ett dygn om du ångrar dig.'}}]},
  {id:'inbrott',c:S=>!S.alarm&&S.money>=1500,t:S=>`Någon har brutit sig in medan ${S.name} var borta! Plånboken med 1 500 kr är borta.`,d:1,o:[
   {t:'Installera larm (2 000 kr)',f:S=>{S.money-=3500;S.alarm=true;addM('Otrygg hemma',-8,1440);return'Larmet är på plats. Det ska inte hända igen.'}},
-  {t:'Hoppas på det bästa',f:S=>{S.money-=1500;addM('Otrygg hemma',-10,2880);return'Det känns obehagligt ett tag.'}}]},
+  {t:'Hoppas på det bästa',f:S=>{if(Math.random()<.35)chain('inbrott2',4320);S.money-=1500;addM('Otrygg hemma',-10,2880);return'Det känns obehagligt ett tag.'}}]},
  {id:'ffika',c:S=>S.friends.length>0,x:S=>pickFriend().n,t:(S,x)=>`${x} föreslår en fika på stan.`,d:1,o:[
   {t:'Gärna!',f:(S,x)=>{S.money-=60;S.needs.social=clamp(S.needs.social+30);S.needs.hunger=clamp(S.needs.hunger+15);friendGain(S.friends.find(f=>f.n===x),8);return'Kanelbulle och skvaller – perfekt.'}},
   {t:'Inte idag',f:(S,x)=>'Kanske nästa vecka.'}]},
@@ -710,14 +775,14 @@ const EV=[
   {t:'Gå dit',f:S=>{S.needs.social=clamp(S.needs.social+40);S.needs.fun=clamp(S.needs.fun+20);const f=newFriend('vän');if(f)friendGain(f,25);return f?`Nostalgiskt! ${S.name} och gamla klasskompisen ${f.n} hittade varandra igen.`:'En nostalgisk kväll.'}},
   {t:'Stanna hemma',f:S=>'Vissa minnen får vara minnen.'}]},
  {id:'blind',c:S=>!S.partner&&S.friends.length>0,x:S=>pickFriend().n,t:(S,x)=>`${x} vill sätta ihop ${S.name} med en vän på en blinddejt.`,d:1,o:[
-  {t:'Våga!',f:(S,x)=>{if(Math.random()<.6){S.rel=Math.min(99,S.rel+30);addM('Fjärilar i magen',10,1440);return'Det klickade direkt!'}addM('Pinsam dejt',-5,480);return'Det blev mest tystnad och kaffe.'}},
+  {t:'Våga!',f:(S,x)=>{if(Math.random()<.6){chain('blind2',1440);S.rel=Math.min(99,S.rel+30);addM('Fjärilar i magen',10,1440);return'Det klickade direkt!'}addM('Pinsam dejt',-5,480);return'Det blev mest tystnad och kaffe.'}},
   {t:'Nej tack',f:(S,x)=>'Kärleken får komma när den kommer.'}]},
  {id:'anniv',c:S=>!!S.partner,t:S=>`Det är ${S.name} och ${S.partner}s årsdag.`,d:1,o:[
   {t:'Romantisk middag (500 kr)',f:S=>{S.money-=500;S.needs.social=clamp(S.needs.social+40);addM('Kär som första dagen',10,1440);S.strain=0;return'Levande ljus och god mat. Underbart!'}},
   {t:'Glömde bort det…',f:S=>{S.strain=(S.strain||0)+1;addM('Glömde årsdagen',-10,1440);return`${S.partner} blev sårad.`}}]},
  {id:'propose',c:S=>!!S.partner&&!S.married,t:S=>`Är det dags för ${S.name} att fria till ${S.partner}?`,d:1,o:[
   {t:'Fria!',f:S=>{if(Math.random()<.85){S.married=true;S.money-=3000;addM('Nygifta',20,4320);return`JA! ${S.name} och ${S.partner} gifte sig i en vacker ceremoni (3 000 kr).`}addM('Fick vänta med svaret',-8,1440);return`${S.partner} vill vänta lite till.`}},
-  {t:'Inte än',f:S=>'Det finns ingen brådska.'}]},
+  {t:'Inte än',f:S=>{chain('prop2',4320);return'Det finns ingen brådska.'}}]},
  {id:'ksick',c:S=>kidsIn(0,12).length>0,x:S=>pick1(kidsIn(0,12)).name,t:(S,x)=>`${x} har feber och kan inte gå till skolan eller förskolan.`,d:0,o:[
   {t:'Vabba',f:(S,x)=>{S.workedDay=day();if(S.act&&S.act.id==='work')S.act=null;const k=S.kids.find(k=>k.name===x);k.att=clamp(k.att+30);return`${S.name} stannade hemma och läste sagor för ${x}.`}},
   {t:'Be om hjälp',f:(S,x)=>{if(!S.partner)S.money-=300;return S.partner?`${S.partner} tog hand om ${x}.`:'Barnvakten kom och tog hand om allt.'}}]},
@@ -739,7 +804,7 @@ const EV=[
   {t:'Köpa klösträd (300 kr)',f:S=>{S.money-=300;return`${S.pet} älskar klösträdet.`}},
   {t:'Skratta åt det',f:S=>{addM('Kattbus',3,240);return'Man kan inte vara arg på den nosen.'}}]},
  {id:'talang',c:S=>lvl(S.xp.musik)>=3,t:S=>`Talangjakt i stan! Förstapriset är 5 000 kr.`,d:1,o:[
-  {t:'Ställa upp',f:S=>{if(Math.random()<.2+.07*lvl(S.xp.musik)){S.money+=5000;S.stats.earned+=5000;addM('Vann talangjakten!',20,2880);return'Publiken jublade – och förstapriset blev hens!'}addM('Åkte ut i semifinalen',-4,720);return'Det tog stopp i semifinalen, men det var kul.'}},
+  {t:'Ställa upp',f:S=>{if(Math.random()<.2+.07*lvl(S.xp.musik)){S.money+=5000;S.stats.earned+=5000;addM('Vann talangjakten!',20,2880);chain('talang2',2880);return'Publiken jublade – och förstapriset blev hens!'}addM('Åkte ut i semifinalen',-4,720);return'Det tog stopp i semifinalen, men det var kul.'}},
   {t:'Avstå',f:S=>'Kanske nästa år.'}]},
  {id:'matchef',c:S=>lvl(S.xp.matlagning)>=3,t:S=>`Lokal-tv söker deltagare till en matlagningstävling.`,d:1,o:[
   {t:'Anmäla sig',f:S=>{if(Math.random()<.2+.07*lvl(S.xp.matlagning)){S.money+=3000;S.stats.earned+=3000;addM('Vann matlagningstävlingen',15,2880);return'Juryn älskade rätten! 3 000 kr i pris.'}gain('matlagning',40);return'Ingen vinst, men massor av nya tips.'}},
@@ -773,7 +838,19 @@ const EVM=Object.fromEntries(EV.map(e=>[e.id,e]));
 const MICRO=[[S=>{S.money+=50},'hittade 50 kr i jackfickan'],[S=>addM('Såg en regnbåge',3,240),'såg en regnbåge'],[S=>{S.needs.social=clamp(S.needs.social+10)},'fick ett gulligt sms från en vän'],[S=>addM('Trampade på en lego',-3,120),'trampade på en lego. Aj!'],[S=>addM('Fick en komplimang',4,240),'fick en komplimang för sin frisyr'],[S=>{S.needs.hygiene=clamp(S.needs.hygiene-10)},'spillde kaffe på tröjan'],[S=>{S.needs.fun=clamp(S.needs.fun+10)},'hörde favoritlåten på radion'],[S=>addM('Fågel på fönsterblecket',2,120),'såg en domherre på fönsterblecket'],[S=>{S.needs.hygiene=clamp(S.needs.hygiene-12);addM('Blev blöt',-3,180)},'glömde paraplyet och blev dyblöt'],[S=>{S.needs.hunger=clamp(S.needs.hunger+15)},'fick en gratis kanelbulle'],[S=>addM('Hittade en gammal bild',4,240),'hittade en gammal bild från barndomen'],[S=>{S.needs.energy=clamp(S.needs.energy-8)},'vaknade av en mygga mitt i natten'],[S=>addM('Vann på en tävling',5,240),'vann en tävling i lokaltidningen'],[S=>addM('Kom försent till bussen',-3,120),'missade bussen med tio sekunder']];
 const fpr=p=>S&&S.saleUntil>S.t?Math.round(p*.7):p;
 const pension=()=>200+CT()*100;
+
+const WXN={sol:'sol',moln:'mulet',regn:'regn',åska:'åska',snö:'snöfall',dimma:'dimma'};
+const WXW={vinter:[['snö',35],['moln',30],['sol',20],['dimma',10],['regn',5]],vår:[['sol',40],['moln',30],['regn',25],['dimma',5]],sommar:[['sol',55],['moln',20],['regn',15],['åska',10]],höst:[['regn',35],['moln',30],['sol',15],['dimma',15],['åska',5]]};
+function wxTick(){S.wx??={k:'sol',until:0};if(S.t<S.wx.until)return;const w=WXW[season()],tot=w.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot,k='sol';for(const[x,v]of w){if((r-=v)<0){k=x;break}}
+ const was=S.wx.k;S.wx={k,until:S.t+240+rnd(360)};if(k!==was&&!bulk){const M={regn:'Det börjar regna.',åska:'Mörka moln – det åskar!',snö:'Det börjar snöa.',sol:'Solen tittar fram.',dimma:'Tät dimma lägger sig.',moln:'Det mulnar på.'};if(Math.random()<.5)log(M[k])}
+ if(k==='åska')for(const kk of homeKids())if(kStage(kk)!=='Tonåring'&&Math.random()<.5){kk.att=clamp(kk.att-15)}}
+const POST=[[S=>{addM('Vykort från en vän',4,720)},S=>`Posten: ett vykort från ${S.friends[0]?S.friends[0].n:'en gammal vän'}!`],[S=>{S.money-=300},S=>'Posten: en räkning på 300 kr. Suck.'],[S=>{S.needs.hunger=clamp(S.needs.hunger+20);addM('Paket med hembakat',6,720)},S=>'Posten: ett paket med hembakade kakor från mormor!'],[S=>{},S=>'Posten: bara reklam.'],[S=>{S.money+=200},S=>'Posten: en återbetalning på 200 kr från försäkringen.']];
+function lifeOutside(){if(!S.partner&&false)return;const h=hour();
+ if(h>=10&&h<16&&Math.random()<.02){const P=pick1(POST);const b=snap();P[0](S);log(P[1](S));if(!bulk){part('spark',150,150);react((S.money-b.money)<0?'bad':'good',diffChips(b),{icon:'bang'})}}
+ if(h>=10&&h<21&&Math.random()<.04&&charHome()&&leisure()&&S.act?.id!=='sleep'&&S.act?.id!=='host'){const fr=S.friends.filter(f=>f.rel>=30);if(fr.length){const f=pick1(fr);if(S.act)stopAct(true);S.guest=f.n;S.act={id:'host',left:60};log(`${f.n} kom förbi spontant!`);react('good',[['Besök!',true]],{icon:'heart'})}}}
+function chain(id,mins,x){S.chain=S.chain||[];S.chain.push({id,at:S.t+mins,x:x??null})}
 function evTick(){
+ for(let i=(S.chain||[]).length-1;i>=0;i--){const c=S.chain[i];if(S.t>=c.at){S.chain.splice(i,1);const e=EVM[c.id];if(e&&(!e.v||e.v(S,c.x))){S.events.unshift({id:c.id,t:S.t,x:c.x,ch:1});sfx('event');notify('Följd av ett tidigare val: '+e.t(S,c.x))}}}
  for(let i=S.due.length-1;i>=0;i--)if(S.t>=S.due[i].t){const d=S.due[i];S.money+=d.amt;log(d.s);S.due.splice(i,1)}
  for(let i=S.events.length-1;i>=0;i--)if(S.t-S.events[i].t>=1440)resolve(i,EVM[S.events[i].id].d,true);
  if(Math.random()<.04){const m=pick1(MICRO),b=snap();m[0](S);log(`${S.name} ${m[1]}.`);const d=(S.money-b.money)/100+(mood()-b.mood)+Object.keys(b.n).reduce((a,k)=>a+(S.needs[k]-b.n[k])/10,0);react(d>0?'good':d<0?'bad':'meh',diffChips(b))}
@@ -850,7 +927,7 @@ function placeSVG(k){const c=colLooks();
 /* ---- levande animationer ---- */
 const NOTE='<path d="M-1 4V-6l7-1.5V2.5" stroke="#2f7f86" stroke-width="1.6" fill="none"/><circle cx="-3" cy="4" r="2.2" fill="#2f7f86"/><circle cx="4" cy="2.5" r="2.2" fill="#2f7f86"/>';
 const HEART='<path d="M0 5s-5-3-5-6.6a2.8 2.8 0 0 1 5-1.7a2.8 2.8 0 0 1 5 1.7C5 2 0 5 0 5z" fill="#e2553f"/>';
-function part(kind,x,y){const fg=$('#floaters');if(!fg)return;let e;
+function part(kind,x,y){if(typeof document==='undefined'||!document.createElementNS)return;const fg=$('#floaters');if(!fg)return;let e;
  if(kind==='note'||kind==='heart'||kind==='spark'||kind==='dots'||kind==='z'){e=svgEl('g',{class:'pf',transform:`translate(${x} ${y})`});
   e.innerHTML=kind==='note'?NOTE:kind==='heart'?HEART:kind==='spark'?'<path d="M0-5l1.2 3.8L5 0 1.2 1.2 0 5-1.2 1.2-5 0-1.2-1.2z" fill="#e0a33a"/>':kind==='z'?'<text font-family="Fredoka,sans-serif" font-size="12" font-weight="600" fill="#2f7f86">Z</text>':'<rect x="-9" y="-6" width="18" height="11" rx="5" fill="#fff" stroke="#2b2118" stroke-width=".8"/><circle cx="-4" cy="-.5" r="1.2" fill="#2b2118"/><circle cx="0" cy="-.5" r="1.2" fill="#2b2118"/><circle cx="4" cy="-.5" r="1.2" fill="#2b2118"/>';
   e.style.setProperty('--sx',(Math.random()*16-8)+'px')}
@@ -858,6 +935,14 @@ function part(kind,x,y){const fg=$('#floaters');if(!fg)return;let e;
  else if(kind==='drop')e=svgEl('ellipse',{class:'drip',cx:x,cy:y,rx:1.4,ry:2.4,fill:'#5fb3e6'});
  else return;
  fg.appendChild(e);setTimeout(()=>e.remove(),2600)}
+
+function walker(){const g=$('#wwalk');if(!g||g.childElementCount>3)return;const h=hour();if(h<6||h>=23)return;const inGarden=S.home>=2&&Math.random()<.5;const dir=Math.random()<.5?1:-1;
+ const x0=inGarden?(dir>0?630:810):(dir>0?186:274),x1=inGarden?(dir>0?810:630):(dir>0?274:186),y=inGarden?162:94,sc=inGarden?.42:.17;
+ const el=svgEl('g',{class:'walker'});el.style.transform=`translate(${x0}px,${y}px)`;const L=randLook();const dog=Math.random()<.25;
+ el.innerHTML=`<g transform="scale(${dir<0?-sc:sc},${sc})">${figure(L,30)}${dog?'<g transform="translate(22 0)"><ellipse cx="0" cy="-8" rx="10" ry="6" fill="#8a5432"/><circle cx="9" cy="-14" r="5" fill="#8a5432"/><path d="M-10 -10q-6 -4 -4 -10" stroke="#8a5432" stroke-width="3" fill="none"/></g>':''}</g>`;
+ g.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform=`translate(${x1}px,${y}px)`}));setTimeout(()=>el.remove(),14500)}
+function bird(){const g=$('#wwalk');if(!g)return;const gar=S.home>=2&&Math.random()<.6;const y=gar?20+Math.random()*40:38+Math.random()*20;const el=svgEl('path',{d:'M-5 0q2.5 -3 5 0q2.5 -3 5 0',stroke:'#2b2118','stroke-width':1.2,fill:'none',class:'walker'});
+ el.style.transition='transform 7s linear';const x0=gar?630:186,x1=gar?960:276;el.style.transform=`translate(${x0}px,${y}px)`;g.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform=`translate(${x1}px,${y-10}px)`}));setTimeout(()=>el.remove(),7500)}
 let idleT=0;
 function lifeTick(){if(!S||S.dead||paused||document.hidden||!document.createElementNS)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const id=S.act?S.act.id:null,pk=render.pk2,p=render.cp||[200,208],R=Math.random(),hx=p[0],hy=p[1]-74,ch=$('#ch');if(ch.classList.contains('walking'))return;
@@ -873,6 +958,8 @@ function lifeTick(){if(!S||S.dead||paused||document.hidden||!document.createElem
  else if(id==='paint'||id==='kidpaint'||pk==='w-konst'){if(R<.3)part('spark',hx+20,hy+30)}
  else if(id==='garden'){if(R<.35)part('spark',hx+(Math.random()*20-10),p[1]-6)}
  else if(id==='read'||id==='kidread'){if(R<.07)part('spark',hx,hy-12)}
+ {const wk=S.wx&&S.wx.k;if(wk==='åska'&&Math.random()<.04){const f=$('#flash');f.classList.remove('on');void f.getBoundingClientRect();f.classList.add('on');setTimeout(()=>{if(AU.sfx&&actx){tone(55,0,1.2,'sawtooth',.05);tone(40,.1,1.4,'triangle',.06)}},300)}
+  if(Math.random()<.06)walker();if(Math.random()<.04&&wk!=='regn'&&wk!=='åska'&&hour()>=6&&hour()<20)bird()}
  if(!id&&!render.lying&&Date.now()>idleT){idleT=Date.now()+5000+Math.random()*6000;const m=mood(),b=$('#chb');const opts=m>=70?['i-hop','i-wave','i-stretch','i-look']:m<35?['i-sigh','i-look','i-sigh']:['i-look','i-stretch','i-wave'];const c=pick1(opts);b.classList.remove('i-hop','i-wave','i-stretch','i-look','i-sigh');void b.getBoundingClientRect();b.classList.add(c);setTimeout(()=>b.classList.remove(c),1800);if(m>=80&&R<.4)part('spark',hx,hy-10);if(m<30&&R<.4)part('drop',hx-6,hy+4)}}
 if(typeof window!=='undefined'&&window.addEventListener)setInterval(lifeTick,900);
 
@@ -896,7 +983,7 @@ const stamp=t=>'Dag '+(Math.floor(t/1440)+1)+' · '+hhmm(t);
 const fmtDur=m=>{m=Math.max(0,Math.round(m));return m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min'};
 const lvl=x=>{let i=0;while(i<LV.length-1&&x>=LV[i+1])i++;return i};
 function tr(kind,k){let m=1;for(const t of S.traits){const d=TRAITS[t][kind];if(d&&d[k])m*=d[k]}if(kind==='rate'){if(k==='social'&&S.partner)m*=.6;if(k==='social'&&S.pet)m*=.85;if(k==='energy'&&age()>=65)m*=1.2}if(kind==='xp'&&k==='styrka'&&age()>=65)m*=.7;const P=S.perks||{};if(kind==='rate'&&S.sick){const I=ILL[S.sick.k];if(k==='energy')m*=I.e;if(k==='hunger'&&I.hu)m*=I.hu}if(kind==='rate'){if(k==='energy'){if(P.pigg)m*=.85;if(P.idrott)m*=.8}if(k==='hunger'&&P.mage)m*=.85;if(k==='social'&&P.social)m*=.5}if(kind==='xp'&&P.snabb)m*=1.15;return m}
-function mood(){let s=0,w=0;for(const N of NEEDS){const ww=N.w*tr('w',N.k);let v=S.needs[N.k];if(v<30)v*=.6;s+=v*ww;w+=ww}let m=s/w;for(const x of S.moodlets)m+=x.v;m+=envBonus()*(S.perks&&S.perks.hem?2:1);if(S.perks){if(S.perks.glad)m+=5;if(S.perks.familj)m+=6}if(S.sick)m+=ILL[S.sick.k].m;if(S.car>1)m+=(S.car-1)*3;if(S.married&&S.partner)m+=3;{const bf=S.friends&&S.friends.some(f=>f.rel>=85);if(bf)m+=4}if(S.partner)m+=5;if(S.pet)m+=3;return clamp(m)}
+function mood(){let s=0,w=0;for(const N of NEEDS){const ww=N.w*tr('w',N.k);let v=S.needs[N.k];if(v<30)v*=.6;s+=v*ww;w+=ww}let m=s/w;for(const x of S.moodlets)m+=x.v;m+=envBonus()*(S.perks&&S.perks.hem?2:1);if(S.perks){if(S.perks.glad)m+=5;if(S.perks.familj)m+=6}if(S.sick)m+=ILL[S.sick.k].m;if(S.car>1)m+=(S.car-1)*3;if(S.married&&S.partner)m+=3;if(S.wx){const k=S.wx.k;if(k==='sol')m+=2;else if(k==='regn')m-=1;else if(k==='åska')m-=2}{const bf=S.friends&&S.friends.some(f=>f.rel>=85);if(bf)m+=4}if(S.partner)m+=5;if(S.pet)m+=3;return clamp(m)}
 const moodMult=()=>{const m=mood();return m>=70?1.2:m<30?.6:1};
 const age=()=>S.age0+Math.floor((S.t-S.born)/1440);
 const stage=()=>{const a=age();return a<25?'Ung vuxen':a<45?'Vuxen':a<65?'Medelålders':'Pensionär'};
@@ -954,6 +1041,7 @@ function stopAct(early){
   if(id==='dinner'){addM('Middag tillsammans',6,360);if(S.pa)S.pa.mood=clamp(S.pa.mood+5)}
   if(id==='eat'&&lvl(S.xp.matlagning)>=4)addM('Utsökt middag',6,240);
   if(id==='gig'){const pay=Math.round(120*lvl(S.xp.musik)*moodMult());S.money+=pay;S.stats.earned+=pay;addM('Applåder på puben',10,480);log(`${S.name} spelade på puben och fick ${pay} kr.`);react('good',[['+'+pay+' kr',true],['Applåder!',true]],{icon:'note'})}
+  if((id==='garden'||id==='pool')&&S.wx&&['regn','åska'].includes(S.wx.k))addM('Blev dyblöt',-4,240);
   if(id==='garden'&&S.furn.garden>0){const v=30*S.furn.garden;S.money+=v;S.stats.earned+=v;if(Math.random()<.3)log(`${S.name} sålde grönsaker från trädgården för ${v} kr.`)}
   if(id==='trip'&&S.trip){const t=TRIPS.find(x=>x.k===S.trip);S.souv.unshift({n:t.n,a:age()});addM('Semesterminne från '+t.n,15,2880);log(`Vykort från ${t.n}: "${t.pc}"`);S.trip=null}
   if(id==='paint'&&S.perks.konst&&Math.random()<.25){S.money+=300;S.stats.sold++;S.stats.earned+=300;log(`${S.name} sålde en tavla för 300 kr.`)}
@@ -978,12 +1066,12 @@ function choose(){
  {const hk=homeKids();if(hk.some(k=>k.hunger<35||k.att<25)&&n.energy>10)return'care';
   if(hk.length&&hk.some(k=>k.att<55)){const o=['play'];if(kidsIn(6,17).length)o.push('kidread');if(kidsIn(3,17).length)o.push('kidpaint');return pick1(o)}}
  if(n.social<35)return S.friends.length&&S.money>=500&&Math.random()<.4?'host':'call';
- if(n.fun<35)return S.furn.pool>0&&h>=8&&h<20?'pool':'game';
+ if(n.fun<35)return S.furn.pool>0&&h>=8&&h<20&&!(S.wx&&['regn','åska','snö'].includes(S.wx.k))?'pool':'game';
  if(S.focus==='karriar'){const c=CAREERS[S.career].sk,w=S.xp[c[0]]<=S.xp[c[1]]?c[0]:c[1];let a=TRAIN[w];if(a==='gym'){if(S.furn.gym>0)a='homegym';else if(n.energy<40||n.hygiene<40)a='read'}return a}
  if(S.focus==='traning')return n.energy>40&&n.hygiene>40?(S.furn.gym>0?'homegym':'gym'):'read';
  if(S.focus==='konst')return'paint';
  {const w=S.wishes&&S.wishes.find(w=>w.k==='act'&&A[w.v]&&allowed(w.v)&&!(A[w.v].cost>S.money)&&w.v!=='work'&&w.v!=='date');if(w&&Math.random()<.5)return w.v}
- const opts=['read','paint','call'];if(S.furn.garden>0)opts.push('garden','garden');if(S.furn.gym>0)opts.push('homegym');
+ const opts=['read','paint','call'];if(S.furn.garden>0&&!(S.wx&&['regn','åska','snö'].includes(S.wx.k)))opts.push('garden','garden');if(S.furn.gym>0)opts.push('homegym');
  return n.fun<75?'game':pick1(opts)}
 
 function step(){
@@ -1006,7 +1094,7 @@ function step(){
  for(const N of NEEDS){if(n[N.k]<20&&!S.warned[N.k]){S.warned[N.k]=1;log(`${S.name} ${N.warn}.`);notify(`${S.name} ${N.warn}!`)}else if(n[N.k]>40)S.warned[N.k]=0}
  if(S.kids.length)kidTick();
  if(S.partner){paTick();if(S.t%60===30)paSocial()}
- if(S.t%60===0){evTick();wishTick();aspTick();if(!bulk)holidayTick();if(S.t%360===0)illCheck();if(S.sick&&S.t>=S.sick.until){log(`${S.name} är frisk igen.`);S.sick=null}}
+ if(S.t%60===0){evTick();wishTick();aspTick();wxTick();lifeOutside();if(!bulk)holidayTick();if(S.t%360===0)illCheck();if(S.sick&&S.t>=S.sick.until){log(`${S.name} är frisk igen.`);S.sick=null}}
  if(S.t%1440===0)midnight();
  if(S.babyDue&&S.t>=S.babyDue){const lk=inheritLook(S.look,S.plook||randLook());const nm=nameFor(lk.g,[S.name,S.partner,...S.kids.map(k=>k.name)])||pick1(NAMES);S.kids.push({name:nm,born:S.t,col:KCOL[S.kids.length%3],look:lk});initKid(S.kids[S.kids.length-1]);S.babyDue=0;log(`${S.name} och ${S.partner} fick ${lk.g==='k'?'en dotter':'en son'}: ${nm}!`);react('good',[['Välkommen '+nm+'!',true]],{icon:'heart',big:true});addM('Nybliven förälder',10,2880)}
  S.moodlets=S.moodlets.filter(x=>x.until>S.t);
@@ -1016,7 +1104,7 @@ function step(){
 }
 
 function save(){if(S)S.savedAt=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(K));if(!s||s.v!==1)return null;const d={events:[],evLast:{},due:[],payMult:1,shifts:0,strain:0,pet:null,home:0,furn:{},rel:0,partner:null,kids:[],babyDue:0,age0:20,born:0,gen:1,cause:null};for(const k in d)if(s[k]===undefined)s[k]=d[k];if(s.own){const m={bed:'bed',fridge:'kitchen',shower:'shower',tv:'tv',books:'books',easel:'easel',phone:'phone',plant:'decor'};for(const o in s.own)if(m[o])s.furn[m[o]]=1;delete s.own}for(const k in FURN)if(s.furn[k]==null)s.furn[k]=0;s.look??={s:1,h:1,st:'kort',e:0,c:0};s.look.g??=guessG(s.name);if(s.plook)s.plook.g??=(s.look.g==='k'?'m':'k');(s.kids||[]).forEach(k=>{if(k.look)k.look.g??=guessG(k.name)});(s.friends||[]).forEach(f=>{if(f.look)f.look.g??=guessG(f.n)});s.career??='kontor';s.asp??=null;s.aspStep??=0;s.aspDone??=false;s.lp??=0;s.perks??={};s.wishes??=[];s.stats??={sold:0,race:0,calls:0,earned:0};s.tree??=[];s.friends??=[];s.car??=0;if(s.partner&&!s.pa)s.pa={id:'tv',left:30,mood:70,cooked:0,worked:0};s.married??=false;s.alarm??=false;s.retired??=false;s.saleUntil??=0;s.trip??=null;s.souv??=[];s.xp.matlagning??=0;s.xp.musik??=0;{const RN={Amir:'Gustav',Fatima:'Hanna',Ali:'Ebba',Adam:'Axel'};for(const f of s.friends)if(RN[f.n])f.n=RN[f.n]}s.sick??=null;s.lastHol??=null;if(s.partner&&!s.plook)s.plook=randLook();s.kids.forEach((k,i)=>{k.look??=inheritLook(s.look,s.plook||randLook());k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0;k.col??=KCOL[i%3]});return s}catch(e){return null}}
+function load(){try{const s=JSON.parse(localStorage.getItem(K));if(!s||s.v!==1)return null;const d={events:[],evLast:{},due:[],payMult:1,shifts:0,strain:0,pet:null,home:0,furn:{},rel:0,partner:null,kids:[],babyDue:0,age0:20,born:0,gen:1,cause:null};for(const k in d)if(s[k]===undefined)s[k]=d[k];if(s.own){const m={bed:'bed',fridge:'kitchen',shower:'shower',tv:'tv',books:'books',easel:'easel',phone:'phone',plant:'decor'};for(const o in s.own)if(m[o])s.furn[m[o]]=1;delete s.own}for(const k in FURN)if(s.furn[k]==null)s.furn[k]=0;s.look??={s:1,h:1,st:'kort',e:0,c:0};s.look.g??=guessG(s.name);if(s.plook)s.plook.g??=(s.look.g==='k'?'m':'k');(s.kids||[]).forEach(k=>{if(k.look)k.look.g??=guessG(k.name)});(s.friends||[]).forEach(f=>{if(f.look)f.look.g??=guessG(f.n)});s.career??='kontor';s.asp??=null;s.aspStep??=0;s.aspDone??=false;s.lp??=0;s.perks??={};s.wishes??=[];s.stats??={sold:0,race:0,calls:0,earned:0};s.tree??=[];s.friends??=[];s.car??=0;s.chain??=[];s.wx??={k:'sol',until:0};if(s.partner&&!s.pa)s.pa={id:'tv',left:30,mood:70,cooked:0,worked:0};s.married??=false;s.alarm??=false;s.retired??=false;s.saleUntil??=0;s.trip??=null;s.souv??=[];s.xp.matlagning??=0;s.xp.musik??=0;{const RN={Amir:'Gustav',Fatima:'Hanna',Ali:'Ebba',Adam:'Axel'};for(const f of s.friends)if(RN[f.n])f.n=RN[f.n]}s.sick??=null;s.lastHol??=null;if(s.partner&&!s.plook)s.plook=randLook();s.kids.forEach((k,i)=>{k.look??=inheritLook(s.look,s.plook||randLook());k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0;k.col??=KCOL[i%3]});return s}catch(e){return null}}
 
 function roll(){
  const keys=Object.keys(TRAITS);let a,b;
@@ -1191,7 +1279,7 @@ function render(){
  badges();
  const m=mood(),h=hour();
  $('#nm').textContent=S.name;
- $('#clock').textContent=`${age()} år · ${hhmm(S.t)} · ${job()} · ${holiday()||season()}`;
+ $('#clock').textContent=`${age()} år · ${hhmm(S.t)} · ${job()} · ${holiday()||season()}${S.wx?' · '+WXN[S.wx.k]:''}`;
  $('#money').textContent=Math.floor(S.money)+' kr';
  $('#moodp').textContent=(m>=75?'Glad':m>=50?'Okej':m>=30?'Nere':'Olycklig')+' · humör '+Math.round(m);
  $('#hp').textContent='Hälsa '+Math.round(S.health);
@@ -1202,7 +1290,9 @@ function render(){
  const W=[480,640,800,960][S.home],sc=$('#sc');
  if(render.W!==W){render.W=W;sc.setAttribute('viewBox',`0 0 ${W} 240`);sc.style.minWidth=W>480?Math.round(W*1.05)+'px':'';$('#awayg').setAttribute('transform',`translate(${W-480} 0)`);
   show('#x-room2',S.home>=1);show('#x-garden',S.home>=2);show('#x-pool',S.home>=3)}
- {const se=season(),ho=holiday();show('#d-snow',se==='vinter');show('#d-xmas',ho==='jul');show('#d-pump',ho==='halloween');show('#d-mids',ho==='midsommar'||ho==='midsommarveckan');
+ {const wk=S.wx?S.wx.k:'sol',night=h<6||h>=20;show('#wsun',wk==='sol'&&!night);show('#wsun2',wk==='sol'&&!night&&S.home>=2);show('#wclouds',['moln','regn','åska','dimma'].includes(wk));show('#wrain',wk==='regn'||wk==='åska');
+  $('#wtint').setAttribute('opacity',{moln:.18,regn:.35,åska:.55,dimma:.15,snö:.15}[wk]||0);$('#wfog').setAttribute('opacity',wk==='dimma'?.55:0);}
+ {const se=season(),ho=holiday();show('#d-snow',S.wx?S.wx.k==='snö':se==='vinter');show('#d-xmas',ho==='jul');show('#d-pump',ho==='halloween');show('#d-mids',ho==='midsommar'||ho==='midsommarveckan');
   const tc={vinter:['#dfe6e8','#cfd8db'],vår:['#7fc06a','#6aa253'],sommar:['#5e9a58','#4f8a4a'],höst:['#d98a3a','#c0603d']}[se];document.querySelectorAll('.tree1').forEach(e=>e.setAttribute('fill',tc[0]));document.querySelectorAll('.tree2').forEach(e=>e.setAttribute('fill',tc[1]));}
  show('#x-gym',S.furn.gym>0);show('#g-veg',S.furn.garden>0);show('#g-house',S.furn.garden>1);show('#g-flow',S.furn.garden>2);show('#pl-pool',S.furn.pool>0);show('#pl-sauna',S.furn.pool>1);
 $('#stars').style.opacity=h<5||h>=21?1:0;
@@ -1233,7 +1323,7 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  $('#status').innerHTML=S.dead?'':a?(pk?`${esc(S.name)} ${PNAME[pk]} <small>· ${fmtDur(S.act.left)} kvar</small>`:`${esc(S.name)}: ${a.n.toLowerCase()} <small>· ${fmtDur(S.act.left)} kvar</small>`):`${esc(S.name)} ${S.auto?'funderar på vad som ska göras':'står och väntar'} <small>${S.auto?'':'· autopilot är av'}</small>`;
  {const parts=[];if(S.partner&&S.pa)parts.push(`${esc(S.partner)} ${PACT[S.pa.id]||''}`);for(const k of homeKids())parts.push(`${esc(k.name)} ${hour()>=21||hour()<7?(kStage(k)==='Tonåring'?KACT[k.ka?.id]||'':'sover'):KACT[k.ka?.id]||''}`);const t=parts.join(' · ');if(t!==render.hht){render.hht=t;$('#hh').textContent=t}}
  const rf=lastRes&&Date.now()<lastRes.until?lastRes:null;const ek=(S.events.length?S.events.length+'|'+S.events[0].id+S.events[0].t:'')+'|'+(rf?rf.key:'');
- if(ek!==render.ek){render.ek=ek;const q=S.events[0],e=q&&EVM[q.id];$('#ev').innerHTML=(rf?`<div class="evc res ${rf.good?'good':rf.bad?'bad':''}"><b class="h">${rf.auto?'Bestämde själv':'Du valde'}: ${esc(rf.title.toLowerCase())}</b><p>${esc(rf.t)}</p>${rf.ch.length?`<div class="chips">${rf.ch.map(c=>`<span class="chip ${c[1]?'pos':'neg'}">${esc(c[0])}</span>`).join('')}</div>`:''}<button data-ok="1">Okej</button></div>`:'')+(e?`<div class="evc"><b class="h">Ett val väntar${S.events.length>1?' · '+S.events.length+' st':''}</b><p>${esc(gtx(e.t(S,q.x),gOf(q.x)))}</p><div class="row">${e.o.map((o,i)=>`<button data-c="${i}"${i===0?' class="primary"':''}>${esc(o.t)}</button>`).join('')}</div></div>`:'')}
+ if(ek!==render.ek){render.ek=ek;const q=S.events[0],e=q&&EVM[q.id];$('#ev').innerHTML=(rf?`<div class="evc res ${rf.good?'good':rf.bad?'bad':''}"><b class="h">${rf.auto?'Bestämde själv':'Du valde'}: ${esc(rf.title.toLowerCase())}</b><p>${esc(rf.t)}</p>${rf.ch.length?`<div class="chips">${rf.ch.map(c=>`<span class="chip ${c[1]?'pos':'neg'}">${esc(c[0])}</span>`).join('')}</div>`:''}<button data-ok="1">Okej</button></div>`:'')+(e?`<div class="evc"><b class="h">${q.ch?'Följd av ett tidigare val':'Ett val väntar'}${S.events.length>1?' · '+S.events.length+' st':''}</b><p>${esc(gtx(e.t(S,q.x),gOf(q.x)))}</p><div class="row">${e.o.map((o,i)=>`<button data-c="${i}"${i===0?' class="primary"':''}>${esc(o.t)}</button>`).join('')}</div></div>`:'')}
  {const gk=JSON.stringify([S.asp,S.aspStep,S.aspDone,Math.floor(S.lp/50),S.perks,S.wishes.map(w=>w.t),S.dead]);
  if(gk!==render.gk){render.gk=gk;let h='';
   if(!S.asp)h=`<p class="sub" style="margin:0 0 8px">Välj ett livsmål för ${esc(S.name)}:</p><div class="tg">${Object.entries(ASP).map(([k,a])=>`<button data-asp2="${k}"><b>${a.n}</b><span>${a.d}</span></button>`).join('')}</div>`;
