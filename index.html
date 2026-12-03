@@ -245,7 +245,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
    <g id="f-easel" style="display:none"><rect x="342" y="112" width="22" height="26" rx="2" fill="#fff" stroke="#e2553f" stroke-width="2"/><circle cx="350" cy="122" r="4" fill="#2f7f86"/><path d="M345 134l6-6 5 4 6-8" stroke="#e0a33a" stroke-width="2" fill="none"/></g>
    <g id="f-rain" style="display:none"><rect x="132" y="58" width="38" height="6" rx="3" fill="#9aa6ab"/></g>
    <g id="f-guest" style="display:none" transform="translate(410 168) scale(.85)"></g>
-   <g id="f-partner" style="display:none" transform="translate(456 168) scale(.85)"></g>
+   <g id="pt" class="kd" style="display:none;transform:translate(452px,168px)"><g class="ps"></g><g class="pp"></g><g class="pem"></g></g>
    <g id="d-xmas" style="display:none"><path d="M197 128L184 150H192L180 166H214L202 150H210Z" fill="#2f6f4a"/><rect x="194" y="166" width="6" height="6" fill="#6b4a3a"/><circle cx="197" cy="126" r="3" fill="#e0a33a"/><circle cx="190" cy="148" r="2" fill="#e2553f"/><circle cx="203" cy="156" r="2" fill="#e0a33a"/><circle cx="194" cy="160" r="2" fill="#7fd3e6"/><circle cx="200" cy="140" r="2" fill="#e2553f"/><rect x="204" y="164" width="10" height="8" fill="#e2553f"/><rect x="182" y="166" width="9" height="6" fill="#2f7f86"/></g>
    <g id="d-pump" style="display:none"><ellipse cx="200" cy="166" rx="10" ry="8" fill="#e07b2a"/><path d="M200 158v-4" stroke="#5e9a58" stroke-width="2"/><path d="M195 164l2 -2 2 2zM203 164l2 -2 2 2zM195 169q5 3 10 0" fill="#3a2a10" stroke="#3a2a10" stroke-width="1"/></g>
    <g id="d-mids" style="display:none"><path d="M196 28q34 -14 68 0" fill="none" stroke="#5e9a58" stroke-width="3"/><circle cx="204" cy="25" r="2.5" fill="#f5efe6"/><circle cx="216" cy="21" r="2.5" fill="#e0a33a"/><circle cx="230" cy="20" r="2.5" fill="#d97aa6"/><circle cx="244" cy="21" r="2.5" fill="#7b4fa0"/><circle cx="256" cy="25" r="2.5" fill="#f5efe6"/></g>
@@ -300,6 +300,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
   </svg>
  </div>
  <div id="status"></div>
+ <div id="hh" class="sub" style="margin:2px 2px 0;font-size:14px"></div>
  <div id="ev" aria-live="polite"></div>
 </section>
 
@@ -395,6 +396,10 @@ const A={
  homegym:{n:'Träna hemma',dur:60,fx:{energy:-.3,hygiene:-.5,fun:.3},xp:{styrka:1},p:'gym'},
  garden:{n:'Odla',dur:60,fx:{fun:1.1,social:.1},xp:{kreativitet:.5},p:'garden'},
  pool:{n:'Bada i poolen',dur:45,fx:{fun:1.5,hygiene:1,energy:-.2},xp:{styrka:.6},p:'pool'},
+ hugp:{n:'Krama partnern',dur:5,fx:{social:3},p:'partner'},
+ talkp:{n:'Prata med partnern',dur:30,fx:{social:1.6,fun:.3},p:'partner'},
+ comfort:{n:'Trösta barnen',dur:15,fx:{social:.5},p:'kid'},
+ dinner:{n:'Äta middag tillsammans',dur:30,fx:{hunger:2.4,social:1,thirst:.2},p:'kitchen'},
  play:{n:'Leka med barnen',dur:45,fx:{social:1.8,fun:1.2},p:'sofa'},
  care:{n:'Ta hand om barnen',dur:30,fx:{energy:-.15,social:.4},p:'kitchen'},
  kidread:{n:'Läxhjälp',dur:45,fx:{social:.6,energy:-.1},xp:{intellekt:.3},p:'desk'},
@@ -504,12 +509,49 @@ const UPN={social:'lek',book:'läxor',active:'sport',creative:'pyssel'};
 const UPSK={social:'charm',book:'intellekt',active:'styrka',creative:'kreativitet'};
 const KCOL=['#e2553f','#7aa86a','#7b4fa0'];
 function initKid(k){k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0}
+
+/* ---- levande hushåll ---- */
+const PACT={tv:'tittar på TV',read:'läser en bok',phone:'scrollar på mobilen',tidy:'städar',cook:'lagar middag',dinner:'äter middag',sleep:'sover',work:'är på jobbet',garden:'odlar i trädgården',gym:'tränar',playk:'leker med barnen',hug:'kramas',talk:'pratar med dig'};
+const KACT={crawl:'kryper runt',nap:'sover middag',toy:'leker med bollen',play:'leker',draw:'ritar',tv:'tittar på barnprogram',run:'springer runt',cry:'gråter',fight:'bråkar',phone:'sitter med mobilen',music:'lyssnar på musik',room:'är på sitt rum',sleep:'sover'};
+const paHome=()=>S.partner&&S.pa&&S.pa.id!=='work';
+const paAwake=()=>paHome()&&S.pa.id!=='sleep';
+const charHome=()=>!(S.act&&A[S.act.id]&&A[S.act.id].p==='out')&&!S.trip;
+const leisure=()=>!S.act||['tv','game','read','paint','guitar','call','idle'].includes(S.act.id);
+function paPick(){const P=S.pa,h=hour();
+ if(h>=23||h<7){P.id='sleep';P.left=((7-h+24)%24)*60-S.t%60||60;return}
+ if(h>=9&&h<12&&P.worked!==day()&&age()<66){P.id='work';P.left=360;P.worked=day();return}
+ if(h>=17&&h<20&&P.cooked!==day()){P.id='cook';P.left=45;P.cooked=day();return}
+ const o=['tv','tv','read','phone','tidy'];if(S.furn.garden>0)o.push('garden');if(S.furn.gym>0)o.push('gym');if(homeKids().length)o.push('playk','playk');
+ P.id=pick1(o);P.left=P.id==='phone'?30:P.id==='tidy'?25:45+rnd(30)}
+function paTick(){if(!S.partner)return;S.pa??={id:'tv',left:30,mood:70,cooked:0,worked:0};const P=S.pa;
+ P.mood=clamp(P.mood+(60-P.mood)*.0006-(mood()<30?.01:0)-((S.strain||0)*.004));
+ if(--P.left>0)return;
+ const was=P.id;
+ if(was==='work'){S.money+=250;S.stats.earned+=250;if(Math.random()<.25)log(`${S.partner} kom hem från jobbet.`)}
+ if(was==='cook'){P.id='dinner';P.left=30;for(const k of homeKids())k.hunger=clamp(k.hunger+45);
+  if(charHome()&&leisure()&&S.act?.id!=='sleep'){start('dinner');log(`${S.partner} har lagat middag – alla äter tillsammans.`)}return}
+ paPick()}
+function paSocial(){if(!paAwake()||!charHome()||!leisure()||S.act?.id==='sleep')return;const P=S.pa;if(['hug','talk','cook','dinner'].includes(P.id))return;
+ const r=Math.random();if(r<.12){P.id='hug';P.left=4;P.mood=clamp(P.mood+6);addM('Kram',5,240);react('good',[['Kram!',true]],{icon:'heart'})}
+ else if(r<.2){P.id='talk';P.left=15;P.mood=clamp(P.mood+4);S.needs.social=clamp(S.needs.social+10)}}
+function kaPick(k){const st=kStage(k),sib=homeKids().filter(x=>x!==k&&kStage(x)==='Barn');
+ const o=st==='Bebis'?['crawl','nap','toy']:st==='Barn'?['play','draw','tv','run','toy']:['phone','music','tv',S.home>0?'room':'phone'];
+ if(st==='Barn'&&sib.length&&Math.random()<.08){const b=pick1(sib);k.ka={id:'fight',left:12};b.ka={id:'fight',left:12};k.att=clamp(k.att-10);b.att=clamp(b.att-10);log(`${k.name} och ${b.name} bråkar om leksakerna!`);return}
+ k.fav??=pick1(['play','draw','tv','run','toy']);k.ka={id:st==='Barn'&&Math.random()<.4?k.fav:pick1(o),left:20+rnd(30)}}
+function kaTick(k){k.ka??={id:'play',left:10};const st=kStage(k);
+ if(st!=='Tonåring'&&(k.hunger<22||k.att<18)&&k.ka.id!=='cry'){k.ka={id:'cry',left:240};return}
+ if(k.ka.id==='cry'&&k.hunger>40&&k.att>40){kaPick(k);return}
+ if(k.ka.id==='draw')k.up.creative+=.0006;if(k.ka.id==='run'||k.ka.id==='toy')k.up.active+=.0006;if(k.ka.id==='phone')k.up.social+=.0005;if(k.ka.id==='music')k.up.creative+=.0005;
+ if(--k.ka.left<=0)kaPick(k)}
+
 function kidTick(){
  const a=S.act?S.act.id:null;
  for(const k of homeKids()){
   const st=kStage(k),help=S.partner?.5:1;
   const hr=(st==='Bebis'?12:st==='Barn'?8:2.5)*help/60, ar=(st==='Bebis'?8:st==='Barn'?6:3)*help/60;
   k.hunger=clamp(k.hunger-hr);k.att=clamp(k.att-ar);
+  kaTick(k);
+  if(a==='comfort'){k.att=clamp(k.att+2.2);if(k.ka&&k.ka.id==='cry'&&k.att>45)kaPick(k)}
   if(a==='trip'){k.hunger=clamp(k.hunger+.2);k.att=clamp(k.att+.2)}
   if(a==='care'){k.hunger=clamp(k.hunger+3.2);k.att=clamp(k.att+1.5)}
   if(a==='play'){k.att=clamp(k.att+2.5);k.up.social+=.02;k.up.active+=.02}
@@ -590,6 +632,9 @@ const EV=[
  {id:'homework',c:S=>kidsIn(6,17).length>0,x:S=>pick1(kidsIn(6,17)).name,t:(S,x)=>`${x} sitter fast med en svår läxa och ber om hjälp.`,d:1,o:[
   {t:'Hjälpa till',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);if(k){k.up.book+=8;k.att=clamp(k.att+20)}gain('intellekt',20);S.needs.energy=clamp(S.needs.energy-10);addM('Stolt förälder',6,720);return`${x} lärde sig mycket, och det märks när hen blir stor.`}},
   {t:'Inte nu',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);if(k)k.att=clamp(k.att-15);addM('Lite skuld',-4,720);return`${x} fick klara sig själv.`}}]},
+ {id:'pmood',c:S=>S.pa&&S.partner&&S.pa.mood<38,t:S=>`${S.partner} verkar nere och har varit tyst hela dagen.`,d:1,o:[
+  {t:'Fråga hur det är',f:S=>{S.pa.mood=clamp(S.pa.mood+25);S.needs.social=clamp(S.needs.social+15);S.strain=Math.max(0,(S.strain||0)-1);return`Det blev ett långt samtal. ${S.partner} kände sig sedd.`}},
+  {t:'Ge utrymme',f:S=>{S.pa.mood=clamp(S.pa.mood+5);return'Ibland behöver man vara ifred.'}}]},
  {id:'kfight',c:S=>kidsIn(7,16).length>0,x:S=>pick1(kidsIn(7,16)).name,t:(S,x)=>`Skolan ringer: ${x} har bråkat på rasten.`,d:1,o:[
   {t:'Prata lugnt',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.up.social+=6;k.att=clamp(k.att+15);return`${x} lovade att be om ursäkt.`}},
   {t:'Utegångsförbud',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.up.book+=6;k.att=clamp(k.att-20);return`${x} blev sur men fick plugga i stället.`}}]},
@@ -881,9 +926,10 @@ function start(id,auto){
  S.act={id,left:a.dur};
  if(a.work){S.workedDay=day();S.pay=0}
  if(id==='date')S.dateDay=day();
+ if((id==='hugp'||id==='talkp')&&S.pa){S.pa.id=id==='hugp'?'hug':'talk';S.pa.left=A[id].dur}
  if(id==='host'){const f=pickFriend();S.guest=f?f.n:null}
  return true}
-function allowed(id){if(id==='work')return!S.retired;if(id==='guitar')return S.furn.music>0;if(id==='gig')return lvl(S.xp.musik)>=3;if(id==='trip')return false;if(id==='host')return S.friends.length>0;if(id==='doctor')return!!S.sick;if(id==='homegym')return S.furn.gym>0;if(id==='garden')return S.furn.garden>0;if(id==='pool')return S.furn.pool>0;if(id==='kid')return!!S.partner&&age()<=45&&homeKids().length<HOMES[S.home].kids&&!S.babyDue;if(id==='date')return!S.partner;if(id==='play'||id==='care')return homeKids().length>0;if(id==='kidread')return kidsIn(6,17).length>0;if(id==='kidpaint')return kidsIn(3,17).length>0;return true}
+function allowed(id){if(id==='hugp'||id==='talkp')return!!paAwake();if(id==='comfort')return homeKids().some(k=>k.ka&&(k.ka.id==='cry'||k.ka.id==='fight')||k.att<35);if(id==='dinner')return false;if(id==='work')return!S.retired;if(id==='guitar')return S.furn.music>0;if(id==='gig')return lvl(S.xp.musik)>=3;if(id==='trip')return false;if(id==='host')return S.friends.length>0;if(id==='doctor')return!!S.sick;if(id==='homegym')return S.furn.gym>0;if(id==='garden')return S.furn.garden>0;if(id==='pool')return S.furn.pool>0;if(id==='kid')return!!S.partner&&age()<=45&&homeKids().length<HOMES[S.home].kids&&!S.babyDue;if(id==='date')return!S.partner;if(id==='play'||id==='care')return homeKids().length>0;if(id==='kidread')return kidsIn(6,17).length>0;if(id==='kidpaint')return kidsIn(3,17).length>0;return true}
 function stopAct(early){
  const id=S.act.id;
  if(id==='work'&&!early){S.shifts++;if(S.friends.length<8&&Math.random()<.12){const f=newFriend('kollega');if(f)log(`${S.name} lärde känna kollegan ${f.n}.`)}}
@@ -902,6 +948,10 @@ function stopAct(early){
   if(id==='host'){const f=S.guest?S.friends.find(x=>x.n===S.guest):pickFriend();friendGain(f,10);addM('Trevligt besök',8,360);if(f)log(`${f.n} var på besök hos ${S.name}.`);S.guest=null}
   if(id==='doctor'&&S.sick){S.sick=null;log(`Doktorn gav medicin – ${S.name} är frisk igen.`)}
   wish('act',id);
+  if(id==='hugp'&&S.pa){S.pa.mood=clamp(S.pa.mood+10);addM('Kram',5,240);react('good',[['Kram!',true],[S.partner+' gladare',true]],{icon:'heart'})}
+  if(id==='talkp'&&S.pa){S.pa.mood=clamp(S.pa.mood+15);S.strain=Math.max(0,(S.strain||0)-1);addM('Fint samtal',6,360);react('good',[[S.partner+' +15',true]],{icon:'heart'})}
+  if(id==='comfort'){for(const k of homeKids())if(k.ka&&(k.ka.id==='cry'||k.ka.id==='fight'))kaPick(k);addM('Tröstade barnen',4,240);react('good',[['Barnen lugna',true]],{icon:'heart'})}
+  if(id==='dinner'){addM('Middag tillsammans',6,360);if(S.pa)S.pa.mood=clamp(S.pa.mood+5)}
   if(id==='eat'&&lvl(S.xp.matlagning)>=4)addM('Utsökt middag',6,240);
   if(id==='gig'){const pay=Math.round(120*lvl(S.xp.musik)*moodMult());S.money+=pay;S.stats.earned+=pay;addM('Applåder på puben',10,480);log(`${S.name} spelade på puben och fick ${pay} kr.`);react('good',[['+'+pay+' kr',true],['Applåder!',true]],{icon:'note'})}
   if(id==='garden'&&S.furn.garden>0){const v=30*S.furn.garden;S.money+=v;S.stats.earned+=v;if(Math.random()<.3)log(`${S.name} sålde grönsaker från trädgården för ${v} kr.`)}
@@ -920,6 +970,8 @@ function choose(){
  if(n.hunger<35)return S.money>=35?'eat':S.money>=10?'snack':'noodle';
  if(n.energy<20||((h>=23||h<6)&&n.energy<92)||(h>=21&&n.energy<45))return n.bladder<60?'toilet':'sleep';
  if(n.hygiene<30)return'shower';
+ if(homeKids().some(k=>k.ka&&(k.ka.id==='cry'||k.ka.id==='fight')))return'comfort';
+ if(paAwake()&&S.pa.mood<40&&Math.random()<.4)return'talkp';
  if(!S.retired&&h>=8&&h<12&&S.workedDay!==day()&&n.energy>35&&n.hunger>40)return'work';
  if(!S.retired&&S.money<60&&h>=7&&h<20&&n.energy>25&&(S.workedDay!==day()||S.money<20))return'work';
  if(!S.partner&&n.social<75&&S.money>=300&&h>=17&&h<22&&S.dateDay!==day()&&n.energy>30)return'date';
@@ -953,6 +1005,7 @@ function step(){
  if(NEEDS.every(N=>n[N.k]>25))S.health=Math.min(100,S.health+.03);
  for(const N of NEEDS){if(n[N.k]<20&&!S.warned[N.k]){S.warned[N.k]=1;log(`${S.name} ${N.warn}.`);notify(`${S.name} ${N.warn}!`)}else if(n[N.k]>40)S.warned[N.k]=0}
  if(S.kids.length)kidTick();
+ if(S.partner){paTick();if(S.t%60===30)paSocial()}
  if(S.t%60===0){evTick();wishTick();aspTick();if(!bulk)holidayTick();if(S.t%360===0)illCheck();if(S.sick&&S.t>=S.sick.until){log(`${S.name} är frisk igen.`);S.sick=null}}
  if(S.t%1440===0)midnight();
  if(S.babyDue&&S.t>=S.babyDue){const lk=inheritLook(S.look,S.plook||randLook());const nm=nameFor(lk.g,[S.name,S.partner,...S.kids.map(k=>k.name)])||pick1(NAMES);S.kids.push({name:nm,born:S.t,col:KCOL[S.kids.length%3],look:lk});initKid(S.kids[S.kids.length-1]);S.babyDue=0;log(`${S.name} och ${S.partner} fick ${lk.g==='k'?'en dotter':'en son'}: ${nm}!`);react('good',[['Välkommen '+nm+'!',true]],{icon:'heart',big:true});addM('Nybliven förälder',10,2880)}
@@ -963,7 +1016,7 @@ function step(){
 }
 
 function save(){if(S)S.savedAt=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(K));if(!s||s.v!==1)return null;const d={events:[],evLast:{},due:[],payMult:1,shifts:0,strain:0,pet:null,home:0,furn:{},rel:0,partner:null,kids:[],babyDue:0,age0:20,born:0,gen:1,cause:null};for(const k in d)if(s[k]===undefined)s[k]=d[k];if(s.own){const m={bed:'bed',fridge:'kitchen',shower:'shower',tv:'tv',books:'books',easel:'easel',phone:'phone',plant:'decor'};for(const o in s.own)if(m[o])s.furn[m[o]]=1;delete s.own}for(const k in FURN)if(s.furn[k]==null)s.furn[k]=0;s.look??={s:1,h:1,st:'kort',e:0,c:0};s.look.g??=guessG(s.name);if(s.plook)s.plook.g??=(s.look.g==='k'?'m':'k');(s.kids||[]).forEach(k=>{if(k.look)k.look.g??=guessG(k.name)});(s.friends||[]).forEach(f=>{if(f.look)f.look.g??=guessG(f.n)});s.career??='kontor';s.asp??=null;s.aspStep??=0;s.aspDone??=false;s.lp??=0;s.perks??={};s.wishes??=[];s.stats??={sold:0,race:0,calls:0,earned:0};s.tree??=[];s.friends??=[];s.car??=0;s.married??=false;s.alarm??=false;s.retired??=false;s.saleUntil??=0;s.trip??=null;s.souv??=[];s.xp.matlagning??=0;s.xp.musik??=0;{const RN={Amir:'Gustav',Fatima:'Hanna',Ali:'Ebba',Adam:'Axel'};for(const f of s.friends)if(RN[f.n])f.n=RN[f.n]}s.sick??=null;s.lastHol??=null;if(s.partner&&!s.plook)s.plook=randLook();s.kids.forEach((k,i)=>{k.look??=inheritLook(s.look,s.plook||randLook());k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0;k.col??=KCOL[i%3]});return s}catch(e){return null}}
+function load(){try{const s=JSON.parse(localStorage.getItem(K));if(!s||s.v!==1)return null;const d={events:[],evLast:{},due:[],payMult:1,shifts:0,strain:0,pet:null,home:0,furn:{},rel:0,partner:null,kids:[],babyDue:0,age0:20,born:0,gen:1,cause:null};for(const k in d)if(s[k]===undefined)s[k]=d[k];if(s.own){const m={bed:'bed',fridge:'kitchen',shower:'shower',tv:'tv',books:'books',easel:'easel',phone:'phone',plant:'decor'};for(const o in s.own)if(m[o])s.furn[m[o]]=1;delete s.own}for(const k in FURN)if(s.furn[k]==null)s.furn[k]=0;s.look??={s:1,h:1,st:'kort',e:0,c:0};s.look.g??=guessG(s.name);if(s.plook)s.plook.g??=(s.look.g==='k'?'m':'k');(s.kids||[]).forEach(k=>{if(k.look)k.look.g??=guessG(k.name)});(s.friends||[]).forEach(f=>{if(f.look)f.look.g??=guessG(f.n)});s.career??='kontor';s.asp??=null;s.aspStep??=0;s.aspDone??=false;s.lp??=0;s.perks??={};s.wishes??=[];s.stats??={sold:0,race:0,calls:0,earned:0};s.tree??=[];s.friends??=[];s.car??=0;if(s.partner&&!s.pa)s.pa={id:'tv',left:30,mood:70,cooked:0,worked:0};s.married??=false;s.alarm??=false;s.retired??=false;s.saleUntil??=0;s.trip??=null;s.souv??=[];s.xp.matlagning??=0;s.xp.musik??=0;{const RN={Amir:'Gustav',Fatima:'Hanna',Ali:'Ebba',Adam:'Axel'};for(const f of s.friends)if(RN[f.n])f.n=RN[f.n]}s.sick??=null;s.lastHol??=null;if(s.partner&&!s.plook)s.plook=randLook();s.kids.forEach((k,i)=>{k.look??=inheritLook(s.look,s.plook||randLook());k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0;k.col??=KCOL[i%3]});return s}catch(e){return null}}
 
 function roll(){
  const keys=Object.keys(TRAITS);let a,b;
@@ -980,7 +1033,7 @@ function newLife(name,r,ex={}){
  log(ex.gen>1?`${name} (generation ${ex.gen}) tar över hemmet och ärver ${Math.round(S.money)} kr.`:`${name} flyttade in i sin första lägenhet med 250 kr på kontot.`);
  logLen=-1;save();syncCtrl();render()}
 function midnight(){
- kidBirthdays();friendDay();if(S.retired){S.money+=pension();}
+ kidBirthdays();friendDay();if(S.pa&&S.partner){if(S.pa.mood<30)addM('Spänd stämning hemma',-6,1440);else if(S.pa.mood>80)addM('Kärlek hemma',4,1440)}if(S.retired){S.money+=pension();}
  const rent=HOMES[S.home].rent+KIDRENT*homeKids().length+(S.pet?20:0)+30*S.car,a=age();
  S.money-=rent;
  if(S.money<0){addM('Pengaoro',-12,1440);log(`${S.name} fyllde ${a} men hade inte råd med hyran (${rent} kr).`)}
@@ -1094,14 +1147,44 @@ function renderKids(id,p){
  const hk=homeKids(),g=$('#kids');
  if(g.childElementCount!==hk.length||g.dataset.k!==hk.map(k=>k.name).join()){
   g.dataset.k=hk.map(k=>k.name).join();
-  g.innerHTML=hk.map((k,i)=>`<g class="kd" style="transform:translate(300px,212px)"><g class="ks">${figure(k.look,kAge(k))}</g></g>`).join('')}
- const together=['play','care','kidread','kidpaint'].includes(id),night=hour()>=21||hour()<7;
- [...g.children].forEach((el,i)=>{const k=hk[i],st=kStage(k),sc=st==='Bebis'?.36:st==='Barn'?.55:.78;
-  const kp=KPOS.filter(q=>q[0]<[480,640,800,960][S.home]-20);let pos=kp[(hour()*5+i*2+day())%kp.length];
+  g.innerHTML=hk.map((k,i)=>`<g class="kd" style="transform:translate(300px,212px)"><g class="ks">${figure(k.look,kAge(k))}<g class="kp"></g></g><g class="kem"></g></g>`).join('')}
+ const together=['play','care','kidread','kidpaint'].includes(id),night=hour()>=21||hour()<7,Wd=[480,640,800,960][S.home];
+ render.kpos=[];
+ [...g.children].forEach((el,i)=>{const k=hk[i],st=kStage(k),sc=st==='Bebis'?.36:st==='Barn'?.55:.78,ka=k.ka?k.ka.id:'play';
+  const kp=KPOS.filter(q=>q[0]<Wd-20);let pos=kp[(Math.floor(S.t/(ka==='run'?6:25))*5+i*3)%kp.length],seat=false,prop='',em='';
+  if(ka==='toy'){pos=[200+i*34,214];prop='<circle class="ball" cx="16" cy="-4" r="5" fill="#e2553f" stroke="#fff"/>'}
+  else if(ka==='draw'){pos=[322+i*16,206];prop='<rect x="-14" y="-34" width="16" height="12" fill="#fff" stroke="#ccc" transform="rotate(-8)"/><path d="M-11 -28l4 -3 3 3 4 -4" stroke="#e2553f" fill="none" stroke-width="1.5" transform="rotate(-8)"/>'}
+  else if(ka==='tv'||ka==='nap'){pos=[414+i*16,170];seat=true}
+  else if(ka==='phone'){prop='<rect x="6" y="-40" width="8" height="13" rx="2" fill="#2a2f33"/><rect x="7" y="-38.5" width="6" height="9" fill="#7fd3e6"/>'}
+  else if(ka==='music'){prop='<path d="M-15 -60Q-15 -76 0 -76Q15 -76 15 -60" stroke="#2a2f33" stroke-width="3" fill="none"/><rect x="-18" y="-62" width="6" height="9" rx="2" fill="#e2553f"/><rect x="12" y="-62" width="6" height="9" rx="2" fill="#e2553f"/>'}
+  else if(ka==='room'&&S.home>0){pos=[548+i*22,214]}
+  else if(ka==='cry'){pos=render.kp0&&render.kp0[i]||pos;prop='<path d="M-6 -52v5M6 -52v5" stroke="#5fb3e6" stroke-width="2" stroke-linecap="round"/>';em='cloud'}
+  else if(ka==='fight'){pos=[250+i*30,214];em='bang'}
   if(together)pos=[p[0]+(i%2?-30:30)*(1+Math.floor(i/2)*.6),p[1]+4];
   if(night&&st!=='Tonåring')pos=S.home>0?[506+i*18,150]:[440+i*12-12,170];
-  el.style.transform=`translate(${pos[0]}px,${pos[1]}px)`;el.querySelector('.ks').setAttribute('transform',`scale(${sc})`);
-  const c=((k.hunger+k.att)/2-50)/8;el.querySelector('.km').setAttribute('d',`M-5 -49Q0 ${-49+c} 5 -49`)})}
+  render.kp0=render.kp0||[];if(ka!=='cry')render.kp0[i]=pos;render.kpos[i]=pos;
+  el.style.transform=`translate(${pos[0]}px,${pos[1]}px)`;el.querySelector('.ks').setAttribute('transform',`scale(${seat?sc*.9:sc})`);
+  const kpe=el.querySelector('.kp');if(kpe.dataset.a!==ka){kpe.dataset.a=ka;kpe.innerHTML=prop}
+  const ke=el.querySelector('.kem');const ek=em+'|'+sc;if(ke.dataset.e!==ek){ke.dataset.e=ek;ke.innerHTML=em?`<g transform="translate(0 ${-90*sc-8}) scale(.7)">${EMB+EMO[em]}</g>`:''}
+  const c=ka==='cry'||ka==='fight'?-4:((k.hunger+k.att)/2-50)/8;el.querySelector('.km').setAttribute('d',`M-5 -49Q0 ${-49+c} 5 -49`)})}
+function renderPartner(id,pk){const g=$('#pt');if(!S.partner||!S.pa||pk){g.style.display='none';return}
+ if(!S.plook)S.plook=randLook(S.look.g==='k'?'m':'k');
+ const P=S.pa,lk=JSON.stringify(S.plook)+(age()>=55?age()>=65?2:1:0);if(g.dataset.l!==lk){g.dataset.l=lk;g.querySelector('.ps').innerHTML=figure(S.plook,age())}
+ let pos=[300,212],mode='stand',prop='';const W=[480,640,800,960][S.home];
+ switch(P.id){case'tv':pos=[452,168];mode='seat';break;case'read':pos=[362,206];prop='<g transform="translate(0 0)"><path d="M-15 -34L0 -31L15 -34L15 -18L0 -15L-15 -18Z" fill="#7b4fa0"/><path d="M-13 -33L0 -30.5V-17L-13 -19.5ZM13 -33L0 -30.5V-17L13 -19.5Z" fill="#fffaf0"/></g>';break;
+  case'phone':pos=[[180,208],[300,212],[110,210]][Math.floor(S.t/40)%3];prop='<rect x="8" y="-40" width="8" height="13" rx="2" fill="#2a2f33"/><rect x="9" y="-38.5" width="6" height="9" fill="#7fd3e6"/>';break;
+  case'tidy':pos=[[120,212],[200,214],[300,214],[400,212]][Math.floor(S.t/6)%4];prop='<path d="M14 -30L24 4" stroke="#7b5236" stroke-width="2.4"/><path d="M19 2l10 0 -3 6h-8z" fill="#e0a33a"/>';break;
+  case'cook':pos=[278,206];prop='<path d="M8 -26h18v6q-9 5 -18 0z" fill="#5f6b70"/><path d="M26 -24h6" stroke="#5f6b70" stroke-width="2"/>';break;
+  case'dinner':pos=[278,206];prop='<path d="M-13 -26H13Q12 -18 0 -17Q-12 -18 -13 -26Z" fill="#fffaf0"/><ellipse cx="0" cy="-27" rx="9" ry="3.5" fill="#e0a33a"/>';break;
+  case'sleep':pos=[104,124];mode='lie';break;case'garden':pos=S.home>=2?[690,208]:[200,212];break;case'gym':pos=S.home>=1?[575,208]:[200,212];break;
+  case'playk':{const kp=render.kpos&&render.kpos[0];pos=kp?[kp[0]+26,Math.max(206,kp[1])]:[240,212];break}
+  case'hug':case'talk':{const c=render.cp||[200,208];pos=[Math.min(W-20,c[0]+24),c[1]];break}
+  case'work':g.style.display='none';return}
+ g.style.display='';g.style.transform=`translate(${pos[0]}px,${pos[1]}px)`;
+ g.querySelector('.ps').setAttribute('transform',mode==='seat'?'scale(.85)':mode==='lie'?'rotate(-90) scale(.95)':'');
+ const pp=g.querySelector('.pp'),pkey=P.id+mode;if(pp.dataset.a!==pkey){pp.dataset.a=pkey;pp.innerHTML=mode==='lie'?`<rect x="-36" y="-16" width="40" height="28" rx="7" fill="${S.furn.bed>2?'#c9a227':S.furn.bed>1?'#7b4fa0':'#e2553f'}"/>`:mode==='seat'?'':prop}
+ const pe=g.querySelector('.pem'),em=P.id==='sleep'?'':P.mood<30?'cloud':P.id==='hug'?'heart':'';if(pe.dataset.e!==em){pe.dataset.e=em;pe.innerHTML=em?`<g transform="translate(0 ${mode==='seat'?-84:-96}) scale(.75)">${EMB+EMO[em]}</g>`:''}
+ render.ppos=pos}
 function render(){
  if(!S)return;
  const show=(i,v)=>{$(i).style.display=v?'':'none'};
@@ -1124,7 +1207,7 @@ function render(){
  show('#x-gym',S.furn.gym>0);show('#g-veg',S.furn.garden>0);show('#g-house',S.furn.garden>1);show('#g-flow',S.furn.garden>2);show('#pl-pool',S.furn.pool>0);show('#pl-sauna',S.furn.pool>1);
 $('#stars').style.opacity=h<5||h>=21?1:0;
  $('#night').setAttribute('opacity',h<6||h>=22?.32:h>=19?.12:0);
- const id=S.act?S.act.id:null,a=id?A[id]:null,pk=id==='work'?'w-'+S.career:id==='gym'?'gym':id==='gig'?'pub':id==='date'?'date':null,p=pk?PPOS[pk]:POS[a?a.p:'idle'];
+ const id=S.act?S.act.id:null,a=id?A[id]:null,pk=id==='work'?'w-'+S.career:id==='gym'?'gym':id==='gig'?'pub':id==='date'?'date':null,p=pk?PPOS[pk]:a&&a.p==='partner'?(render.cp||POS.idle):a&&a.p==='kid'?((()=>{const i=homeKids().findIndex(k=>k.ka&&(k.ka.id==='cry'||k.ka.id==='fight'));const q=render.kpos&&render.kpos[Math.max(0,i)];return q?[Math.max(30,q[0]-26),Math.min(216,Math.max(206,q[1]))]:POS.idle})()):POS[a?a.p:'idle'];
  if(pk!==render.pk2){render.pk2=pk;const pl=$('#place');pl.innerHTML=pk?placeSVG(pk):'';show('#place',!!pk);if(pk){sc.setAttribute('viewBox','0 0 480 240');sc.style.minWidth='';const scn=document.querySelector('.scene');if(scn)scn.scrollLeft=0;document.querySelectorAll('#place .skyc').forEach(e=>e.setAttribute('fill',sky))}else{render.W=null;render.dlook=null}const ch=$('#ch');ch.style.transition='none';render.cp=p;ch.style.transform=`translate(${p[0]}px,${p[1]}px)`}
  $('#ch').classList.toggle('working',!!pk&&pk!=='date');
  {const ac='a-'+(pk||id||'idle'),ch=$('#ch');if(ac!==render.acls){if(render.acls)ch.classList.remove(render.acls);ch.classList.add(ac);render.acls=ac}}
@@ -1148,6 +1231,7 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  if(id!=='game'){$('#tv').setAttribute('fill','#3b4a52');$('#tv2').setAttribute('fill','#3b4a52')}
  const c=(m-50)/8;$('#mouth').setAttribute('d',`M-5 -49Q0 ${-49+c} 5 -49`);
  $('#status').innerHTML=S.dead?'':a?(pk?`${esc(S.name)} ${PNAME[pk]} <small>· ${fmtDur(S.act.left)} kvar</small>`:`${esc(S.name)}: ${a.n.toLowerCase()} <small>· ${fmtDur(S.act.left)} kvar</small>`):`${esc(S.name)} ${S.auto?'funderar på vad som ska göras':'står och väntar'} <small>${S.auto?'':'· autopilot är av'}</small>`;
+ {const parts=[];if(S.partner&&S.pa)parts.push(`${esc(S.partner)} ${PACT[S.pa.id]||''}`);for(const k of homeKids())parts.push(`${esc(k.name)} ${hour()>=21||hour()<7?(kStage(k)==='Tonåring'?KACT[k.ka?.id]||'':'sover'):KACT[k.ka?.id]||''}`);const t=parts.join(' · ');if(t!==render.hht){render.hht=t;$('#hh').textContent=t}}
  const rf=lastRes&&Date.now()<lastRes.until?lastRes:null;const ek=(S.events.length?S.events.length+'|'+S.events[0].id+S.events[0].t:'')+'|'+(rf?rf.key:'');
  if(ek!==render.ek){render.ek=ek;const q=S.events[0],e=q&&EVM[q.id];$('#ev').innerHTML=(rf?`<div class="evc res ${rf.good?'good':rf.bad?'bad':''}"><b class="h">${rf.auto?'Bestämde själv':'Du valde'}: ${esc(rf.title.toLowerCase())}</b><p>${esc(rf.t)}</p>${rf.ch.length?`<div class="chips">${rf.ch.map(c=>`<span class="chip ${c[1]?'pos':'neg'}">${esc(c[0])}</span>`).join('')}</div>`:''}<button data-ok="1">Okej</button></div>`:'')+(e?`<div class="evc"><b class="h">Ett val väntar${S.events.length>1?' · '+S.events.length+' st':''}</b><p>${esc(gtx(e.t(S,q.x),gOf(q.x)))}</p><div class="row">${e.o.map((o,i)=>`<button data-c="${i}"${i===0?' class="primary"':''}>${esc(o.t)}</button>`).join('')}</div></div>`:'')}
  {const gk=JSON.stringify([S.asp,S.aspStep,S.aspDone,Math.floor(S.lp/50),S.perks,S.wishes.map(w=>w.t),S.dead]);
@@ -1181,14 +1265,14 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  const WALL=[['#f6dfba','#ecc996'],['#e3ead5','#cfdcbc'],['#dde8ef','#c3d5e1'],['#f6f1e7','#e6dccb']][S.home];$('#w1').setAttribute('stop-color',WALL[0]);$('#w2').setAttribute('stop-color',WALL[1]);
  $('#f-head').setAttribute('fill',S.furn.bed>0?'#2f7f86':'#6b4a3a');$('#f-blanket').setAttribute('fill',S.furn.bed>2?'#c9a227':S.furn.bed>1?'#7b4fa0':'#e2553f');
  {const ch=$('#ch'),L=S.look;ch.style.setProperty('--skin',SKINS[L.s]);ch.style.setProperty('--shirt',SHIRTS[L.c]);ch.style.setProperty('--hair',hairCol(L,age()));ch.style.setProperty('--eye',EYES[L.e]);$('#hair').setAttribute('d',HAIRS[L.st]);
-  const pk=S.partner&&S.plook?JSON.stringify(S.plook)+(age()>=55?age()>=65?2:1:0):'';if(pk!==render.pk){render.pk=pk;$('#f-partner').innerHTML=pk?figure(S.plook,age()):''}}
- show('#f-partner',S.partner&&id!=='date');{const g=id==='host'&&S.guest&&S.friends.find(f=>f.n===S.guest);const gk=g?g.n:'';if(gk!==render.gk2){render.gk2=gk;$('#f-guest').innerHTML=g?figure(g.look,age()):''}show('#f-guest',!!g)}renderKids(id,p);show('#f-pet',S.pet);
+}
+ renderPartner(id,render.pk2);{const g=id==='host'&&S.guest&&S.friends.find(f=>f.n===S.guest);const gk=g?g.n:'';if(gk!==render.gk2){render.gk2=gk;$('#f-guest').innerHTML=g?figure(g.look,age()):''}show('#f-guest',!!g)}renderKids(id,p);show('#f-pet',S.pet);
  // egenskaper
  $('#skills').innerHTML=SK.map(([k,n])=>{const x=S.xp[k],l=lvl(x),lo=LV[l],hi=LV[l+1]||lo,pr=hi>lo?(x-lo)/(hi-lo)*100:100;return`<div class="sk"><b><span>${n}</span><span>Nivå ${l}</span></b><div class="bar"><i style="width:${pr}%"></i></div></div>`}).join('')
   +S.traits.map(t=>`<div class="trait"><b>${t}</b>${TRAITS[t].d}</div>`).join('')
   +`<div class="trait"><b>Ålder</b>${age()} år · ${stage()}${S.gen>1?' · generation '+S.gen:''}</div>${S.sick?`<div class="trait"><b>Hälsa</b>${esc(S.name)} är ${ILL[S.sick.k].n} · ${fmtDur(S.sick.until-S.t)} kvar</div>`:''}`
   +`<div class="trait"><b>Bil</b>${CARS[S.car].n}</div><div class="trait"><b>Minne</b>${esc(S.mem)}</div><div class="trait"><b>Jobb</b>${job()} inom ${CAREERS[S.career].n.toLowerCase()} · lönen stiger med ${skn(CAREERS[S.career].sk[0]).toLowerCase()} och ${skn(CAREERS[S.career].sk[1]).toLowerCase()}</div>`;
-  $('#family').innerHTML=`<div class="trait"><b>Kärlek</b>${S.partner?(S.married?'Gift med ':'Bor med ')+esc(S.partner):'Singel · relation '+Math.round(S.rel)+'/100'}</div>${S.pet?`<div class="trait"><b>Husdjur</b>Katten ${esc(S.pet)}</div>`:''}<div class="trait"><b>Barn</b>${S.kids.length?'':S.babyDue?'Väntar barn':'Inga än'}${S.babyDue&&S.kids.length?'Väntar ett till':''}</div>`+S.kids.map(kidCard).join('')
+  $('#family').innerHTML=`<div class="trait"><b>Kärlek</b>${S.partner?(S.married?'Gift med ':'Bor med ')+esc(S.partner)+(S.pa?` · ${PACT[S.pa.id]||''}<div class="need" style="grid-template-columns:70px 1fr 30px;margin:4px 0 0;font-size:13px"><span>Humör</span><div class="bar"><i class="${S.pa.mood<30?'low':S.pa.mood<55?'mid':''}" style="width:${S.pa.mood}%"></i></div><span class="num">${Math.round(S.pa.mood)}</span></div>`:''):'Singel · relation '+Math.round(S.rel)+'/100'}</div>${S.pet?`<div class="trait"><b>Husdjur</b>Katten ${esc(S.pet)}</div>`:''}<div class="trait"><b>Barn</b>${S.kids.length?'':S.babyDue?'Väntar barn':'Inga än'}${S.babyDue&&S.kids.length?'Väntar ett till':''}</div>`+S.kids.map(kidCard).join('')
   +(S.friends.length?`<p class="sub" style="margin:14px 0 4px;font-size:14px">Vänner och grannar</p>`+S.friends.slice().sort((a,b)=>b.rel-a.rel).map(f=>`<div class="need" style="grid-template-columns:minmax(0,1.2fr) 1fr 74px;margin:4px 0;font-size:14px"><span>${esc(f.n)} <span class="sub" style="font-size:12px">${f.k}</span></span><div class="bar"><i style="width:${f.rel}%"></i></div><span class="num" style="font-size:12px">${FRL(f.rel)}</span></div>`).join(''):'');
  if(S.log.length!==logLen||S.log[0]&&S.log[0].t!==render.lt){logLen=S.log.length;render.lt=S.log[0]&&S.log[0].t;$('#log').innerHTML=S.log.slice(0,60).map(e=>`<li><time>${stamp(e.t)}</time>${esc(e.s)}</li>`).join('')}
 }
