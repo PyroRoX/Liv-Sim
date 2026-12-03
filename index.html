@@ -33,6 +33,9 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 .ic{position:relative;width:min(64px,17vw);aspect-ratio:1;border-radius:22%;display:grid;place-items:center;box-shadow:0 4px 10px #0003,inset 0 -3px 0 #0002;transition:transform .15s}
 .ic svg{width:56%;height:56%}
 .ai:active .ic{transform:scale(.92)}
+.fic{background:light-dark(#ffffffb8,#ffffff26)!important;display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:7px;place-items:stretch!important}.fic i{border-radius:26%;display:grid;place-items:center;min-width:0;min-height:0;box-shadow:0 1px 2px #0002}.fic i svg{width:72%;height:72%}
+.fhead{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:-4px 0 0}.fhead b{font-family:Fredoka,sans-serif;font-weight:600;font-size:21px}
+#apps.infold .ai{animation:fin .22s ease}@keyframes fin{from{opacity:0;transform:scale(.85)}}
 .al{font-size:12.5px;font-weight:700;line-height:1.1;text-align:center}
 .badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#d92d20;color:#fff;font:700 12px/22px Nunito,sans-serif;padding:0 6px;box-shadow:0 0 0 2px var(--bg)}
 #screens .card{display:none;max-width:760px;margin:0 auto}
@@ -2173,7 +2176,7 @@ function cloudMsg(t){const e=$('#clmsg');if(e)e.textContent=t}
 function importCode(v){const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));if(!o||o.v!==1||!o.name)throw 0;localStorage.setItem(K,JSON.stringify(o));S=load();acc=0;logLen=-1;for(const k in render)if(k!=='lt')delete render[k];syncCtrl();render();advance();render()}
 function showIntro(){let i=0;const T=[['Välkommen hem!',`Det här är ${esc(S.name)} i sin första lägenhet. Allt hen gör syns i rummet, och spelet fortsätter även när appen är stängd.`],
  ['Autopilot',`${esc(S.name)} klarar sig själv när autopiloten är på. Vill du bestämma själv trycker du på appen <b>Gör något</b>.`],
- ['Appar under rummet',`Varje ikon är en egen app: behov och aktiviteter, dagbok, mål, hem, resor och mer. Röda märken visar när något behöver dig.`],
+ ['Appar under rummet',`Apparna är samlade i mappar: Jag, Relationer, Hemmet, Fritid och Jobb och pengar. Behov ligger först. Röda märken visar när något behöver dig.`],
  ['Val och önskningar',`Ibland dyker ett val upp under rummet. Svara när du vill. Önskningar och livsmål ger lyckopoäng som du köper förmåner för i appen <b>Mål</b>.`],
  ['Ett helt liv',`Ett spel-dygn är ett levnadsår. Hitta kärlek, skaffa barn och låt dem ta över när ${esc(S.name)} blir gammal. Lycka till!`]];
  const d=()=>{modal(`<p class="sub" style="margin:0">${i+1} av ${T.length}</p><h2>${T[i][0]}</h2><p>${T[i][1]}</p><div class="row">${i?'<button id="ib">Tillbaka</button>':'<button id="is">Hoppa över</button>'}<button class="primary" id="in">${i<T.length-1?'Nästa':'Börja spela'}</button></div>`);
@@ -2441,12 +2444,27 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
 
 
 let openApp=null;
-function setApp(k){openApp=k;if(k==='garderob'){render.whp=null;render.wk=null}document.querySelectorAll('#screens .card').forEach(c=>c.classList.toggle('open',c.id==='app-'+k));$('#apps').hidden=!!k;
+function setApp(k){openApp=k;if(k&&typeof foldOf==='function'){const f=foldOf(k);if(f!==openFold){openFold=f;drawApps()}}if(k==='garderob'){render.whp=null;render.wk=null}document.querySelectorAll('#screens .card').forEach(c=>c.classList.toggle('open',c.id==='app-'+k));$('#apps').hidden=!!k;
  if(k==='dagbok'&&S)S.logSeen=S.log[0]?S.log[0].t:S.t;if(k){const c=$('#app-'+k);c&&c.scrollIntoView({block:'nearest',behavior:'smooth'})}else $('#apps').scrollIntoView({block:'nearest',behavior:'smooth'});render()}
 document.querySelectorAll('#screens .card').forEach(c=>{const h=c.querySelector('h2');const bar=document.createElement('div');bar.className='appbar';bar.innerHTML='<button class="back" aria-label="Tillbaka till appar">‹ Appar</button>';h.parentNode.insertBefore(bar,h);bar.appendChild(h);bar.querySelector('.back').onclick=()=>setApp(null)});
 $('#apps').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){ac();sfx('tap');setApp(b.dataset.open)}});
+/* ---- appmappar ---- */
+const FOLD={jag:{n:'Jag',a:['profil','halsa','mal','trofeer','dagbok']},rel:{n:'Relationer',a:['familj','grannar','slakt']},hemmet:{n:'Hemmet',a:['hem','djur','garderob']},fri:{n:'Fritid',a:['hobby','stan','resor']},jobb:{n:'Jobb och pengar',a:['pengar','skola']}};
+const TOPAPPS=['gora','jag','rel','hemmet','fri','jobb','installningar'];
+let openFold=null;const APPB={},FOLDB={};
+document.querySelectorAll('#apps [data-open]').forEach(b=>APPB[b.dataset.open]=b);
+for(const [k,F] of Object.entries(FOLD)){const b=document.createElement('button');b.className='ai';b.dataset.fold=k;b.setAttribute('aria-label',`${F.n}, mapp med ${F.a.length} appar`);
+ b.innerHTML=`<span class="ic fic">${F.a.slice(0,4).map(a=>{const ic=APPB[a]&&APPB[a].querySelector('.ic');return`<i style="background:${ic?ic.style.background:'#999'}">${ic?ic.querySelector('svg').outerHTML:''}</i>`}).join('')}<b class="badge" id="bd-f-${k}" hidden></b></span><span class="al">${F.n}</span>`;FOLDB[k]=b}
+const FHEAD=document.createElement('div');FHEAD.className='fhead';FHEAD.innerHTML='<button class="back" data-fback="1" aria-label="Tillbaka till alla appar">‹ Appar</button><b></b>';
+const foldOf=a=>Object.keys(FOLD).find(k=>FOLD[k].a.includes(a))||null;
+function drawApps(){const nav=$('#apps');if(!nav||!nav.replaceChildren)return;nav.classList.toggle('infold',!!openFold);if(openFold){FHEAD.querySelector('b').textContent=FOLD[openFold].n;nav.replaceChildren(FHEAD,...FOLD[openFold].a.map(k=>APPB[k]).filter(Boolean))}else nav.replaceChildren(...TOPAPPS.map(k=>FOLDB[k]||APPB[k]).filter(Boolean));
+ document.querySelectorAll('#screens .appbar .back').forEach(b=>{b.textContent=openFold?'‹ '+FOLD[openFold].n:'‹ Appar'})}
+function fbd(){for(const k in FOLD){let n=0;for(const a of FOLD[k].a){const e=document.getElementById('bd-'+a);if(e&&!e.hidden)n++}const e=document.getElementById('bd-f-'+k);if(e){e.hidden=!n;e.textContent=n>1?n:'!'}}}
+$('#apps').addEventListener('click',e=>{const f=e.target.closest('[data-fold]');if(f){ac();sfx('tap');openFold=f.dataset.fold;drawApps();return}if(e.target.closest('[data-fback]')){ac();sfx('tap');openFold=null;drawApps()}});
+drawApps();
+
 addEventListener('keydown',e=>{if(e.key==='Escape'&&openApp&&$('#modal').hidden)setApp(null)});
-function badges(){if(!S)return;const bd=(k,v)=>{const e=$('#bd-'+k);if(!e)return;e.hidden=!v;e.textContent=v===true?'!':v};
+function badges(){if(!S)return;const bd=(k,v)=>{const e=$('#bd-'+k);if(!e)return;e.hidden=!v;e.textContent=v===true?'!':v;if(typeof fbd==='function')fbd()};
  const low=NEEDS.some(N=>S.needs[N.k]<30)||homeKids().some(k=>k.hunger<30||k.att<25);
  if(S.logSeen==null)S.logSeen=S.t;if(openApp==='dagbok'&&S.log[0])S.logSeen=S.log[0].t;const seen=S.logSeen;const un=S.log.filter(e=>e.t>seen).length;bd('dagbok',openApp==='dagbok'?0:un>9?'9+':un);
  bd('mal',(!S.asp?true:0)||S.wishes.length);
