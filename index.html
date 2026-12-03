@@ -884,13 +884,13 @@ const EV=[
  {id:'kickoff',c:S=>S.shifts>=5&&!S.retired,t:S=>`Jobbet bjuder på kickoff i Åre över helgen.`,d:1,o:[
   {t:'Följa med',f:S=>{S.needs.social=clamp(S.needs.social+40);S.needs.fun=clamp(S.needs.fun+30);S.needs.energy=clamp(S.needs.energy-20);const f=newFriend('kollega');return f?`En härlig helg – och ${S.name} lärde känna ${f.n} ordentligt.`:'En härlig helg med kollegorna.'}},
   {t:'Stanna hemma',f:S=>'Helgen blev lugn.'}]},
- {id:'leak',c:S=>S.money>=1200||age()>=26,t:S=>`Vattenläcka i badrummet! Det droppar från röret under handfatet.`,d:0,o:[
+ {id:'leak',c:S=>S.money>=1500,t:S=>`Vattenläcka i badrummet! Det droppar från röret under handfatet.`,d:0,o:[
   {t:'Ringa rörmokare (1 200 kr)',f:S=>{S.money-=1200;return'Rörmokaren fixade det på en timme.'}},
   {t:'Fixa själv',f:S=>{if(Math.random()<.35+.06*(lvl(S.xp.styrka)+lvl(S.xp.intellekt))){gain('intellekt',30);addM('Händig!',8,1440);return'Med lite tejp och tålamod blev det tätt. Gratis!'}S.money-=2000;S.needs.hygiene=clamp(S.needs.hygiene-30);addM('Översvämning',-10,1440);return'Det blev värre… Rörmokaren kostade 2 000 kr till slut.'}}]},
  {id:'arv',c:S=>age()>=30,t:S=>`En avlägsen släkting har gått bort och lämnat ett litet arv till ${S.name}.`,d:0,o:[
   {t:'Spara pengarna',f:S=>{const v=3000+rnd(8)*1000;S.money+=v;return`${v.toLocaleString('sv-SE')} kr hamnade på sparkontot.`}},
   {t:'Skänka hälften',f:S=>{const v=3000+rnd(8)*1000;S.money+=v/2;addM('Gjorde gott',12,2880);return`${(v/2).toLocaleString('sv-SE')} kr behölls och resten gick till välgörenhet.`}}]},
- {id:'skatt',c:S=>S.shifts>=3,t:S=>`Deklarationen är klar!`,d:0,o:[
+ {id:'skatt',c:S=>S.shifts>=3&&S.money>=1500,t:S=>`Deklarationen är klar!`,d:0,o:[
   {t:'Öppna brevet',f:S=>{if(Math.random()<.65){S.money+=1200;addM('Skatteåterbäring',6,720);return'Skatteåterbäring på 1 200 kr!'}S.money-=800;addM('Kvarskatt',-5,720);return'Kvarskatt på 800 kr. Suck.'}}]},
  {id:'bluff',c:S=>S.money>=2000,t:S=>`Ett sms: ”Ditt paket väntar. Betala 29 kr i tullavgift via länken.”`,d:1,o:[
   {t:'Klicka på länken',f:S=>{chain('bluff2',1440);S.money-=2000;addM('Lurad på nätet',-12,2880);return'Det var en bluff – 2 000 kr försvann från kontot.'}},
@@ -1436,6 +1436,7 @@ function healthDay(){const b=B(),a=age();
 function applyBody(){const b=B(),dw=Math.max(-3,Math.min(10,b.w*.17)),W=26+dw,t=document.querySelector('#chb .torso');if(!t||!t.setAttribute)return;const k=Math.round(dw*2)/2;if(applyBody.k===k)return;applyBody.k=k;t.setAttribute('width',W);t.setAttribute('x',-W/2);$('#armR').setAttribute('x',11+dw/2);const al=$('#armL');if(al&&al.setAttribute)al.setAttribute('x',-18-dw/2)}
 function chain(id,mins,x){S.chain=S.chain||[];S.chain.push({id,at:S.t+mins,x:x??null})}
 function evTick(){
+ evClean();
  for(let i=(S.chain||[]).length-1;i>=0;i--){const c=S.chain[i];if(S.t>=c.at){S.chain.splice(i,1);const e=EVM[c.id];if(e&&(!e.v||e.v(S,c.x))){S.events.unshift({id:c.id,t:S.t,x:c.x,ch:1});sfx('event');notify('Följd av ett tidigare val: '+e.t(S,c.x))}}}
  for(let i=S.due.length-1;i>=0;i--)if(S.t>=S.due[i].t){const d=S.due[i];S.money+=d.amt;log(d.s);S.due.splice(i,1)}
  for(let i=S.events.length-1;i>=0;i--)if(S.t-S.events[i].t>=1440){const q=S.events[i],e=EVM[q.id];let c=e?e.d:0;if(e&&!affordable(e,c,q.x)){const k=e.o.findIndex((_,j)=>affordable(e,j,q.x));if(k>=0)c=k}resolve(i,c,true)}
@@ -1572,8 +1573,12 @@ function optCost(e,c,x){const sv=S,bk=bulk;try{bulk=true;S=JSON.parse(JSON.strin
 function optRange(e,c,x){let lo=1e9,hi=-1e9;for(let i=0;i<6;i++){const v=optCost(e,c,x);lo=Math.min(lo,v);hi=Math.max(hi,v)}return[lo,hi]}
 function affordable(e,c,x){return S.money+optRange(e,c,x)[1]>=0}
 function anyAfford(e,x){return e.o.some((_,j)=>affordable(e,j,x))}
+function evDry(e,j,x){const sv=S,bk=bulk;try{bulk=true;S=JSON.parse(JSON.stringify(sv));e.o[j].f(S,x);return true}catch(_){return false}finally{S=sv;bulk=bk}}
+function evStale(q){const e=EVM[q.id];if(!e)return true;try{const t=e.t(S,q.x);if(/\bnull\b|undefined|NaN/.test(t))return true}catch(_){return true}return!e.o.some((_,j)=>evDry(e,j,q.x))}
+function evClean(){if(!S.events)return;const n=S.events.length;S.events=S.events.filter(q=>!evStale(q));if(S.events.length<n&&!bulk)render.ek=null}
 function resolve(i,c,auto){
  const q=S.events[i],e=EVM[q.id];if(!e){S.events.splice(i,1);return}
+ if(!evDry(e,c,q.x)){const k=e.o.findIndex((_,j)=>evDry(e,j,q.x));if(k<0){S.events.splice(i,1);log('En fråga löste sig av sig själv.');return}c=k}
  S.events.splice(i,1);
  const b=snap();const r=e.o[c].f(S,q.x);if(!auto)tallyChoice(e.o[c].t);
  log(`${auto?S.name+' väntade på svar och bestämde själv':'Du valde'}: ${e.o[c].t.toLowerCase()}. ${r}`,gOf(q.x));
@@ -1741,7 +1746,7 @@ function newLife(name,r,ex={}){
  const t=ex.t||480;
  S={v:1,name,traits:r.traits,mem:r.mem.n,needs:{hunger:80,thirst:80,energy:85,hygiene:90,bladder:85,social:70,fun:70},health:100,money:ex.money??500,
   xp:{styrka:0,intellekt:0,charm:0,kreativitet:0,matlagning:0,musik:0},t,act:null,auto:true,focus:ex.focus||'balans',career:ex.career||'kontor',speed:ex.speed||60,moodlets:[],log:ex.log||[],last:Date.now(),dead:false,warned:{},workedDay:0,pay:0,
-  look:ex.look||r.look||randLook(),plook:null,asp:ex.asp||null,aspStep:0,aspDone:false,lp:0,perks:{},wishes:[],stats:{sold:0,race:0,calls:0,earned:0},tree:ex.tree||[],friends:[],sick:null,lastHol:null,body:{fit:50,diet:55,w:0,cond:[]},lifestyle:0,edu:ex.edu||{deg:[],cur:null,csn:0},mems:[],tally:{kind:0,greed:0,brave:0,stress:0},sav:ex.sav||0,fund:ex.fund||0,fundHist:[],loan:ex.loan||null,biz:ex.biz||null,car:ex.car||0,trip:null,souv:[],married:false,alarm:false,retired:false,saleUntil:0,home:ex.home||0,furn:ex.furn||{},rel:0,partner:null,kids:[],babyDue:0,events:[],evLast:{},due:[],payMult:ex.payMult||1,shifts:0,strain:0,ach:ex.ach||{},achSeen:ex.achSeen||0,pet:ex.pet||null,pk:ex.pk||null,pn:ex.pn||null,pb:ex.pb||0,pc:ex.pc||0,pneg:0,age0:ex.age0||20,born:t-t%1440,gen:ex.gen||1,cause:null};
+  look:ex.look||r.look||randLook(),plook:null,asp:ex.asp||null,aspStep:0,aspDone:false,lp:0,perks:{},wishes:[],stats:{sold:0,race:0,calls:0,earned:0},tree:ex.tree||[],friends:[],sick:null,lastHol:null,body:{fit:50,diet:55,w:0,cond:[]},lifestyle:0,edu:ex.edu||{deg:[],cur:null,csn:0},mems:[],tally:{kind:0,greed:0,brave:0,stress:0},sav:ex.sav||0,fund:ex.fund||0,fundHist:[],loan:ex.loan||null,biz:ex.biz||null,car:ex.car||0,trip:null,souv:[],married:false,alarm:false,retired:false,saleUntil:0,home:ex.home||0,furn:ex.furn||{},rel:0,partner:null,kids:[],babyDue:0,events:[],evLast:{},due:[],payMult:ex.payMult||1,shifts:0,strain:0,eco:ex.eco,ach:ex.ach||{},achSeen:ex.achSeen||0,pet:ex.pet||null,pk:ex.pk||null,pn:ex.pn||null,pb:ex.pb||0,pc:ex.pc||0,pneg:0,age0:ex.age0||20,born:t-t%1440,gen:ex.gen||1,cause:null};
  for(const k in FURN)if(S.furn[k]==null)S.furn[k]=0;
  newFriend('granne');newFriend('granne');initFam(ex);addMem(ex.gen>1?`tog över föräldrahemmet`:`flyttade in i sin första lägenhet`,5);
  for(const k in r.mem.xp)S.xp[k]+=r.mem.xp[k];if(r.mem.furn&&!ex.furn)for(const k in r.mem.furn)S.furn[k]=Math.max(S.furn[k],r.mem.furn[k]);
@@ -1763,7 +1768,7 @@ function inherit(kid){
  const fam={parents:P.partner?[{n:P.partner,g:(P.plook&&P.plook.g)||'k',diff:Math.max(20,age()-kAge(kid)),rel:70,alive:true,sick:false,role:(P.plook&&P.plook.g)==='m'?'Pappa':'Mamma',look:P.plook}]:[],sibs:P.kids.filter(k=>k!==kid).map(k=>({n:k.name,g:k.look.g,diff:kAge(k)-kAge(kid),rel:60,alive:true,sp:k.sp||null,gk:(k.gk||[]).length,look:k.look}))};
  if(kid.traits){[a,b]=kid.traits}else{a=pick1(P.traits);do{b=pick1(keys)}while(b===a||TRAITS[a].x===b)}
  const xp={};for(const [k] of SK)xp[k]=Math.round(P.xp[k]*.5);if(kid.prog){for(const sk of GYM[kid.prog].sk)xp[sk]+=100}xp.intellekt+=kid.bonus||0;if(kid.up)for(const u in kid.up)xp[UPSK[u]]+=Math.round(kid.up[u]*6);
- newLife(kid.name,{traits:[a,b],mem:{n:`Växte upp hos ${P.name}${kid.up?' ('+(Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][1]>0?'mest '+UPN[Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][0]]:'lite uppfostran')+')':''}`,xp}},{t:P.t,money:Math.max(0,P.money)+250,gen:P.gen+1,age0:Math.max(18,kAge(kid)),look:kid.look,career:kid.prog?GYM[kid.prog].car:P.career,payMult:kid.uni?1.1:1,edu:kid.uni&&kid.prog?{deg:['gy:'+kid.prog,'uni'],cur:null,csn:12000}:{deg:kid.prog?['gy:'+kid.prog]:[],cur:null,csn:0},tree,fam,sav:P.sav,fund:P.fund,loan:P.loan,biz:P.biz,home:P.home,furn:P.furn,log:P.log,ach:P.ach,achSeen:P.achSeen,pet:P.pet,pk:P.pk,pn:P.pn,pb:P.pb,pc:P.pc,focus:P.focus,speed:P.speed})}
+ newLife(kid.name,{traits:[a,b],mem:{n:`Växte upp hos ${P.name}${kid.up?' ('+(Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][1]>0?'mest '+UPN[Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][0]]:'lite uppfostran')+')':''}`,xp}},{t:P.t,money:Math.max(0,P.money)+250,gen:P.gen+1,age0:Math.max(18,kAge(kid)),look:kid.look,career:kid.prog?GYM[kid.prog].car:P.career,payMult:kid.uni?1.1:1,edu:kid.uni&&kid.prog?{deg:['gy:'+kid.prog,'uni'],cur:null,csn:12000}:{deg:kid.prog?['gy:'+kid.prog]:[],cur:null,csn:0},tree,fam,sav:P.sav,fund:P.fund,loan:P.loan,biz:P.biz,home:P.home,furn:P.furn,log:P.log,eco:P.eco,ach:P.ach,achSeen:P.achSeen,pet:P.pet,pk:P.pk,pn:P.pn,pb:P.pb,pc:P.pc,focus:P.focus,speed:P.speed})}
 function modal(html){$('#mbox').innerHTML=gtx(html);$('#modal').hidden=false;paused=true}
 function closeModal(){if(typeof mgStop==='function')mgStop();$('#modal').hidden=true;paused=false;if(S)S.last=Date.now()}
 
