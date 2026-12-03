@@ -373,18 +373,18 @@ const NEEDS=[
 const SK=[['styrka','Styrka'],['intellekt','Intellekt'],['charm','Charm'],['kreativitet','Kreativitet'],['matlagning','Matlagning'],['musik','Musik']];
 const LV=[0,60,180,360,600,900,1260,1680,2160,2700,3300];
 const TRAITS={
- Glupsk:{d:'Blir hungrig fortare',rate:{hunger:1.4}},
- Sömnig:{d:'Tröttnar fortare',rate:{energy:1.3},x:'Pigg'},
- Pigg:{d:'Orkar längre',rate:{energy:.75},x:'Sömnig'},
- Social:{d:'Behöver folk, charmar lätt',rate:{social:1.5},xp:{charm:1.5},x:'Enstöring'},
- Enstöring:{d:'Klarar sig gott ensam',rate:{social:.5},xp:{charm:.7},x:'Social'},
- Pedant:{d:'Hygienen väger dubbelt för humöret',w:{hygiene:2}},
- Bokmal:{d:'Lär sig snabbt av böcker',xp:{intellekt:1.5}},
- Atlet:{d:'Bygger muskler snabbt',xp:{styrka:1.5}},
- Kreativ:{d:'Målar med glöd',xp:{kreativitet:1.5}},
- Rastlös:{d:'Får tråkigt fort',rate:{fun:1.4}},
+ Glupsk:{d:'+ Matglädje och lär sig laga mat snabbt · − Blir hungrig fortare',rate:{hunger:1.3},xp:{matlagning:1.5}},
+ Sömnig:{d:'+ Sover djupt och drömmer kreativt · − Tröttnar fortare',rate:{energy:1.25},fx:{energy:1.3},xp:{kreativitet:1.2},x:'Pigg'},
+ Pigg:{d:'+ Orkar längre · − Bränner energi och blir hungrig fortare',rate:{energy:.8,hunger:1.15},x:'Sömnig'},
+ Social:{d:'+ Charmar lätt · − Behöver folk omkring sig',rate:{social:1.4},xp:{charm:1.5},x:'Enstöring'},
+ Enstöring:{d:'+ Klarar sig ensam och fokuserar på studier · − Svårare att charma',rate:{social:.5},xp:{charm:.7,intellekt:1.2},x:'Social'},
+ Pedant:{d:'+ Håller sig ren och är noggrann · − Smuts sänker humöret dubbelt',w:{hygiene:2},rate:{hygiene:.8},xp:{intellekt:1.2}},
+ Bokmal:{d:'+ Lär sig snabbt av böcker · − Tränar ogärna',xp:{intellekt:1.5,styrka:.8}},
+ Atlet:{d:'+ Bygger muskler snabbt · − Äter mycket',xp:{styrka:1.5},rate:{hunger:1.15}},
+ Kreativ:{d:'+ Målar och skapar med glöd · − Får tråkigt av rutiner',xp:{kreativitet:1.5},rate:{fun:1.15}},
+ Rastlös:{d:'+ Mycket energi och tränar gärna · − Får tråkigt fort',rate:{fun:1.3,energy:.9},xp:{styrka:1.2}},
  Generös:{d:'Mår extra bra av att hjälpa andra',rate:{social:.9},acq:1},Girig:{d:'Pengar betyder mycket – får 5 % mer betalt',acq:1},Orolig:{d:'Stressas lätt och tröttnar fortare',rate:{energy:1.15,fun:1.1},acq:1},Äventyrlig:{d:'Älskar nya upplevelser – får tråkigt fortare hemma',rate:{fun:1.2},acq:1},Modig:{d:'Vågar mer och lär sig charm fortare',xp:{charm:1.2},acq:1},Vis:{d:'Livserfarenhet: lär sig allt lite snabbare',xp:{intellekt:1.15,charm:1.1},acq:1}};
-const MEMS=[{n:'Växte upp på en bondgård',xp:{styrka:180}},{n:'Var bokslukare som barn',xp:{intellekt:180}},{n:'Gick i teaterklubben',xp:{charm:180}},{n:'Gick kvällskurser i konst',xp:{kreativitet:180}},{n:'Hjälpte farmor i köket',xp:{matlagning:180}},{n:'Växte upp i en musikalisk familj',xp:{musik:180}}];
+const MEMS=[{n:'Växte upp på en bondgård',xp:{styrka:180}},{n:'Var bokslukare som barn',xp:{intellekt:180}},{n:'Gick i teaterklubben',xp:{charm:180}},{n:'Gick kvällskurser i konst',xp:{kreativitet:180}},{n:'Hjälpte farmor i köket',xp:{matlagning:180,charm:60},furn:{kitchen:1},b:'+2 nivåer i matlagning, lite charm och en ny spis'},{n:'Växte upp i en musikalisk familj',xp:{musik:180,kreativitet:60},furn:{music:1},b:'+2 nivåer i musik, lite kreativitet och en gitarr'}];
 const NAMES_K=['Alva','Elsa','Maja','Saga','Ella','Vera','Iris','Ebba','Alice','Stella','Linnea','Hanna','Sara','Nora','Wilma','Emma','Sofia','Julia','Moa','Astrid'];
 const NAMES_M=['Leo','Noah','Hugo','Liam','Otto','Elias','Axel','Oscar','William','Lucas','Gustav','Oskar','Johan','Erik','Viktor','Isak','Arvid','Sixten'];
 const NAMES=[...NAMES_K.slice(0,10),...NAMES_M.slice(0,10)];
@@ -444,7 +444,7 @@ const tierReq=(k,i)=>Math.max(FURN[k].home||0,i-2);
 const furnFor=id=>Object.keys(FURN).find(k=>FURN[k].act&&FURN[k].act.includes(id));
 const fmult=(id,kind,key)=>{const k=furnFor(id);if(!k)return 1;const f=FURN[k];if((kind==='need'&&f.need===key)||(kind==='xp'&&f.xp===key))return f.t[S.furn[k]][2];return 1};
 const envScore=()=>{let e=HOMES[S.home].env;for(const k in FURN)e+=FURN[k].t[S.furn[k]][3];return e};
-const envBonus=()=>Math.min(25,Math.round(envScore()*.5));
+const envBonus=()=>Math.min(16,Math.round(envScore()*.32));
 const KIDRENT=40;
 const CARS=[{n:'Ingen bil',p:0},{n:'Begagnad kombi',p:15000,d:'Mindre trött efter jobbet'},{n:'Ny elbil',p:45000,d:'Bekväm och tyst, lite statushumör'},{n:'Sportbil',p:120000,d:'Ren lyx och mycket statushumör'}];
 const TRIPS=[{k:'fjall',n:'Fjällen',p:2500,h:12,dom:1,pc:'Vi åkte skidor hela dagarna och drack varm choklad i stugan.'},{k:'gotland',n:'Gotland',p:3000,h:14,dom:1,pc:'Ringmuren i Visby, saffranspannkaka och långa cykelturer.'},{k:'kopenhamn',n:'Köpenhamn',p:4000,h:12,pc:'Tivoli, smørrebrød och en båttur i kanalerna.'},{k:'paris',n:'Paris',p:8000,h:18,pc:'Eiffeltornet i solnedgången och croissanter varje morgon.'},{k:'rom',n:'Rom',p:9000,h:18,pc:'Colosseum, glass vid Fontana di Trevi och alldeles för mycket pasta.'},{k:'thailand',n:'Thailand',p:15000,h:24,pc:'Vita stränder, varmt hav och kryddig mat på nattmarknaden.'},{k:'newyork',n:'New York',p:18000,h:24,pc:'Skyskrapor, Central Park och en musikal på Broadway.'}];
@@ -473,12 +473,12 @@ function holidayTick(){const h=holiday();if(!h||S.lastHol===h+new Date().getFull
 const CT=()=>Math.min(4,Math.floor(carLv()/3));
 const ASP={
  karriar:{n:'Karriärstjärna',d:'Nå toppen av sin yrkesbana',st:[['Jobba 5 pass',S=>S.shifts>=5],['Nå tredje titeln',S=>CT()>=2],['Nå fjärde titeln',S=>CT()>=3],['Nå högsta titeln',S=>CT()>=4]],rw:'Lönen höjs permanent med 20 %',fx:S=>{S.payMult*=1.2}},
- familj:{n:'Stor familj',d:'Bygga en kärleksfull familj',st:[['Hitta en partner',S=>!!S.partner],['Få ett barn',S=>S.kids.length>=1],['Få tre barn',S=>S.kids.length>=3],['Ett barn flyttar hemifrån',S=>S.kids.some(k=>k.out)]],rw:'Familjelycka: +6 humör resten av livet',fx:S=>{S.perks.familj=1}},
- hem:{n:'Drömboende',d:'Bo i en villa med pool',st:[['Uppgradera 3 möbler',S=>Object.values(S.furn).reduce((a,b)=>a+b,0)>=3],['Flytta till en tvåa',S=>S.home>=1],['Flytta till radhus',S=>S.home>=2],['Flytta till villa',S=>S.home>=3],['Bygga en pool',S=>S.furn.pool>0]],rw:'Trivseln räknas dubbelt',fx:S=>{S.perks.hem=1}},
+ familj:{n:'Stor familj',d:'Bygga en kärleksfull familj med barn',st:[['Hitta en partner',S=>!!S.partner],['Få ett barn',S=>S.kids.length>=1],['Få två barn',S=>S.kids.length>=2],['Ett barn flyttar hemifrån',S=>S.kids.some(k=>k.out)]],rw:'Familjelycka: +6 humör resten av livet',fx:S=>{S.perks.familj=1}},
+ hem:{n:'Drömboende',d:'Ta sig hela vägen till en villa',st:[['Uppgradera 3 möbler',S=>Object.values(S.furn).reduce((a,b)=>a+b,0)>=3],['Flytta till en tvåa',S=>S.home>=1],['Flytta till radhus',S=>S.home>=2],['Flytta till villa',S=>S.home>=3]],rw:'Trivseln räknas dubbelt',fx:S=>{S.perks.hem=1}},
  konst:{n:'Mästerkonstnär',d:'Bli en hyllad konstnär',st:[['Kreativitet nivå 3',S=>lvl(S.xp.kreativitet)>=3],['Sälja en tavla',S=>S.stats.sold>=1],['Kreativitet nivå 6',S=>lvl(S.xp.kreativitet)>=6],['Kreativitet nivå 10',S=>lvl(S.xp.kreativitet)>=10]],rw:'Varje tavla kan bli såld för 300 kr',fx:S=>{S.perks.konst=1}},
  idrott:{n:'Vältränad',d:'Bli stark och uthållig',st:[['Styrka nivå 3',S=>lvl(S.xp.styrka)>=3],['Klara ett motionslopp',S=>S.stats.race>=1],['Styrka nivå 6',S=>lvl(S.xp.styrka)>=6],['Styrka nivå 10',S=>lvl(S.xp.styrka)>=10]],rw:'Tröttnar 20 % långsammare',fx:S=>{S.perks.idrott=1}},
  social:{n:'Social fjäril',d:'Bli omtyckt av alla',st:[['Charm nivå 3',S=>lvl(S.xp.charm)>=3],['Ringa 15 samtal',S=>S.stats.calls>=15],['Hitta en partner',S=>!!S.partner],['Charm nivå 8',S=>lvl(S.xp.charm)>=8]],rw:'Blir aldrig ensam lika fort (socialt sjunker hälften så fort)',fx:S=>{S.perks.social=1}},
- rik:{n:'Förmögen',d:'Tjäna en förmögenhet',st:[['Tjäna 5 000 kr',S=>S.stats.earned>=5000],['Tjäna 25 000 kr',S=>S.stats.earned>=25000],['Ha 50 000 kr på kontot',S=>S.money>=50000],['Tjäna 150 000 kr',S=>S.stats.earned>=150000]],rw:'Får 5 % ränta på sparpengar varje födelsedag',fx:S=>{S.perks.rik=1}}};
+ rik:{n:'Förmögen',d:'Tjäna och spara ihop en förmögenhet',st:[['Tjäna 5 000 kr',S=>S.stats.earned>=5000],['Tjäna 30 000 kr',S=>S.stats.earned>=30000],['Förmögenhet på 50 000 kr',S=>netWorth()>=50000],['Tjäna 100 000 kr',S=>S.stats.earned>=100000]],rw:'Får 5 % ränta på sparpengar varje födelsedag',fx:S=>{S.perks.rik=1}}};
 const PERKS={pigg:{n:'Morgonpigg',p:600,d:'Tröttnar 15 % långsammare'},mage:{n:'Järnmage',p:500,d:'Blir hungrig 15 % långsammare'},snabb:{n:'Snabblärd',p:900,d:'Lär sig allt 15 % snabbare'},glad:{n:'Glad i själen',p:700,d:'+5 humör alltid'},charmig:{n:'Charmtroll',p:600,d:'Dejter ger 50 % mer'},lon:{n:'Löneförhandlare',p:1000,d:'Lönen höjs 10 %'},ung:{n:'Evig ungdom',p:1500,d:'Lever cirka 10 år längre'}};
 const WISH=[
  {k:'act',v:'call',t:'Vill ringa en vän'},{k:'act',v:'game',t:'Vill spela TV-spel'},{k:'act',v:'paint',t:'Vill måla en tavla'},{k:'act',v:'read',t:'Vill läsa en bok'},
@@ -771,7 +771,7 @@ const EV=[
  {id:'kickoff',c:S=>S.shifts>=5&&!S.retired,t:S=>`Jobbet bjuder på kickoff i Åre över helgen.`,d:1,o:[
   {t:'Följa med',f:S=>{S.needs.social=clamp(S.needs.social+40);S.needs.fun=clamp(S.needs.fun+30);S.needs.energy=clamp(S.needs.energy-20);const f=newFriend('kollega');return f?`En härlig helg – och ${S.name} lärde känna ${f.n} ordentligt.`:'En härlig helg med kollegorna.'}},
   {t:'Stanna hemma',f:S=>'Helgen blev lugn.'}]},
- {id:'leak',c:S=>true,t:S=>`Vattenläcka i badrummet! Det droppar från röret under handfatet.`,d:0,o:[
+ {id:'leak',c:S=>S.money>=1200||age()>=26,t:S=>`Vattenläcka i badrummet! Det droppar från röret under handfatet.`,d:0,o:[
   {t:'Ringa rörmokare (1 200 kr)',f:S=>{S.money-=1200;return'Rörmokaren fixade det på en timme.'}},
   {t:'Fixa själv',f:S=>{if(Math.random()<.35+.06*(lvl(S.xp.styrka)+lvl(S.xp.intellekt))){gain('intellekt',30);addM('Händig!',8,1440);return'Med lite tejp och tålamod blev det tätt. Gratis!'}S.money-=2000;S.needs.hygiene=clamp(S.needs.hygiene-30);addM('Översvämning',-10,1440);return'Det blev värre… Rörmokaren kostade 2 000 kr till slut.'}}]},
  {id:'arv',c:S=>age()>=30,t:S=>`En avlägsen släkting har gått bort och lämnat ett litet arv till ${S.name}.`,d:0,o:[
@@ -806,7 +806,7 @@ const EV=[
  {id:'anniv',c:S=>!!S.partner,t:S=>`Det är ${S.name} och ${S.partner}s årsdag.`,d:1,o:[
   {t:'Romantisk middag (500 kr)',f:S=>{S.money-=500;S.needs.social=clamp(S.needs.social+40);addM('Kär som första dagen',10,1440);S.strain=0;return'Levande ljus och god mat. Underbart!'}},
   {t:'Glömde bort det…',f:S=>{S.strain=(S.strain||0)+1;addM('Glömde årsdagen',-10,1440);return`${S.partner} blev sårad.`}}]},
- {id:'propose',c:S=>!!S.partner&&!S.married,t:S=>`Är det dags för ${S.name} att fria till ${S.partner}?`,d:1,o:[
+ {id:'propose',c:S=>!!S.partner&&!S.married&&S.money>=3000,t:S=>`Är det dags för ${S.name} att fria till ${S.partner}?`,d:1,o:[
   {t:'Fria!',f:S=>{if(Math.random()<.85){S.married=true;S.money-=3000;addM('Nygifta',20,4320);addMem(`gifte sig med ${S.partner}`,14);return`JA! ${S.name} och ${S.partner} gifte sig i en vacker ceremoni (3 000 kr).`}addM('Fick vänta med svaret',-8,1440);return`${S.partner} vill vänta lite till.`}},
   {t:'Inte än',f:S=>{chain('prop2',4320);return'Det finns ingen brådska.'}}]},
  {id:'ksick',c:S=>kidsIn(0,12).length>0,x:S=>pick1(kidsIn(0,12)).name,t:(S,x)=>`${x} har feber och kan inte gå till skolan eller förskolan.`,d:0,o:[
@@ -934,15 +934,17 @@ function econDay(){const E=[];
  if(S.sav>0)S.sav=Math.round(S.sav*1.02);
  if(S.fund>0){const r=Math.max(-.4,.07+.18*gauss());const d=Math.round(S.fund*r);S.fund=Math.max(0,S.fund+d);S.fundHist=[...(S.fundHist||[]),r].slice(-12);if(Math.abs(r)>.2)log(r>0?`Fonden steg med ${Math.round(r*100)} % i år (+${d.toLocaleString('sv-SE')} kr)!`:`Börsras! Fonden föll ${Math.round(-r*100)} % (−${(-d).toLocaleString('sv-SE')} kr).`)}
  if(S.biz){const B=S.biz,T=BIZ[B.type];const sk=lvl(S.xp[T.sk[0]])+lvl(S.xp[T.sk[1]]);let pr=B.lvl*(260+45*sk)*(.6+Math.random()*.8)*(B.worked===day()-1||B.worked===day()?1.5:1)-B.lvl*220;pr=Math.round(pr);S.money+=pr;S.stats.earned+=Math.max(0,pr);B.last=pr;B.total=(B.total||0)+pr}}
+function income(){if(S.retired)return pension();return Math.round((1.2+.12*carLv())*240*(S.payMult||1)+(S.partner&&S.pa?250:0)+(S.biz?Math.max(0,S.biz.last||0):0))}
+function maxLoan(){const cur=S.loan?S.loan.rem*.04+Math.min(S.loan.rem,S.loan.orig/25):0;return Math.max(0,Math.floor((income()*.35-cur)/.08/1000)*1000)}
 function buyHome(mode){const N=HOMES[S.home+1];if(!N)return;
  if(mode==='cash'){if(S.money<N.p)return;S.money-=N.p}
- else{const down=Math.ceil(N.p*.15);if(S.money<down)return;S.money-=down;const add=N.p-down;S.loan=S.loan?{orig:S.loan.rem+add,rem:S.loan.rem+add,paid:S.loan.paid||0}:{orig:add,rem:add,paid:0}}
+ else{const down=Math.ceil(N.p*.15);if(S.money<down||maxLoan()<N.p-down)return;S.money-=down;const add=N.p-down;S.loan=S.loan?{orig:S.loan.rem+add,rem:S.loan.rem+add,paid:S.loan.paid||0}:{orig:add,rem:add,paid:0}}
  S.home++;sfx('coin');log(`${S.name} flyttade till ${N.n.toLowerCase()}${mode==='loan'?' med bolån':''}! Hyran är nu ${N.rent} kr per dygn.`);addM('Nyinflyttad',12,2880);addMem(`flyttade till ${N.n.toLowerCase()}`,6);react('good',[['Nytt hem!',true]],{icon:'heart',big:true});save();render()}
 function chain(id,mins,x){S.chain=S.chain||[];S.chain.push({id,at:S.t+mins,x:x??null})}
 function evTick(){
  for(let i=(S.chain||[]).length-1;i>=0;i--){const c=S.chain[i];if(S.t>=c.at){S.chain.splice(i,1);const e=EVM[c.id];if(e&&(!e.v||e.v(S,c.x))){S.events.unshift({id:c.id,t:S.t,x:c.x,ch:1});sfx('event');notify('Följd av ett tidigare val: '+e.t(S,c.x))}}}
  for(let i=S.due.length-1;i>=0;i--)if(S.t>=S.due[i].t){const d=S.due[i];S.money+=d.amt;log(d.s);S.due.splice(i,1)}
- for(let i=S.events.length-1;i>=0;i--)if(S.t-S.events[i].t>=1440)resolve(i,EVM[S.events[i].id].d,true);
+ for(let i=S.events.length-1;i>=0;i--)if(S.t-S.events[i].t>=1440){const q=S.events[i],e=EVM[q.id];let c=e?e.d:0;if(e&&!affordable(e,c,q.x)){const k=e.o.findIndex((_,j)=>affordable(e,j,q.x));if(k>=0)c=k}resolve(i,c,true)}
  if(Math.random()<.04){const m=pick1(MICRO),b=snap();m[0](S);log(`${S.name} ${m[1]}.`);const d=(S.money-b.money)/100+(mood()-b.mood)+Object.keys(b.n).reduce((a,k)=>a+(S.needs[k]-b.n[k])/10,0);react(d>0?'good':d<0?'bad':'meh',diffChips(b))}
  if(S.events.length<3&&Math.random()<.17){
   const pool=EV.filter(e=>e.c(S)&&!S.events.some(q=>q.id===e.id)&&(S.evLast[e.id]??-1e9)<S.t-4320);
@@ -1057,6 +1059,10 @@ function lifeTick(){if(!S||S.dead||paused||document.hidden||!document.createElem
  if(!id&&!render.lying&&Date.now()>idleT){idleT=Date.now()+5000+Math.random()*6000;const m=mood(),b=$('#chb');const opts=m>=70?['i-hop','i-wave','i-stretch','i-look']:m<35?['i-sigh','i-look','i-sigh']:['i-look','i-stretch','i-wave'];const c=pick1(opts);b.classList.remove('i-hop','i-wave','i-stretch','i-look','i-sigh');void b.getBoundingClientRect();b.classList.add(c);setTimeout(()=>b.classList.remove(c),1800);if(m>=80&&R<.4)part('spark',hx,hy-10);if(m<30&&R<.4)part('drop',hx-6,hy+4)}}
 if(typeof window!=='undefined'&&window.addEventListener)setInterval(lifeTick,900);
 
+function optCost(e,c,x){const sv=S,bk=bulk;try{bulk=true;S=JSON.parse(JSON.stringify(sv));const m0=S.money;e.o[c].f(S,x);return Math.round(S.money-m0)}catch(_){return 0}finally{S=sv;bulk=bk}}
+function optRange(e,c,x){let lo=1e9,hi=-1e9;for(let i=0;i<6;i++){const v=optCost(e,c,x);lo=Math.min(lo,v);hi=Math.max(hi,v)}return[lo,hi]}
+function affordable(e,c,x){return S.money+optRange(e,c,x)[1]>=0}
+function anyAfford(e,x){return e.o.some((_,j)=>affordable(e,j,x))}
 function resolve(i,c,auto){
  const q=S.events[i],e=EVM[q.id];if(!e){S.events.splice(i,1);return}
  S.events.splice(i,1);
@@ -1077,7 +1083,7 @@ const stamp=t=>'Dag '+(Math.floor(t/1440)+1)+' · '+hhmm(t);
 const fmtDur=m=>{m=Math.max(0,Math.round(m));return m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min'};
 const lvl=x=>{let i=0;while(i<LV.length-1&&x>=LV[i+1])i++;return i};
 function tr(kind,k){let m=1;for(const t of S.traits){const d=TRAITS[t][kind];if(d&&d[k])m*=d[k]}if(kind==='rate'){if(k==='social'&&S.partner)m*=.6;if(k==='social'&&S.pet)m*=.85;if(k==='energy'&&age()>=65)m*=1.2}if(kind==='xp'&&k==='styrka'&&age()>=65)m*=.7;if(kind==='xp'&&S.inspUntil>S.t)m*=1.2;const P=S.perks||{};if(kind==='rate'&&S.sick){const I=ILL[S.sick.k];if(k==='energy')m*=I.e;if(k==='hunger'&&I.hu)m*=I.hu}if(kind==='rate'){if(k==='energy'){if(P.pigg)m*=.85;if(P.idrott)m*=.8}if(k==='hunger'&&P.mage)m*=.85;if(k==='social'&&P.social)m*=.5}if(kind==='xp'&&P.snabb)m*=1.15;return m}
-function mood(){let s=0,w=0;for(const N of NEEDS){const ww=N.w*tr('w',N.k);let v=S.needs[N.k];if(v<30)v*=.6;s+=v*ww;w+=ww}let m=s/w;for(const x of S.moodlets)m+=x.v;m+=envBonus()*(S.perks&&S.perks.hem?2:1);if(S.perks){if(S.perks.glad)m+=5;if(S.perks.familj)m+=6}if(S.sick)m+=ILL[S.sick.k].m;if(S.car>1)m+=(S.car-1)*3;if(S.married&&S.partner)m+=3;if(S.wx){const k=S.wx.k;if(k==='sol')m+=2;else if(k==='regn')m-=1;else if(k==='åska')m-=2}{const bf=S.friends&&S.friends.some(f=>f.rel>=85);if(bf)m+=4}if(S.partner)m+=5;if(S.pet)m+=3;return clamp(m)}
+function mood(){let s=0,w=0;for(const N of NEEDS){const ww=N.w*tr('w',N.k);let v=S.needs[N.k];if(v<30)v*=.6;s+=v*ww;w+=ww}let m=s/w*.84;for(const x of S.moodlets)m+=x.v;m+=envBonus()*(S.perks&&S.perks.hem?2:1);if(S.perks){if(S.perks.glad)m+=5;if(S.perks.familj)m+=6}if(S.sick)m+=ILL[S.sick.k].m;if(S.car>1)m+=(S.car-1)*3;if(S.married&&S.partner)m+=3;if(S.wx){const k=S.wx.k;if(k==='sol')m+=2;else if(k==='regn')m-=1;else if(k==='åska')m-=2}{const bf=S.friends&&S.friends.some(f=>f.rel>=85);if(bf)m+=4}if(S.partner)m+=3;if(S.pet)m+=3;return clamp(m)}
 const moodMult=()=>{const m=mood();return m>=70?1.2:m<30?.6:1};
 const age=()=>S.age0+Math.floor((S.t-S.born)/1440);
 const stage=()=>{const a=age();return a<25?'Ung vuxen':a<45?'Vuxen':a<65?'Medelålders':'Pensionär'};
@@ -1136,6 +1142,7 @@ function stopAct(early){
   if(id==='comfort'){for(const k of homeKids())if(k.ka&&(k.ka.id==='cry'||k.ka.id==='fight'))kaPick(k);addM('Tröstade barnen',4,240);react('good',[['Barnen lugna',true]],{icon:'heart'})}
   if(id==='dinner'){addM('Middag tillsammans',6,360);if(S.pa)S.pa.mood=clamp(S.pa.mood+5)}
   if(id==='eat'&&lvl(S.xp.matlagning)>=4)addM('Utsökt middag',6,240);
+  if((id==='eat'||id==='snack'||id==='dinner')&&S.traits.includes('Glupsk'))addM('Matglädje',5,240);
   if(id==='gig'){const pay=Math.round(120*lvl(S.xp.musik)*moodMult());S.money+=pay;S.stats.earned+=pay;addM('Applåder på puben',10,480);log(`${S.name} spelade på puben och fick ${pay} kr.`);react('good',[['+'+pay+' kr',true],['Applåder!',true]],{icon:'note'})}
   if((id==='garden'||id==='pool')&&S.wx&&['regn','åska'].includes(S.wx.k))addM('Blev dyblöt',-4,240);
   if(id==='garden'&&S.furn.garden>0){const v=30*S.furn.garden;S.money+=v;S.stats.earned+=v;if(Math.random()<.3)log(`${S.name} sålde grönsaker från trädgården för ${v} kr.`)}
@@ -1152,7 +1159,7 @@ function choose(){
  if(S.sick&&S.money>=400&&Math.random()<.3)return'doctor';
  if(n.thirst<35)return'drink';
  if(n.hunger<35)return S.money>=35?'eat':S.money>=10?'snack':'noodle';
- if(n.energy<20||((h>=23||h<6)&&n.energy<92)||(h>=21&&n.energy<45))return n.bladder<60?'toilet':'sleep';
+ if(n.energy<20||((h>=23||h<6)&&n.energy<92)||(h>=21&&n.energy<45))return n.bladder<60?'toilet':n.thirst<55?'drink':n.hunger<50?(S.money>=35?'eat':S.money>=10?'snack':'noodle'):'sleep';
  if(n.hygiene<30)return'shower';
  if(homeKids().some(k=>k.ka&&(k.ka.id==='cry'||k.ka.id==='fight')))return'comfort';
  if(paAwake()&&S.pa.mood<40&&Math.random()<.4)return'talkp';
@@ -1169,21 +1176,22 @@ function choose(){
  if(S.focus==='traning')return n.energy>40&&n.hygiene>40?(S.furn.gym>0?'homegym':'gym'):'read';
  if(S.focus==='konst')return'paint';
  {const w=S.wishes&&S.wishes.find(w=>w.k==='act'&&A[w.v]&&allowed(w.v)&&!(A[w.v].cost>S.money)&&w.v!=='work'&&w.v!=='date');if(w&&Math.random()<.5)return w.v}
- const opts=['read','paint','call'];if(S.furn.garden>0&&!(S.wx&&['regn','åska','snö'].includes(S.wx.k)))opts.push('garden','garden');if(S.furn.gym>0)opts.push('homegym');
+ const opts=['read','paint'];if(n.social<85)opts.push('call');if(S.furn.garden>0&&!(S.wx&&['regn','åska','snö'].includes(S.wx.k)))opts.push('garden','garden');if(S.furn.gym>0)opts.push('homegym');
  return n.fun<75?'game':pick1(opts)}
 
 function step(){
  if(S.dead)return;
  S.t++;
  const a=S.act?A[S.act.id]:null;
- for(const N of NEEDS){let f=a&&a.fx[N.k]||0;if(a&&f>0)f*=fmult(S.act.id,'need',N.k);if(a&&S.act.id==='eat'&&N.k==='hunger')f*=1+.06*lvl(S.xp.matlagning);if(a&&a.work&&N.k==='energy'&&S.car>0)f*=.6;S.needs[N.k]=clamp(S.needs[N.k]-N.r/60*tr('rate',N.k)+f)}
+ for(const N of NEEDS){let f=a&&a.fx[N.k]||0;if(a&&f>0)f*=fmult(S.act.id,'need',N.k);if(a&&S.act.id==='eat'&&N.k==='hunger')f*=1+.06*lvl(S.xp.matlagning);if(a&&S.act.id==='sleep'&&f>0)f*=tr('fx',N.k);if(a&&a.work&&N.k==='energy'&&S.car>0)f*=.6;S.needs[N.k]=clamp(S.needs[N.k]-N.r/60*tr('rate',N.k)+f)}
  if(a){
   if(a.xp)for(const k in a.xp)gain(k,.35*a.xp[k]*tr('xp',k)*moodMult()*fmult(S.act.id,'xp',k));
-  if(a.work){const p=(1+.12*carLv())*moodMult()*S.payMult*(S.traits.includes('Girig')?1.05:1);S.money+=p;S.pay+=p;S.stats.earned+=p}
+  if(a.work){const p=(1.2+.12*carLv())*moodMult()*S.payMult*(S.traits.includes('Girig')?1.05:1);S.money+=p;S.pay+=p;S.stats.earned+=p}
   S.act.left--;
   if(S.act.left<=0||(a.full&&S.needs[a.full]>=99.5))stopAct(false);
  }
  const n=S.needs;
+ if(S.act&&S.act.id==='sleep'&&(n.thirst<8||n.hunger<8)&&n.energy>15){stopAct(true);if(!bulk)log(`${S.name} vaknade av att vara ${n.thirst<8?'törstig':'hungrig'}.`)}
  if(n.energy<=0&&!(S.act&&S.act.id==='sleep')){S.act=null;start('sleep');addM('Svimmade av trötthet',-15,360);log(`${S.name} svimmade av ren trötthet.`)}
  if(n.bladder<=0){n.bladder=100;n.hygiene=0;addM('En pinsam olycka',-20,240);log(`Oj. ${S.name} hann inte till toaletten.`)}
  if(n.hunger<=0)S.health-=.05;
@@ -1210,13 +1218,13 @@ function roll(){
  return{traits:[a,b],mem:pick1(MEMS)}}
 function newLife(name,r,ex={}){
  const t=ex.t||480;
- S={v:1,name,traits:r.traits,mem:r.mem.n,needs:{hunger:80,thirst:80,energy:85,hygiene:90,bladder:85,social:70,fun:70},health:100,money:ex.money??250,
+ S={v:1,name,traits:r.traits,mem:r.mem.n,needs:{hunger:80,thirst:80,energy:85,hygiene:90,bladder:85,social:70,fun:70},health:100,money:ex.money??500,
   xp:{styrka:0,intellekt:0,charm:0,kreativitet:0,matlagning:0,musik:0},t,act:null,auto:true,focus:ex.focus||'balans',career:ex.career||'kontor',speed:ex.speed||60,moodlets:[],log:ex.log||[],last:Date.now(),dead:false,warned:{},workedDay:0,pay:0,
   look:ex.look||r.look||randLook(),plook:null,asp:ex.asp||null,aspStep:0,aspDone:false,lp:0,perks:{},wishes:[],stats:{sold:0,race:0,calls:0,earned:0},tree:ex.tree||[],friends:[],sick:null,lastHol:null,mems:[],tally:{kind:0,greed:0,brave:0,stress:0},sav:ex.sav||0,fund:ex.fund||0,fundHist:[],loan:ex.loan||null,biz:ex.biz||null,car:ex.car||0,trip:null,souv:[],married:false,alarm:false,retired:false,saleUntil:0,home:ex.home||0,furn:ex.furn||{},rel:0,partner:null,kids:[],babyDue:0,events:[],evLast:{},due:[],payMult:1,shifts:0,strain:0,pet:ex.pet||null,age0:ex.age0||20,born:t-t%1440,gen:ex.gen||1,cause:null};
  for(const k in FURN)if(S.furn[k]==null)S.furn[k]=0;
  newFriend('granne');newFriend('granne');initFam(ex);addMem(ex.gen>1?`tog över föräldrahemmet`:`flyttade in i sin första lägenhet`,5);
- for(const k in r.mem.xp)S.xp[k]+=r.mem.xp[k];
- log(ex.gen>1?`${name} (generation ${ex.gen}) tar över hemmet och ärver ${Math.round(S.money)} kr.`:`${name} flyttade in i sin första lägenhet med 250 kr på kontot.`);
+ for(const k in r.mem.xp)S.xp[k]+=r.mem.xp[k];if(r.mem.furn&&!ex.furn)for(const k in r.mem.furn)S.furn[k]=Math.max(S.furn[k],r.mem.furn[k]);
+ log(ex.gen>1?`${name} (generation ${ex.gen}) tar över hemmet och ärver ${Math.round(S.money)} kr.`:`${name} flyttade in i sin första lägenhet med 500 kr på kontot.`);
  logLen=-1;save();syncCtrl();render()}
 function midnight(){
  kidBirthdays();friendDay();famDay();econDay();recallMem();if(mood()<35){S.tally??={kind:0,greed:0,brave:0,stress:0};S.tally.stress++}growTraits();if(S.pa&&S.partner){if(S.pa.mood<30)addM('Spänd stämning hemma',-6,1440);else if(S.pa.mood>80)addM('Kärlek hemma',4,1440)}if(S.retired){S.money+=pension();}
@@ -1274,7 +1282,7 @@ function showCreate(){
   <p><b>Personlighet</b> <span class="sub">· välj 2 (${sel.length}/2)</span></p>
   <div class="tg">${keys.map(k=>{const on=sel.includes(k),blk=!on&&(sel.length>=2||sel.some(x=>TRAITS[x].x===k));return`<button data-t="${k}" aria-pressed="${on}" class="${on?'on':''}"${blk?' disabled':''}><b>${k}</b><span>${TRAITS[k].d}</span></button>`}).join('')}</div>
   <p><b>Minne från förr</b> <span class="sub">· ger ett försprång</span></p>
-  <div class="tg">${MEMS.map((m,i)=>`<button data-m="${i}" aria-pressed="${i===mi}" class="${i===mi?'on':''}"><b>${esc(m.n)}</b><span>+2 nivåer i ${SK.find(s=>s[0]===Object.keys(m.xp)[0])[1].toLowerCase()}</span></button>`).join('')}</div>
+  <div class="tg">${MEMS.map((m,i)=>`<button data-m="${i}" aria-pressed="${i===mi}" class="${i===mi?'on':''}"><b>${esc(m.n)}</b><span>${m.b||'+2 nivåer i '+SK.find(s=>s[0]===Object.keys(m.xp)[0])[1].toLowerCase()}</span></button>`).join('')}</div>
   <p><b>Karriär</b> <span class="sub">· kan bytas senare</span></p>
   <div class="tg">${Object.entries(CAREERS).map(([k,c])=>`<button data-car="${k}" aria-pressed="${car===k}" class="${car===k?'on':''}"><b>${c.n}</b><span>${skn(c.sk[0])} och ${skn(c.sk[1]).toLowerCase()}</span></button>`).join('')}</div>
   <p><b>Livsmål</b> <span class="sub">· ger lyckopoäng och en belöning</span></p>
@@ -1421,8 +1429,8 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  const c=(m-50)/8;$('#mouth').setAttribute('d',`M-5 -49Q0 ${-49+c} 5 -49`);
  $('#status').innerHTML=S.dead?'':a?(pk?`${esc(S.name)} ${PNAME[pk]} <small>· ${fmtDur(S.act.left)} kvar</small>`:`${esc(S.name)}: ${a.n.toLowerCase()} <small>· ${fmtDur(S.act.left)} kvar</small>`):`${esc(S.name)} ${S.auto?'funderar på vad som ska göras':'står och väntar'} <small>${S.auto?'':'· autopilot är av'}</small>`;
  {const parts=[];if(S.partner&&S.pa)parts.push(`${esc(S.partner)} ${PACT[S.pa.id]||''}`);for(const k of homeKids())parts.push(`${esc(k.name)} ${hour()>=21||hour()<7?(kStage(k)==='Tonåring'?KACT[k.ka?.id]||'':'sover'):KACT[k.ka?.id]||''}`);const t=parts.join(' · ');if(t!==render.hht){render.hht=t;$('#hh').textContent=t}}
- const rf=lastRes&&Date.now()<lastRes.until?lastRes:null;const ek=(S.events.length?S.events.length+'|'+S.events[0].id+S.events[0].t:'')+'|'+(rf?rf.key:'');
- if(ek!==render.ek){render.ek=ek;const q=S.events[0],e=q&&EVM[q.id];$('#ev').innerHTML=(rf?`<div class="evc res ${rf.good?'good':rf.bad?'bad':''}"><b class="h">${rf.auto?'Bestämde själv':'Du valde'}: ${esc(rf.title.toLowerCase())}</b><p>${esc(rf.t)}</p>${rf.ch.length?`<div class="chips">${rf.ch.map(c=>`<span class="chip ${c[1]?'pos':'neg'}">${esc(c[0])}</span>`).join('')}</div>`:''}<button data-ok="1">Okej</button></div>`:'')+(e?`<div class="evc"><b class="h">${q.ch?'Följd av ett tidigare val':'Ett val väntar'}${S.events.length>1?' · '+S.events.length+' st':''}</b><p>${esc(gtx(e.t(S,q.x),gOf(q.x)))}</p><div class="row">${e.o.map((o,i)=>`<button data-c="${i}"${i===0?' class="primary"':''}>${esc(o.t)}</button>`).join('')}</div></div>`:'')}
+ const rf=lastRes&&Date.now()<lastRes.until?lastRes:null;const ek=(S.events.length?S.events.length+'|'+S.events[0].id+S.events[0].t+'|'+Math.floor(S.money/200):'')+'|'+(rf?rf.key:'');
+ if(ek!==render.ek){render.ek=ek;const q=S.events[0],e=q&&EVM[q.id];$('#ev').innerHTML=(rf?`<div class="evc res ${rf.good?'good':rf.bad?'bad':''}"><b class="h">${rf.auto?'Bestämde själv':'Du valde'}: ${esc(rf.title.toLowerCase())}</b><p>${esc(rf.t)}</p>${rf.ch.length?`<div class="chips">${rf.ch.map(c=>`<span class="chip ${c[1]?'pos':'neg'}">${esc(c[0])}</span>`).join('')}</div>`:''}<button data-ok="1">Okej</button></div>`:'')+(e?`<div class="evc"><b class="h">${q.ch?'Följd av ett tidigare val':'Ett val väntar'}${S.events.length>1?' · '+S.events.length+' st':''}</b><p>${esc(gtx(e.t(S,q.x),gOf(q.x)))}</p><div class="row">${(()=>{const R=e.o.map((o,i)=>optRange(e,i,q.x)),anyOk=R.some(r=>S.money+r[1]>=0),best=R.reduce((b,r,i)=>r[1]>R[b][1]?i:b,0);return e.o.map((o,i)=>{const[lo,hi]=R[i],ok=S.money+hi>=0||(!anyOk&&i===best);const kr=v=>(-v).toLocaleString('sv-SE')+' kr';const lab=lo<=-50&&!/\d kr/.test(o.t)?(lo===hi?'−'+kr(lo):hi>=0?'kan kosta upp till '+kr(lo):'−'+kr(hi)+' till −'+kr(lo)):'';return`<button data-c="${i}"${i===0?' class="primary"':''}${ok?'':' disabled title="Du har inte råd"'}>${esc(o.t)}${lab?`<span style="display:block;font-size:12px;font-weight:600;opacity:.8">${lab}</span>`:''}${ok?(!anyOk?'<span style="display:block;font-size:12px;font-weight:600">Blir skuld</span>':''):'<span style="display:block;font-size:12px;font-weight:600">Inte råd</span>'}</button>`}).join('')})()}</div></div>`:'')}
  {const gk=JSON.stringify([S.asp,S.aspStep,S.aspDone,Math.floor(S.lp/50),S.perks,S.wishes.map(w=>w.t),S.dead]);
  if(gk!==render.gk){render.gk=gk;let h='';
   if(!S.asp)h=`<p class="sub" style="margin:0 0 8px">Välj ett livsmål för ${esc(S.name)}:</p><div class="tg">${Object.entries(ASP).map(([k,a])=>`<button data-asp2="${k}"><b>${a.n}</b><span>${a.d}</span></button>`).join('')}</div>`;
@@ -1492,7 +1500,7 @@ function badges(){if(!S)return;const bd=(k,v)=>{const e=$('#bd-'+k);if(!e)return
  bd('gora',S.sick?true:0)}
 buildStatic();
 $('#acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;ac();sfx('tap');const k=b.dataset.a;if(k==='stop'){if(S.act)stopAct(true);S.idleUntil=S.t+30}else start(k,false);save();render()});
-$('#ev').addEventListener('click',e=>{if(e.target.closest('button[data-ok]')){lastRes=null;render();return}const b=e.target.closest('button[data-c]');if(!b||!S||S.dead||!S.events.length)return;resolve(0,+b.dataset.c,false);save();render()});
+$('#ev').addEventListener('click',e=>{if(e.target.closest('button[data-ok]')){lastRes=null;render();return}const b=e.target.closest('button[data-c]');if(!b||!S||S.dead||!S.events.length)return;{const q=S.events[0],e=EVM[q.id];if(b.disabled)return}resolve(0,+b.dataset.c,false);save();render()});
 $('#econ').addEventListener('click',e=>{const b=e.target.closest('button[data-ec]');if(!b||!S||S.dead)return;const c=b.dataset.ec;
  if(c.startsWith('sav+')){const v=+c.slice(4);if(S.money<v)return;S.money-=v;S.sav=(S.sav||0)+v}else if(c==='sav-'){S.money+=S.sav;S.sav=0}
  else if(c.startsWith('fund+')){const v=+c.slice(5);if(S.money<v)return;S.money-=v;S.fund=(S.fund||0)+v}else if(c==='fund-'){S.money+=S.fund;log(`${S.name} sålde fonderna för ${Math.round(S.fund).toLocaleString('sv-SE')} kr.`);S.fund=0}
@@ -1503,7 +1511,7 @@ $('#econ').addEventListener('click',e=>{const b=e.target.closest('button[data-ec
 $('#travel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;if(b.dataset.car2){const N=CARS[S.car+1];if(!N||S.money<N.p)return;S.money-=N.p;S.car++;log(`${S.name} köpte en ${N.n.toLowerCase()}!`);addM('Ny bil',10,1440)}else if(b.dataset.trip){const t=TRIPS.find(x=>x.k===b.dataset.trip),c=tripCost(t);if(S.money<c||S.trip)return;if(S.act)stopAct(true);S.money-=c;S.trip=t.k;S.act={id:'trip',left:t.h*60};log(`${S.name} åkte på semester till ${t.n}${S.partner?' med '+S.partner:''}.`)}save();render()});
 $('#goals').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;if(b.dataset.asp2){S.asp=b.dataset.asp2;S.aspStep=0;S.aspDone=false;log(`${S.name} har bestämt sig: livsmålet är ${ASP[S.asp].n.toLowerCase()}.`);aspTick()}else if(b.dataset.pk){const k=b.dataset.pk,x=PERKS[k];if(S.perks[k]||S.lp<x.p)return;S.lp-=x.p;S.perks[k]=1;if(k==='lon')S.payMult*=1.1;log(`${S.name} fick förmågan ${x.n.toLowerCase()}.`)}save();render()});
 $('#shop').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b||!S||S.dead)return;const k=b.dataset.f,f=FURN[k],nx=f.t[S.furn[k]+1];if(!nx||S.money<fpr(nx[1])||S.home<tierReq(k,S.furn[k]+1))return;S.money-=fpr(nx[1]);S.furn[k]++;sfx('coin');wish('buy','any');log(`${S.name} köpte ${nx[0].toLowerCase()}.`);addM('Nytt i hemmet',5,480);save();render()});
-$('#home').addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(!b||!S||S.dead)return;const N=HOMES[S.home+1];if(!N)return;const down=Math.ceil(N.p*.15),add=N.p-down;modal(`<h2>Flytta till ${N.n}</h2><p>Priset är ${N.p.toLocaleString('sv-SE')} kr. Du har ${Math.floor(S.money).toLocaleString('sv-SE')} kr.</p><p><b>Bolån:</b> kontantinsats ${down.toLocaleString('sv-SE')} kr, resten lånas. Räntan är 4 % och lånet betalas av på 25 år – första året kostar det ca ${Math.round(add*.04+add/25).toLocaleString('sv-SE')} kr.</p><div class="row">${S.money>=N.p?'<button class="primary" id="hc">Betala kontant</button>':''}<button ${S.money>=N.p?'':'class="primary"'} id="hl"${S.money<down?' disabled':''}>Ta bolån</button><button id="hx">Avbryt</button></div>`);if($('#hc'))$('#hc').onclick=()=>{closeModal();buyHome('cash')};$('#hl').onclick=()=>{closeModal();buyHome('loan')};$('#hx').onclick=()=>closeModal()});
+$('#home').addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(!b||!S||S.dead)return;const N=HOMES[S.home+1];if(!N)return;const down=Math.ceil(N.p*.15),add=N.p-down;modal(`<h2>Flytta till ${N.n}</h2><p>Priset är ${N.p.toLocaleString('sv-SE')} kr. Du har ${Math.floor(S.money).toLocaleString('sv-SE')} kr.</p><p><b>Bolån:</b> kontantinsats ${down.toLocaleString('sv-SE')} kr, resten lånas. Räntan är 4 % och lånet betalas av på 25 år – första året kostar det ca ${Math.round(add*.04+add/25).toLocaleString('sv-SE')} kr.</p><p>Banken lånar ut högst <b>${maxLoan().toLocaleString('sv-SE')} kr</b> utifrån inkomsten (${income().toLocaleString('sv-SE')} kr per år).${maxLoan()<add?' <span style="color:#c0392b">Det räcker inte – höj inkomsten eller spara mer.</span>':''}</p><div class="row">${S.money>=N.p?'<button class="primary" id="hc">Betala kontant</button>':''}<button ${S.money>=N.p?'':'class="primary"'} id="hl"${S.money<down||maxLoan()<add?' disabled':''}>Ta bolån</button><button id="hx">Avbryt</button></div>`);if($('#hc'))$('#hc').onclick=()=>{closeModal();buyHome('cash')};$('#hl').onclick=()=>{closeModal();buyHome('loan')};$('#hx').onclick=()=>closeModal()});
 $('#auto').onclick=()=>{if(!S)return;S.auto=!S.auto;syncCtrl();save();render()};
 $('#career').onchange=e=>{if(!S)return;const v=e.target.value;if(v===S.career)return;S.career=v;S.payMult=1;S.shifts=0;log(`${S.name} bytte bana till ${CAREERS[v].n.toLowerCase()} och börjar om som ${job().toLowerCase()}.`);addM('Nystart i karriären',5,1440);save();render()};
 $('#focus').onchange=e=>{if(!S)return;S.focus=e.target.value;save()};
