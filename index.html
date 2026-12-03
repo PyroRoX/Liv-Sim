@@ -102,6 +102,8 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 .dancer{animation:joy .6s ease infinite}.beams{animation:beams 2s ease-in-out infinite alternate;transform-origin:240px 30px}@keyframes beams{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 #citymap{width:100%;height:auto;display:block;border-radius:14px;background:#cfe0c3}#citymap .pin{cursor:pointer}#citymap .pin:focus{outline:none}#citymap .pin.sel circle{stroke:#2b2118;stroke-width:3}
 @media(prefers-reduced-motion:reduce){.dancer,.beams{animation:none}}
+.editing .it{cursor:grab}.editing .it.sel{filter:drop-shadow(0 0 2px #e2553f) drop-shadow(0 0 5px #e2553f)}.editing #ch,.editing #pt,.editing #kids{opacity:.35!important}.editing svg{touch-action:none}
+#editbar .chips button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 .kd{transition:transform 1.4s ease}
 @keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(40px)}}.snowf{animation:fall 6s linear infinite}@media(prefers-reduced-motion:reduce){.snowf{animation:none}}
 .steps{list-style:none;padding:0;margin:8px 0 12px}.steps li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:15px}.steps li i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;background:var(--track)}.steps li.ok i{background:var(--teal);color:#fff}.steps li.now{font-weight:700}.steps li.now i{background:var(--acc);color:#fff}.steps li.lock{color:var(--mute)}
@@ -185,8 +187,8 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
   <svg id="sc" viewBox="0 0 480 240" role="img" aria-label="Lägenheten">
    <defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop id="w1" offset="0" stop-color="#f6dfba"/><stop id="w2" offset="1" stop-color="#ecc996"/></linearGradient></defs>
    <rect width="480" height="172" fill="url(#wl)"/>
-   <rect y="168" width="480" height="72" fill="#b9784a"/>
-   <g stroke="#9c6037" stroke-width="2" opacity=".6"><path d="M0 190H480M0 214H480M60 172V190M180 190V214M300 172V190M400 190V214M120 214V240M350 214V240"/></g>
+   <rect id="floor" y="168" width="480" height="72" fill="#b9784a"/>
+   <g id="floorl" stroke="#9c6037" stroke-width="2" opacity=".6"><path d="M0 190H480M0 214H480M60 172V190M180 190V214M300 172V190M400 190V214M120 214V240M350 214V240"/></g>
    <rect y="166" width="480" height="6" fill="#8a5432"/>
    <g id="x-room2" style="display:none">
     <rect x="480" width="160" height="172" fill="url(#wl)"/><rect x="480" y="168" width="160" height="72" fill="#b9784a"/>
@@ -233,38 +235,50 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
    </g>
    <path d="M230 32V96M192 64H268" stroke="#7b5236" stroke-width="4"/>
    <rect x="182" y="100" width="96" height="6" rx="3" fill="#7b5236"/>
-   <!-- säng -->
+   <g id="it-rug" class="it" data-it="rug"><ellipse id="f-rug" style="display:none" cx="250" cy="214" rx="70" ry="10" fill="#c0603d" opacity=".55"/></g>
+   <g id="it-bed" class="it" data-it="bed">
    <rect x="12" y="110" width="8" height="64" rx="3" fill="#6b4a3a"/>
    <rect x="14" y="140" width="104" height="34" rx="6" fill="#6b4a3a"/>
    <rect x="18" y="128" width="98" height="18" rx="6" fill="#f5efe6"/>
    <ellipse cx="34" cy="128" rx="14" ry="7" fill="#fff"/>
    <rect id="f-blanket" x="50" y="124" width="66" height="24" rx="7" fill="#e2553f"/>
+   <rect id="f-head" x="12" y="110" width="8" height="64" rx="3" fill="#6b4a3a"/>
+   </g>
    <!-- badrumsdörr -->
    <rect x="128" y="66" width="46" height="104" rx="3" fill="#d9c4a3" stroke="#a88d68" stroke-width="2"/>
    <circle cx="166" cy="122" r="3" fill="#7b5236"/>
    <rect id="wcbg" x="140" y="80" width="22" height="14" rx="3" fill="#fff"/><text id="wct" x="151" y="91" font-size="10" text-anchor="middle" font-family="Nunito" font-weight="700" fill="#2f7f86">WC</text>
-   <!-- kök -->
+   <g id="f-rain" style="display:none"><rect x="132" y="58" width="38" height="6" rx="3" fill="#9aa6ab"/></g>
+   <g id="it-kitchen" class="it" data-it="kitchen">
    <rect x="222" y="78" width="36" height="92" rx="5" fill="#eef1f2" stroke="#c9d1d4" stroke-width="2"/>
    <path d="M222 112H258" stroke="#c9d1d4" stroke-width="2"/><rect x="250" y="90" width="3" height="14" fill="#9aa6ab"/>
    <rect x="258" y="118" width="44" height="52" fill="#f2e7d6" stroke="#cdb99c" stroke-width="2"/>
    <rect x="258" y="112" width="44" height="8" fill="#5f6b70"/>
    <ellipse cx="270" cy="112" rx="7" ry="2" fill="#333"/><ellipse cx="290" cy="112" rx="7" ry="2" fill="#333"/>
-   <!-- skrivbord + staffli -->
+   </g>
+   <g id="it-desk" class="it" data-it="desk">
    <rect x="312" y="138" width="56" height="6" fill="#7b5236"/><rect x="316" y="144" width="4" height="28" fill="#7b5236"/><rect x="360" y="144" width="4" height="28" fill="#7b5236"/>
    <rect x="322" y="126" width="22" height="12" rx="2" fill="#3a4448"/><rect x="346" y="122" width="14" height="16" rx="2" fill="#f5efe6" stroke="#e2553f"/>
    <path d="M352 100L362 122M352 100V122" stroke="#5a4636" stroke-width="2"/><circle cx="352" cy="100" r="4" fill="#e0a33a"/>
-   <!-- TV + soffa -->
+   <g id="f-easel" style="display:none"><rect x="342" y="112" width="22" height="26" rx="2" fill="#fff" stroke="#e2553f" stroke-width="2"/><circle cx="350" cy="122" r="4" fill="#2f7f86"/><path d="M345 134l6-6 5 4 6-8" stroke="#e0a33a" stroke-width="2" fill="none"/></g>
+   </g>
+   <g id="it-sofa" class="it" data-it="sofa">
    <rect x="398" y="58" width="64" height="38" rx="4" fill="#2a2f33"/><rect x="402" y="62" width="56" height="30" id="tv" fill="#3b4a52"/>
-   <rect x="390" y="126" width="84" height="28" rx="10" fill="#2f7f86"/>
-   <rect x="386" y="146" width="92" height="22" rx="8" fill="#287077"/>
+   <rect id="sofa1" x="390" y="126" width="84" height="28" rx="10" fill="#2f7f86"/>
+   <rect id="sofa2" x="386" y="146" width="92" height="22" rx="8" fill="#287077"/>
    <rect x="392" y="168" width="5" height="6" fill="#4a3a2e"/><rect x="467" y="168" width="5" height="6" fill="#4a3a2e"/>
-   <rect id="f-head" x="12" y="110" width="8" height="64" rx="3" fill="#6b4a3a"/>
+   <g id="f-tvbig" style="display:none"><rect x="388" y="48" width="84" height="50" rx="4" fill="#1f2326"/><rect id="tv2" x="392" y="52" width="76" height="42" fill="#3b4a52"/></g>
+   </g>
+   <g id="it-books" class="it" data-it="books">
    <g id="f-books" style="display:none"><rect x="30" y="54" width="78" height="44" rx="3" fill="#7b5236"/><rect x="34" y="58" width="70" height="17" fill="#5a3b27"/><rect x="34" y="78" width="70" height="17" fill="#5a3b27"/>
     <g><rect x="36" y="60" width="6" height="15" fill="#e2553f"/><rect x="43" y="62" width="5" height="13" fill="#2f7f86"/><rect x="49" y="59" width="7" height="16" fill="#e0a33a"/><rect x="58" y="61" width="5" height="14" fill="#f5efe6"/><rect x="66" y="60" width="6" height="15" fill="#2f7f86"/><rect x="40" y="80" width="6" height="15" fill="#e0a33a"/><rect x="47" y="81" width="7" height="14" fill="#e2553f"/><rect x="60" y="80" width="5" height="15" fill="#f5efe6"/><rect x="78" y="82" width="20" height="13" rx="2" fill="#7aa86a"/></g></g>
+   </g>
+   <g id="it-plant" class="it" data-it="plant">
    <g id="f-plant" style="display:none"><path d="M374 172h16l-2-16h-12z" fill="#c0603d"/><path d="M382 156c-8-10-14-14-16-24 8 2 14 10 16 24zm0 0c2-14 6-22 14-26-1 10-6 18-14 26zm0 0c-1-12 0-20 1-28 4 8 3 18-1 28z" fill="#5e9a58"/></g>
-   <g id="f-tvbig" style="display:none"><rect x="388" y="48" width="84" height="50" rx="4" fill="#1f2326"/><rect id="tv2" x="392" y="52" width="76" height="42" fill="#3b4a52"/></g>
-   <g id="f-easel" style="display:none"><rect x="342" y="112" width="22" height="26" rx="2" fill="#fff" stroke="#e2553f" stroke-width="2"/><circle cx="350" cy="122" r="4" fill="#2f7f86"/><path d="M345 134l6-6 5 4 6-8" stroke="#e0a33a" stroke-width="2" fill="none"/></g>
-   <g id="f-rain" style="display:none"><rect x="132" y="58" width="38" height="6" rx="3" fill="#9aa6ab"/></g>
+   </g>
+   <g id="it-art" class="it" data-it="art">
+   <g id="f-art" style="display:none"><rect x="292" y="34" width="40" height="30" rx="2" fill="#7b5236"/><rect x="296" y="38" width="32" height="22" fill="#cfe3e6"/><circle cx="321" cy="44" r="4" fill="#e0a33a"/><path d="M296 60l10-12 8 8 6-5 8 9z" fill="#2f7f86"/></g>
+   </g>
    <g id="f-guest" style="display:none" transform="translate(410 168) scale(.85)"></g>
    <g id="pt" class="kd" style="display:none;transform:translate(452px,168px)"><g class="ps"></g><g class="pp"></g><g class="pem"></g></g>
    <g id="d-xmas" style="display:none"><path d="M197 128L184 150H192L180 166H214L202 150H210Z" fill="#2f6f4a"/><rect x="194" y="166" width="6" height="6" fill="#6b4a3a"/><circle cx="197" cy="126" r="3" fill="#e0a33a"/><circle cx="190" cy="148" r="2" fill="#e2553f"/><circle cx="203" cy="156" r="2" fill="#e0a33a"/><circle cx="194" cy="160" r="2" fill="#7fd3e6"/><circle cx="200" cy="140" r="2" fill="#e2553f"/><rect x="204" y="164" width="10" height="8" fill="#e2553f"/><rect x="182" y="166" width="9" height="6" fill="#2f7f86"/></g>
@@ -272,8 +286,6 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
    <g id="d-mids" style="display:none"><path d="M196 28q34 -14 68 0" fill="none" stroke="#5e9a58" stroke-width="3"/><circle cx="204" cy="25" r="2.5" fill="#f5efe6"/><circle cx="216" cy="21" r="2.5" fill="#e0a33a"/><circle cx="230" cy="20" r="2.5" fill="#d97aa6"/><circle cx="244" cy="21" r="2.5" fill="#7b4fa0"/><circle cx="256" cy="25" r="2.5" fill="#f5efe6"/></g>
    <g id="kids"></g>
    <g id="f-pet" style="display:none" transform="translate(372 174)"><ellipse cx="0" cy="0" rx="12" ry="3" fill="#0003"/><path d="M-10 -1Q-11 -12 -2 -12L8 -12Q12 -12 12 -6V-1Z" fill="#4a4a4a"/><circle cx="10" cy="-14" r="6" fill="#4a4a4a"/><path d="M6 -18L7 -23L10 -19M11 -19L14 -23L15 -17" fill="#4a4a4a"/><path d="M-10 -6Q-18 -10 -15 -18" stroke="#4a4a4a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="12" cy="-15" r="1" fill="#e0a33a"/></g>
-   <g id="f-art" style="display:none"><rect x="292" y="34" width="40" height="30" rx="2" fill="#7b5236"/><rect x="296" y="38" width="32" height="22" fill="#cfe3e6"/><circle cx="321" cy="44" r="4" fill="#e0a33a"/><path d="M296 60l10-12 8 8 6-5 8 9z" fill="#2f7f86"/></g>
-   <ellipse id="f-rug" style="display:none" cx="250" cy="214" rx="70" ry="10" fill="#c0603d" opacity=".55"/>
    <g id="f-db" style="display:none"><rect x="296" y="168" width="22" height="4" rx="2" fill="#555"/><rect x="293" y="164" width="5" height="12" rx="1" fill="#333"/><rect x="316" y="164" width="5" height="12" rx="1" fill="#333"/></g>
    <!-- människan -->
    <g id="place" style="display:none"></g>
@@ -325,6 +337,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
  </div>
  <div id="status"></div>
  <div id="hh" class="sub" style="margin:2px 2px 0;font-size:14px"></div>
+ <div id="editbar" hidden></div>
  <div id="ev" aria-live="polite"></div>
 </section>
 
@@ -345,7 +358,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
   </div>
   <div id="acts"></div>
  </div>
- <div class="card" id="app-hem"><h2>Hem och inredning</h2><p class="sub" style="margin:-6px 0 12px">Bättre möbler ger större bonus och mer trivsel, men kostar mer. De finaste kräver ett större hem. Ett spel-dygn är ett levnadsår.</p><div id="home"></div><div id="shop"></div></div>
+ <div class="card" id="app-hem"><h2>Hem och inredning</h2><button id="edbtn" class="primary" style="width:100%;margin-bottom:12px">Inred hemmet – flytta möbler och byt färger</button><p class="sub" style="margin:-6px 0 12px">Bättre möbler ger större bonus och mer trivsel, men kostar mer. De finaste kräver ett större hem. Ett spel-dygn är ett levnadsår.</p><div id="home"></div><div id="shop"></div></div>
  <div class="card" id="app-profil"><h2>Profil</h2><div id="skills"></div></div>
  <div class="card" id="app-familj"><h2>Familj och vänner</h2><div id="family"></div></div>
  <div class="card" id="app-stan"><h2>Stan</h2><div id="city"></div></div>
@@ -1019,6 +1032,45 @@ function cityMeet(id){const r=Math.random(),L={park:.18,cafe:.3,library:.15,swim
  if(!S.partner&&(id==='club'||id==='cafe'||id==='park')&&r<(id==='club'?.45:.2)){const g=Math.round(8+Math.random()*14);S.rel=Math.min(99,S.rel+g);log(`${S.name} flirtade med någon på ${CITY[id].n.toLowerCase()} (+${g} kärlek).`);react('good',[['Flirt!',true]],{icon:'heart'});return}
  if(Math.random()<L){const f=newFriend('vän');if(f){friendGain(f,12);log(`${S.name} lärde känna ${f.n} på ${CITY[id].n.toLowerCase()}.`);react('good',[['Ny vän: '+f.n,true]],{icon:'heart'});return}}
  const fr=S.friends.filter(f=>f.rel>=20);if(fr.length&&Math.random()<.35){const f=pick1(fr);friendGain(f,6);log(`${S.name} stötte på ${f.n} på ${CITY[id].n.toLowerCase()}.`)}}
+
+/* ===== inredning ===== */
+const ITEMS={bed:{n:'Säng',b:[12,118],t:'f'},kitchen:{n:'Kök',b:[222,302],t:'f'},desk:{n:'Skrivbord',b:[312,368],t:'f'},sofa:{n:'Soffa och TV',b:[386,478],t:'f'},plant:{n:'Krukväxt',b:[372,392],t:'f',need:()=>S.furn.decor>0},rug:{n:'Matta',b:[180,320],t:'r',need:()=>S.furn.decor>1},books:{n:'Bokhylla',b:[30,108],t:'w',need:()=>S.furn.books>0},art:{n:'Tavla',b:[292,332],t:'w',need:()=>S.furn.decor>1}};
+const WALLS=[null,['#f6dfba','#ecc996'],['#e3ead5','#cfdcbc'],['#dde8ef','#c3d5e1'],['#f6f1e7','#e6dccb'],['#f3d6d0','#e7c0b8'],['#ddd6ee','#c9bfe3'],['#d4ebe2','#bcdccf'],['#3b4a5a','#2f3b48']];
+const FLOORS=[['#b9784a','#9c6037'],['#d6a66e','#b98a52'],['#7a4e2e','#5f3a20'],['#d8d4cc','#bdb8ad'],['#6f8fb0','#5a7898']];
+const DCOL=['#2f7f86','#e2553f','#7b4fa0','#e0a33a','#3a4a6b','#7aa86a','#d97aa6','#8a5432'];
+const off=k=>(S&&S.lay&&S.lay[k])||0;
+const shade=(c,f)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*f))).toString(16).padStart(2,'0')).join('');
+const blanketCol=()=>S.deco&&S.deco.blanket!=null?DCOL[S.deco.blanket]:S.furn.bed>2?'#c9a227':S.furn.bed>1?'#7b4fa0':'#e2553f';
+const itemOn=k=>!ITEMS[k].need||ITEMS[k].need();
+function layValid(k,o){const I=ITEMS[k],a=I.b[0]+o,b=I.b[1]+o;if(a<2||b>478)return false;if(I.t==='r')return true;
+ if(a<178&&b>126)return false;if(I.t==='w'&&a<278&&b>182)return false;
+ for(const q in ITEMS){if(q===k||ITEMS[q].t!==I.t||!itemOn(q))continue;const A2=ITEMS[q].b[0]+off(q),B2=ITEMS[q].b[1]+off(q);if(a<B2-2&&b>A2+2)return false}return true}
+function applyLay(){for(const k in ITEMS){const e=$('#it-'+k);if(e){const t=`translate(${off(k)} 0)`;if(e.getAttribute('transform')!==t)e.setAttribute('transform',t)}}
+ const ob=`translate(${off('bed')} 0)`;['#cover','#zz'].forEach(i=>{const e=$(i);if(e&&e.setAttribute)e.setAttribute('transform',ob)});const gst=$('#f-guest');if(gst&&gst.setAttribute)gst.setAttribute('transform',`translate(${410+off('sofa')} 168) scale(.85)`);
+ const D=S.deco||{};const fl=FLOORS[D.floor||0];$('#floor').setAttribute('fill',fl[0]);$('#floorl').setAttribute('stroke',fl[1]);
+ const sc=D.sofa!=null?DCOL[D.sofa]:'#2f7f86';$('#sofa1').setAttribute('fill',sc);$('#sofa2').setAttribute('fill',shade(sc,.87));
+ const rg=$('#f-rug');if(rg&&rg.setAttribute)rg.setAttribute('fill',D.rug!=null?DCOL[D.rug]:'#c0603d');$('#f-blanket').setAttribute('fill',blanketCol())}
+const PLACEOF={bed:'bed',kitchen:'kitchen',desk:'desk',sofa:'sofa'};
+const posOf=pl=>{const b=POS[pl]||POS.idle;return PLACEOF[pl]?[b[0]+off(PLACEOF[pl]),b[1],b[2]]:b};
+let edSel='bed',edDrag=null,edChanged=false;
+function edOpen(){if(!S||S.dead)return;S.lay??={};S.deco??={};render.edit=true;paused=true;edChanged=false;setApp(null);document.querySelector('.scene').classList.add('editing');const scn=document.querySelector('.scene');if(scn)scn.scrollLeft=0;edBar();window.scrollTo({top:0,behavior:'smooth'})}
+function edClose(){render.edit=false;paused=false;S.last=Date.now();document.querySelector('.scene').classList.remove('editing');$('#editbar').hidden=true;if(edChanged){addM('Nyinrett',6,1440);log(`${S.name} möblerade om hemma.`);react('good',[['Nyinrett!',true]],{icon:'heart'})}save();render()}
+function edBar(){const eb=$('#editbar');eb.hidden=false;const its=Object.keys(ITEMS).filter(itemOn);
+ const chips=[['wall','Vägg'],['floor','Golv'],...its.map(k=>[k,ITEMS[k].n])];
+ const colKey={wall:'wall',floor:'floor',sofa:'sofa',bed:'blanket',rug:'rug'}[edSel];
+ let sw='';if(colKey==='wall')sw=WALLS.map((w,i)=>`<button data-dc="wall:${i}" class="${(S.deco.wall??0)===i?'on':''}" style="background:${w?w[0]:'linear-gradient(135deg,#f6dfba 50%,#e3ead5 50%)'}" aria-label="Väggfärg ${i}"></button>`).join('');
+ else if(colKey==='floor')sw=FLOORS.map((f,i)=>`<button data-dc="floor:${i}" class="${(S.deco.floor||0)===i?'on':''}" style="background:${f[0]}" aria-label="Golv ${i+1}"></button>`).join('');
+ else if(colKey)sw=DCOL.map((c,i)=>`<button data-dc="${colKey}:${i}" class="${S.deco[colKey]===i?'on':''}" style="background:${c}" aria-label="Färg ${i+1}"></button>`).join('');
+ const mov=ITEMS[edSel];
+ eb.innerHTML=`<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Inredningsläge</h2><button class="primary" id="edok">Klar</button></div>
+  <p class="sub" style="margin:6px 0 10px;font-size:14px">Tryck på något i rummet eller välj nedan. Dra möbler i bilden eller använd pilarna.</p>
+  <div class="chips" style="margin:0 0 10px">${chips.map(([k,n])=>`<button data-es="${k}" class="${k===edSel?'on':''}" style="min-height:36px;padding:4px 12px;border-radius:99px">${n}</button>`).join('')}</div>
+  ${mov?`<div class="row" style="margin:0 0 10px;align-items:center"><button data-mv="-1" style="min-width:64px;font-size:20px" aria-label="Flytta vänster">◀</button><b style="flex:1;text-align:center">${mov.n}</b><button data-mv="1" style="min-width:64px;font-size:20px" aria-label="Flytta höger">▶</button></div>`:''}
+  ${sw?`<p class="sub" style="margin:4px 0 6px;font-size:14px">${{wall:'Väggfärg',floor:'Golv',sofa:'Soffans färg',blanket:'Täckets färg',rug:'Mattans färg'}[colKey]}</p><div class="sw">${sw}</div>`:''}
+  <div class="row" style="margin-top:12px"><button id="edreset">Återställ allt</button></div></div>`;
+ document.querySelectorAll('#sc .it').forEach(e=>e.classList.toggle('sel',e.dataset.it===edSel))}
+function edMove(dir){const k=edSel;if(!ITEMS[k])return;let o=off(k);for(let st=4;st<=320;st+=4){const n=o+dir*st;if(layValid(k,n)){S.lay[k]=n;edChanged=true;break}if(ITEMS[k].b[0]+n<0||ITEMS[k].b[1]+n>480)break}applyLay();render()}
+function svgX(e){const sc=$('#sc'),pt=sc.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(sc.getScreenCTM().inverse()).x}
 function chain(id,mins,x){S.chain=S.chain||[];S.chain.push({id,at:S.t+mins,x:x??null})}
 function evTick(){
  for(let i=(S.chain||[]).length-1;i>=0;i--){const c=S.chain[i];if(S.t>=c.at){S.chain.splice(i,1);const e=EVM[c.id];if(e&&(!e.v||e.v(S,c.x))){S.events.unshift({id:c.id,t:S.t,x:c.x,ch:1});sfx('event');notify('Följd av ett tidigare val: '+e.t(S,c.x))}}}
@@ -1134,7 +1186,7 @@ function lifeTick(){if(!S||S.dead||paused||document.hidden||!document.createElem
  const id=S.act?S.act.id:null,pk=render.pk2,p=render.cp||[200,208],R=Math.random(),hx=p[0],hy=p[1]-74,ch=$('#ch');if(ch.classList.contains('walking'))return;
  if(id==='sleep'&&render.lying){if(R<.6)part('z',p[0]-46,p[1]-14)}
  else if(id==='guitar'||pk==='pub'){if(R<.75)part('note',hx+12+Math.random()*8,hy+8)}
- else if((id==='eat'||id==='noodle')&&!pk){if(R<.7)part('puff',272+Math.random()*16,106)}
+ else if((id==='eat'||id==='noodle')&&!pk){if(R<.7)part('puff',272+off('kitchen')+Math.random()*16,106)}
  else if(id==='shower'){part('puff',145+Math.random()*14,70);if(R<.6)part('drop',140+Math.random()*24,100)}
  else if(id==='call'||id==='host'){if(R<.45)part('dots',hx+16,hy-8)}
  else if(pk==='date'){if(R<.4)part('heart',230+Math.random()*20,150);else if(R<.6)part('dots',hx+16,hy-6)}
@@ -1302,7 +1354,7 @@ function step(){
 }
 
 function save(){if(S)S.savedAt=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(K));if(!s||s.v!==1)return null;const d={events:[],evLast:{},due:[],payMult:1,shifts:0,strain:0,pet:null,home:0,furn:{},rel:0,partner:null,kids:[],babyDue:0,age0:20,born:0,gen:1,cause:null};for(const k in d)if(s[k]===undefined)s[k]=d[k];if(s.own){const m={bed:'bed',fridge:'kitchen',shower:'shower',tv:'tv',books:'books',easel:'easel',phone:'phone',plant:'decor'};for(const o in s.own)if(m[o])s.furn[m[o]]=1;delete s.own}for(const k in FURN)if(s.furn[k]==null)s.furn[k]=0;s.look??={s:1,h:1,st:'kort',e:0,c:0};s.look.g??=guessG(s.name);if(s.plook)s.plook.g??=(s.look.g==='k'?'m':'k');(s.kids||[]).forEach(k=>{if(k.look)k.look.g??=guessG(k.name)});(s.friends||[]).forEach(f=>{if(f.look)f.look.g??=guessG(f.n)});s.career??='kontor';s.asp??=null;s.aspStep??=0;s.aspDone??=false;s.lp??=0;s.perks??={};s.wishes??=[];s.stats??={sold:0,race:0,calls:0,earned:0};s.tree??=[];s.friends??=[];s.car??=0;s.mems??=[];s.tally??={kind:0,greed:0,brave:0,stress:0};s.sav??=0;s.fund??=0;s.fundHist??=[];s.loan??=null;s.biz??=null;s.chain??=[];s.wx??={k:'sol',until:0};if(s.partner&&!s.pa)s.pa={id:'tv',left:30,mood:70,cooked:0,worked:0};s.married??=false;s.alarm??=false;s.retired??=false;s.saleUntil??=0;s.trip??=null;s.souv??=[];s.xp.matlagning??=0;s.xp.musik??=0;{const RN={Amir:'Gustav',Fatima:'Hanna',Ali:'Ebba',Adam:'Axel'};for(const f of s.friends)if(RN[f.n])f.n=RN[f.n]}s.sick??=null;s.lastHol??=null;if(s.partner&&!s.plook)s.plook=randLook();s.kids.forEach((k,i)=>{k.look??=inheritLook(s.look,s.plook||randLook());k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0;k.col??=KCOL[i%3]});return s}catch(e){return null}}
+function load(){try{const s=JSON.parse(localStorage.getItem(K));if(!s||s.v!==1)return null;const d={events:[],evLast:{},due:[],payMult:1,shifts:0,strain:0,pet:null,home:0,furn:{},rel:0,partner:null,kids:[],babyDue:0,age0:20,born:0,gen:1,cause:null};for(const k in d)if(s[k]===undefined)s[k]=d[k];if(s.own){const m={bed:'bed',fridge:'kitchen',shower:'shower',tv:'tv',books:'books',easel:'easel',phone:'phone',plant:'decor'};for(const o in s.own)if(m[o])s.furn[m[o]]=1;delete s.own}for(const k in FURN)if(s.furn[k]==null)s.furn[k]=0;s.look??={s:1,h:1,st:'kort',e:0,c:0};s.look.g??=guessG(s.name);if(s.plook)s.plook.g??=(s.look.g==='k'?'m':'k');(s.kids||[]).forEach(k=>{if(k.look)k.look.g??=guessG(k.name)});(s.friends||[]).forEach(f=>{if(f.look)f.look.g??=guessG(f.n)});s.career??='kontor';s.asp??=null;s.aspStep??=0;s.aspDone??=false;s.lp??=0;s.perks??={};s.wishes??=[];s.stats??={sold:0,race:0,calls:0,earned:0};s.tree??=[];s.friends??=[];s.car??=0;s.lay??={};s.deco??={};s.mems??=[];s.tally??={kind:0,greed:0,brave:0,stress:0};s.sav??=0;s.fund??=0;s.fundHist??=[];s.loan??=null;s.biz??=null;s.chain??=[];s.wx??={k:'sol',until:0};if(s.partner&&!s.pa)s.pa={id:'tv',left:30,mood:70,cooked:0,worked:0};s.married??=false;s.alarm??=false;s.retired??=false;s.saleUntil??=0;s.trip??=null;s.souv??=[];s.xp.matlagning??=0;s.xp.musik??=0;{const RN={Amir:'Gustav',Fatima:'Hanna',Ali:'Ebba',Adam:'Axel'};for(const f of s.friends)if(RN[f.n])f.n=RN[f.n]}s.sick??=null;s.lastHol??=null;if(s.partner&&!s.plook)s.plook=randLook();s.kids.forEach((k,i)=>{k.look??=inheritLook(s.look,s.plook||randLook());k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0;k.col??=KCOL[i%3]});return s}catch(e){return null}}
 
 function roll(){
  const keys=Object.keys(TRAITS).filter(k=>!TRAITS[k].acq);let a,b;
@@ -1440,15 +1492,15 @@ function renderKids(id,p){
  [...g.children].forEach((el,i)=>{const k=hk[i],st=kStage(k),sc=st==='Bebis'?.36:st==='Barn'?.55:.78,ka=k.ka?k.ka.id:'play';
   const kp=KPOS.filter(q=>q[0]<Wd-20);let pos=kp[(Math.floor(S.t/(ka==='run'?6:25))*5+i*3)%kp.length],seat=false,prop='',em='';
   if(ka==='toy'){pos=[200+i*34,214];prop='<circle class="ball" cx="16" cy="-4" r="5" fill="#e2553f" stroke="#fff"/>'}
-  else if(ka==='draw'){pos=[322+i*16,206];prop='<rect x="-14" y="-34" width="16" height="12" fill="#fff" stroke="#ccc" transform="rotate(-8)"/><path d="M-11 -28l4 -3 3 3 4 -4" stroke="#e2553f" fill="none" stroke-width="1.5" transform="rotate(-8)"/>'}
-  else if(ka==='tv'||ka==='nap'){pos=[414+i*16,170];seat=true}
+  else if(ka==='draw'){pos=[322+i*16+off('desk'),206];prop='<rect x="-14" y="-34" width="16" height="12" fill="#fff" stroke="#ccc" transform="rotate(-8)"/><path d="M-11 -28l4 -3 3 3 4 -4" stroke="#e2553f" fill="none" stroke-width="1.5" transform="rotate(-8)"/>'}
+  else if(ka==='tv'||ka==='nap'){pos=[414+i*16+off('sofa'),170];seat=true}
   else if(ka==='phone'){prop='<rect x="6" y="-40" width="8" height="13" rx="2" fill="#2a2f33"/><rect x="7" y="-38.5" width="6" height="9" fill="#7fd3e6"/>'}
   else if(ka==='music'){prop='<path d="M-15 -60Q-15 -76 0 -76Q15 -76 15 -60" stroke="#2a2f33" stroke-width="3" fill="none"/><rect x="-18" y="-62" width="6" height="9" rx="2" fill="#e2553f"/><rect x="12" y="-62" width="6" height="9" rx="2" fill="#e2553f"/>'}
   else if(ka==='room'&&S.home>0){pos=[548+i*22,214]}
   else if(ka==='cry'){pos=render.kp0&&render.kp0[i]||pos;prop='<path d="M-6 -52v5M6 -52v5" stroke="#5fb3e6" stroke-width="2" stroke-linecap="round"/>';em='cloud'}
   else if(ka==='fight'){pos=[250+i*30,214];em='bang'}
   if(together)pos=[p[0]+(i%2?-30:30)*(1+Math.floor(i/2)*.6),p[1]+4];
-  if(night&&st!=='Tonåring')pos=S.home>0?[506+i*18,150]:[440+i*12-12,170];
+  if(night&&st!=='Tonåring')pos=S.home>0?[506+i*18,150]:[428+i*12+off('sofa'),170];
   render.kp0=render.kp0||[];if(ka!=='cry')render.kp0[i]=pos;render.kpos[i]=pos;
   el.style.transform=`translate(${pos[0]}px,${pos[1]}px)`;el.querySelector('.ks').setAttribute('transform',`scale(${seat?sc*.9:sc})`);
   const kpe=el.querySelector('.kp');if(kpe.dataset.a!==ka){kpe.dataset.a=ka;kpe.innerHTML=prop}
@@ -1458,18 +1510,18 @@ function renderPartner(id,pk){const g=$('#pt');if(!S.partner||!S.pa||pk){g.style
  if(!S.plook)S.plook=randLook(S.look.g==='k'?'m':'k');
  const P=S.pa,lk=JSON.stringify(S.plook)+(age()>=55?age()>=65?2:1:0);if(g.dataset.l!==lk){g.dataset.l=lk;g.querySelector('.ps').innerHTML=figure(S.plook,age())}
  let pos=[300,212],mode='stand',prop='';const W=[480,640,800,960][S.home];
- switch(P.id){case'tv':pos=[452,168];mode='seat';break;case'read':pos=[362,206];prop='<g transform="translate(0 0)"><path d="M-15 -34L0 -31L15 -34L15 -18L0 -15L-15 -18Z" fill="#7b4fa0"/><path d="M-13 -33L0 -30.5V-17L-13 -19.5ZM13 -33L0 -30.5V-17L13 -19.5Z" fill="#fffaf0"/></g>';break;
+ switch(P.id){case'tv':pos=[452+off('sofa'),168];mode='seat';break;case'read':pos=[362+off('desk'),206];prop='<g transform="translate(0 0)"><path d="M-15 -34L0 -31L15 -34L15 -18L0 -15L-15 -18Z" fill="#7b4fa0"/><path d="M-13 -33L0 -30.5V-17L-13 -19.5ZM13 -33L0 -30.5V-17L13 -19.5Z" fill="#fffaf0"/></g>';break;
   case'phone':pos=[[180,208],[300,212],[110,210]][Math.floor(S.t/40)%3];prop='<rect x="8" y="-40" width="8" height="13" rx="2" fill="#2a2f33"/><rect x="9" y="-38.5" width="6" height="9" fill="#7fd3e6"/>';break;
   case'tidy':pos=[[120,212],[200,214],[300,214],[400,212]][Math.floor(S.t/6)%4];prop='<path d="M14 -30L24 4" stroke="#7b5236" stroke-width="2.4"/><path d="M19 2l10 0 -3 6h-8z" fill="#e0a33a"/>';break;
-  case'cook':pos=[278,206];prop='<path d="M8 -26h18v6q-9 5 -18 0z" fill="#5f6b70"/><path d="M26 -24h6" stroke="#5f6b70" stroke-width="2"/>';break;
-  case'dinner':pos=[278,206];prop='<path d="M-13 -26H13Q12 -18 0 -17Q-12 -18 -13 -26Z" fill="#fffaf0"/><ellipse cx="0" cy="-27" rx="9" ry="3.5" fill="#e0a33a"/>';break;
-  case'sleep':pos=[104,124];mode='lie';break;case'garden':pos=S.home>=2?[690,208]:[200,212];break;case'gym':pos=S.home>=1?[575,208]:[200,212];break;
+  case'cook':pos=[278+off('kitchen'),206];prop='<path d="M8 -26h18v6q-9 5 -18 0z" fill="#5f6b70"/><path d="M26 -24h6" stroke="#5f6b70" stroke-width="2"/>';break;
+  case'dinner':pos=[278+off('kitchen'),206];prop='<path d="M-13 -26H13Q12 -18 0 -17Q-12 -18 -13 -26Z" fill="#fffaf0"/><ellipse cx="0" cy="-27" rx="9" ry="3.5" fill="#e0a33a"/>';break;
+  case'sleep':pos=[104+off('bed'),124];mode='lie';break;case'garden':pos=S.home>=2?[690,208]:[200,212];break;case'gym':pos=S.home>=1?[575,208]:[200,212];break;
   case'playk':{const kp=render.kpos&&render.kpos[0];pos=kp?[kp[0]+26,Math.max(206,kp[1])]:[240,212];break}
   case'hug':case'talk':{const c=render.cp||[200,208];pos=[Math.min(W-20,c[0]+24),c[1]];break}
   case'work':g.style.display='none';return}
  g.style.display='';g.style.transform=`translate(${pos[0]}px,${pos[1]}px)`;
  g.querySelector('.ps').setAttribute('transform',mode==='seat'?'scale(.85)':mode==='lie'?'rotate(-90) scale(.95)':'');
- const pp=g.querySelector('.pp'),pkey=P.id+mode;if(pp.dataset.a!==pkey){pp.dataset.a=pkey;pp.innerHTML=mode==='lie'?`<rect x="-36" y="-16" width="40" height="28" rx="7" fill="${S.furn.bed>2?'#c9a227':S.furn.bed>1?'#7b4fa0':'#e2553f'}"/>`:mode==='seat'?'':prop}
+ const pp=g.querySelector('.pp'),pkey=P.id+mode;if(pp.dataset.a!==pkey){pp.dataset.a=pkey;pp.innerHTML=mode==='lie'?`<rect x="-36" y="-16" width="40" height="28" rx="7" fill="${blanketCol()}"/>`:mode==='seat'?'':prop}
  const pe=g.querySelector('.pem'),em=P.id==='sleep'?'':P.mood<30?'cloud':P.id==='hug'?'heart':'';if(pe.dataset.e!==em){pe.dataset.e=em;pe.innerHTML=em?`<g transform="translate(0 ${mode==='seat'?-84:-96}) scale(.75)">${EMB+EMO[em]}</g>`:''}
  render.ppos=pos}
 function render(){
@@ -1496,20 +1548,21 @@ function render(){
  show('#x-gym',S.furn.gym>0);show('#g-veg',S.furn.garden>0);show('#g-house',S.furn.garden>1);show('#g-flow',S.furn.garden>2);show('#pl-pool',S.furn.pool>0);show('#pl-sauna',S.furn.pool>1);
 $('#stars').style.opacity=h<5||h>=21?1:0;
  $('#night').setAttribute('opacity',h<6||h>=22?.32:h>=19?.12:0);
- const id=S.act?S.act.id:null,a=id?A[id]:null,pk=id==='work'?'w-'+S.career:id==='gym'?'gym':id==='gig'?'pub':id==='date'?'date':id==='biz'&&S.biz?'biz-'+S.biz.type:A[id]&&A[id].city?'c-'+id:null,p=pk?PPOS[pk]:a&&a.p==='partner'?(render.cp||POS.idle):a&&a.p==='kid'?((()=>{const i=homeKids().findIndex(k=>k.ka&&(k.ka.id==='cry'||k.ka.id==='fight'));const q=render.kpos&&render.kpos[Math.max(0,i)];return q?[Math.max(30,q[0]-26),Math.min(216,Math.max(206,q[1]))]:POS.idle})()):POS[a?a.p:'idle'];
+ const id=S.act?S.act.id:null,a=id?A[id]:null,pk=id==='work'?'w-'+S.career:id==='gym'?'gym':id==='gig'?'pub':id==='date'?'date':id==='biz'&&S.biz?'biz-'+S.biz.type:A[id]&&A[id].city?'c-'+id:null,p=pk?PPOS[pk]:a&&a.p==='partner'?(render.cp||POS.idle):a&&a.p==='kid'?((()=>{const i=homeKids().findIndex(k=>k.ka&&(k.ka.id==='cry'||k.ka.id==='fight'));const q=render.kpos&&render.kpos[Math.max(0,i)];return q?[Math.max(30,q[0]-26),Math.min(216,Math.max(206,q[1]))]:POS.idle})()):posOf(a?a.p:'idle');
+ applyLay();
  if(pk!==render.pk2){render.npc=pk&&pk.startsWith('c-')?Array.from({length:3},()=>randLook()):null;const pf=$('#placefront');if(pf)pf.innerHTML=pk==='c-swim'?'<rect x="200" y="206" width="80" height="24" fill="#3fa9d6"/>':'';render.pk2=pk;const pl=$('#place');pl.innerHTML=pk?placeSVG(pk):'';show('#place',!!pk);if(pk){sc.setAttribute('viewBox','0 0 480 240');sc.style.minWidth='';const scn=document.querySelector('.scene');if(scn)scn.scrollLeft=0;document.querySelectorAll('#place .skyc').forEach(e=>e.setAttribute('fill',sky))}else{render.W=null;render.dlook=null}const ch=$('#ch');ch.style.transition='none';render.cp=p;ch.style.transform=`translate(${p[0]}px,${p[1]}px)`}
  $('#ch').classList.toggle('working',!!pk&&pk!=='date');
  {const ac='a-'+(pk||id||'idle'),ch=$('#ch');if(ac!==render.acls){if(render.acls)ch.classList.remove(render.acls);ch.classList.add(ac);render.acls=ac}}
  show('#poolfront',id==='pool');
  {const pl=a?a.p:'idle',scn=document.querySelector('.scene');if(pl!==render.pl&&scn&&scn.scrollWidth>scn.clientWidth+4){render.pl=pl;if(pl!=='out')scn.scrollTo({left:Math.max(0,p[0]/W*sc.clientWidth-scn.clientWidth/2),behavior:'smooth'})}else render.pl=pl}
- {const ch=$('#ch'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,out=a&&a.p==='out'&&!pk,SB=[126,206];
+ {const ch=$('#ch'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,out=a&&a.p==='out'&&!pk,SB=[126+off('bed'),206];
   const walk=to=>{const lp=render.cp||to;const dist=Math.hypot(to[0]-lp[0],to[1]-lp[1]);let d=0;if(dist>2){d=Math.min(3,Math.max(.5,dist/150));ch.style.transition=`transform ${d}s linear,opacity .6s`;if(!rm&&!out){ch.classList.add('walking');clearTimeout(render.wt);render.wt=setTimeout(()=>ch.classList.remove('walking'),d*1000)}}render.cp=to;ch.style.transform=`translate(${to[0]}px,${to[1]}px)`;return d};
   const lie=on=>{$('#chb').setAttribute('transform',on?'rotate(-90)':'');$('#chb').style.transform='';$('#shd').style.display=on?'none':'';$('#cover').style.display=on?'':'none';render.lying=on};
-  if(p[2]){if(!render.lying&&!render.toBed){const d=walk(SB);render.toBed=true;clearTimeout(render.bt);render.bt=setTimeout(()=>{render.toBed=false;const aa=S&&S.act&&A[S.act.id];if(!aa||!POS[aa.p][2])return;clearTimeout(render.wt);ch.classList.remove('walking');ch.style.transition='transform .35s ease';render.cp=p;ch.style.transform=`translate(${p[0]}px,${p[1]}px)`;lie(true)},d*1000+80)}}
+  if(p[2]){if(!render.lying&&!render.toBed){const d=walk(SB);render.toBed=true;clearTimeout(render.bt);render.bt=setTimeout(()=>{render.toBed=false;const aa=S&&S.act&&A[S.act.id];if(!aa||!POS[aa.p]||!POS[aa.p][2])return;clearTimeout(render.wt);ch.classList.remove('walking');ch.style.transition='transform .35s ease';render.cp=p;ch.style.transform=`translate(${p[0]}px,${p[1]}px)`;lie(true)},d*1000+80)}}
   else{if(render.toBed){clearTimeout(render.bt);render.toBed=false}
    if(render.lying){lie(false);ch.style.transition='none';render.cp=SB;ch.style.transform=`translate(${SB[0]}px,${SB[1]}px)`;if(ch.getBoundingClientRect)ch.getBoundingClientRect()}
    walk(p)}
-  $('#cover').setAttribute('fill',S.furn.bed>2?'#c9a227':S.furn.bed>1?'#7b4fa0':'#e2553f')}
+  $('#cover').setAttribute('fill',blanketCol())}
 
  {const occ=(id==='toilet'||id==='shower')&&!pk;$('#ch').style.opacity=(a&&a.p==='out'&&!pk)||(occ&&!$('#ch').classList.contains('walking'))?0:1;$('#wcbg').setAttribute('fill',occ?'#e2553f':'#fff');$('#wct').setAttribute('fill',occ?'#fff':'#2f7f86')}
  $('#away').setAttribute('opacity',a&&a.p==='out'&&!pk?1:0);$('#awayt').textContent={work:'På jobbet',date:'På dejt',garden:'I trädgården',pool:'I poolen',gig:'På puben',trip:S.trip?'Semester: '+TRIPS.find(x=>x.k===S.trip).n:'På semester'}[id]||'På gymmet';
@@ -1567,8 +1620,8 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
    let btn;if(!nx)btn='<button disabled>Max</button>';else{const rq=tierReq(k,i+1);btn=S.home<rq?`<button disabled>${esc(nx[0])}<span>kräver ${HOMES[rq].n.toLowerCase()}</span></button>`:`<button data-f="${k}"${S.money<fpr(nx[1])||S.dead?' disabled':''}>${esc(nx[0])} · ${fpr(nx[1]).toLocaleString('sv-SE')} kr${S.saleUntil>S.t?' (rea)':''}<span>${eff(nx)}</span></button>`}
    return`<div class="fr"><div><div class="nm">${f.n} <span class="dots">${dots}</span></div><div class="cur">${esc(cur[0])}${i?' · '+eff(cur):''}</div></div>${btn}</div>`}).join('')}
  show('#f-books',S.furn.books>0);show('#f-plant',S.furn.decor>0);show('#f-tvbig',S.furn.tv>0);show('#f-easel',S.furn.easel>0);show('#f-rain',S.furn.shower>0);show('#f-art',S.furn.decor>1);show('#f-rug',S.furn.decor>1);show('#f-db',S.furn.gym>0);
- const WALL=[['#f6dfba','#ecc996'],['#e3ead5','#cfdcbc'],['#dde8ef','#c3d5e1'],['#f6f1e7','#e6dccb']][S.home];$('#w1').setAttribute('stop-color',WALL[0]);$('#w2').setAttribute('stop-color',WALL[1]);
- $('#f-head').setAttribute('fill',S.furn.bed>0?'#2f7f86':'#6b4a3a');$('#f-blanket').setAttribute('fill',S.furn.bed>2?'#c9a227':S.furn.bed>1?'#7b4fa0':'#e2553f');
+ const WALL=[['#f6dfba','#ecc996'],['#e3ead5','#cfdcbc'],['#dde8ef','#c3d5e1'],['#f6f1e7','#e6dccb']][S.home];{const dw=S.deco&&S.deco.wall?WALLS[S.deco.wall]:null;if(dw){WALL[0]=dw[0];WALL[1]=dw[1]}}$('#w1').setAttribute('stop-color',WALL[0]);$('#w2').setAttribute('stop-color',WALL[1]);
+ $('#f-head').setAttribute('fill',S.furn.bed>0?'#2f7f86':'#6b4a3a');
  {const ch=$('#ch'),L=S.look;ch.style.setProperty('--skin',SKINS[L.s]);ch.style.setProperty('--shirt',SHIRTS[L.c]);ch.style.setProperty('--hair',hairCol(L,age()));ch.style.setProperty('--eye',EYES[L.e]);$('#hair').setAttribute('d',HAIRS[L.st]);
 }
  renderPartner(id,render.pk2);{const g=id==='host'&&S.guest&&(S.friends.find(f=>f.n===S.guest)||(S.guestLook?{n:S.guest,look:S.guestLook}:null));const gk=g?g.n:'';if(gk!==render.gk2){render.gk2=gk;$('#f-guest').innerHTML=g?figure(g.look,age()):''}show('#f-guest',!!g)}renderKids(id,p);show('#f-pet',S.pet);
@@ -1608,6 +1661,13 @@ $('#econ').addEventListener('click',e=>{const b=e.target.closest('button[data-ec
  else if(c==='bizup'&&S.biz){const up=15000*S.biz.lvl;if(S.money<up)return;S.money-=up;S.biz.lvl++;log(`${BIZ[S.biz.type].n}et växer till nivå ${S.biz.lvl}!`);react('good',[['Nivå '+S.biz.lvl,true]],{icon:'coin'})}
  else if(c.startsWith('biz:')){const k=c.slice(4),T=BIZ[k];if(S.money<T.c)return;S.money-=T.c;S.biz={type:k,lvl:1};log(`${S.name} startade eget: ${T.n.toLowerCase()}!`);addMem(`startade ${T.n.toLowerCase()}et`,9);react('good',[['Eget företag!',true]],{icon:'coin',big:true})}
  sfx('coin');save();render()});
+$('#edbtn').onclick=()=>edOpen();
+$('#editbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='edok')return edClose();if(b.id==='edreset'){S.lay={};S.deco={};edChanged=true;applyLay();render();edBar();return}
+ if(b.dataset.es){edSel=b.dataset.es;edBar();return}if(b.dataset.mv){edMove(+b.dataset.mv);return}
+ if(b.dataset.dc){const[k,v]=b.dataset.dc.split(':');S.deco[k]=+v;if(k==='wall'&&+v===0)S.deco.wall=null;edChanged=true;applyLay();render.W=null;render();edBar()}});
+$('#sc').addEventListener('pointerdown',e=>{if(!render.edit)return;const it=e.target.closest('.it');if(!it)return;edSel=it.dataset.it;edBar();edDrag={k:edSel,x0:svgX(e),o0:off(edSel)};$('#sc').setPointerCapture(e.pointerId);e.preventDefault()});
+$('#sc').addEventListener('pointermove',e=>{if(!edDrag)return;const n=Math.round((edDrag.o0+svgX(e)-edDrag.x0)/4)*4;if(n!==off(edDrag.k)&&layValid(edDrag.k,n)){S.lay[edDrag.k]=n;edChanged=true;applyLay()}});
+$('#sc').addEventListener('pointerup',()=>{if(edDrag){edDrag=null;render()}});
 $('#city').addEventListener('click',e=>{const pin=e.target.closest('[data-cp]');if(pin){render.csel=pin.dataset.cp;render.ck=null;render();return}const b=e.target.closest('button[data-go]');if(!b||!S||S.dead)return;const k=b.dataset.go,travel=S.car>0?0:30;
  if(k==='gym'){if(start('gym',false)!==false){S.money-=travel;mgOffer('gym')}}else if(start(k,false)!==false){S.money-=travel;log(`${S.name} tog ${S.car>0?'bilen':'bussen'} till ${CITY[k].n.toLowerCase()}.`)}
  setApp(null);save();render()});
