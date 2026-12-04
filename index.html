@@ -561,7 +561,7 @@ const A={
  callkid:{n:'Ringa de vuxna barnen',dur:25,fx:{social:1.2},p:'sofa'},
  salon:{n:'Gå till frisören',dur:45,fx:{fun:.4,social:.3},p:'out'},
  kidpaint:{n:'Pyssla med barnen',dur:45,fx:{fun:.8,social:.8},xp:{kreativitet:.4},p:'desk'}};
-const HOMES=[{n:'Etta',p:0,rent:100,env:0,kids:1,d:'1 rum och kokvrå'},{n:'Tvåa',p:12000,rent:220,env:4,kids:2,d:'Plats för hemmagym och bättre möbler'},{n:'Radhus',p:35000,rent:400,env:8,kids:3,d:'Egen trädgård'},{n:'Villa',p:90000,rent:750,env:14,kids:3,d:'Pool och lyx'}];
+const HOMES=[{n:'Etta',p:0,rent:100,env:0,kids:1,d:'1 rum och kokvrå'},{n:'Tvåa',p:8000,rent:180,env:4,kids:2,d:'Plats för hemmagym och bättre möbler'},{n:'Radhus',p:20000,rent:300,env:8,kids:3,d:'Egen trädgård'},{n:'Villa',p:45000,rent:480,env:14,kids:3,d:'Pool och lyx'}];
 const FURN={
  bed:{n:'Säng',act:['sleep'],need:'energy',t:[['Bäddsoffa',0,1,0],['Skön säng',900,1.3,1],['Kontinentalsäng',3500,1.6,2],['Lyxig drömsäng',9000,2,3]]},
  kitchen:{n:'Kök',act:['eat','snack'],need:'hunger',t:[['Gammal spis',0,1,0],['Ny spis',700,1.3,1],['Induktionshäll',2800,1.6,2],['Restaurangkök',8000,2,3]]},
@@ -581,7 +581,7 @@ const fmult=(id,kind,key)=>{const k=furnFor(id);if(!k)return 1;const f=FURN[k];i
 const envScore=()=>{let e=HOMES[S.home].env;if(S.pk==='fisk')e+=3;if(S.heir&&hlHas('tavla'))e+=2;for(const k in FURN)e+=FURN[k].t[S.furn[k]][3];return e};
 const envBonus=()=>Math.min(16,Math.round(envScore()*.32));
 const KIDRENT=40;
-const CARS=[{n:'Ingen bil',p:0},{n:'Begagnad kombi',p:15000,d:'Mindre trött efter jobbet'},{n:'Ny elbil',p:45000,d:'Bekväm och tyst, lite statushumör'},{n:'Sportbil',p:120000,d:'Ren lyx och mycket statushumör'}];
+const CARS=[{n:'Ingen bil',p:0},{n:'Begagnad kombi',p:8000,d:'Mindre trött efter jobbet'},{n:'Ny elbil',p:25000,d:'Bekväm och tyst, lite statushumör'},{n:'Sportbil',p:60000,d:'Ren lyx och mycket statushumör'}];
 const TRIPS=[{k:'fjall',n:'Fjällen',p:2500,h:12,dom:1,pc:'Vi åkte skidor hela dagarna och drack varm choklad i stugan.'},{k:'gotland',n:'Gotland',p:3000,h:14,dom:1,pc:'Ringmuren i Visby, saffranspannkaka och långa cykelturer.'},{k:'kopenhamn',n:'Köpenhamn',p:4000,h:12,pc:'Tivoli, smørrebrød och en båttur i kanalerna.'},{k:'paris',n:'Paris',p:8000,h:18,pc:'Eiffeltornet i solnedgången och croissanter varje morgon.'},{k:'rom',n:'Rom',p:9000,h:18,pc:'Colosseum, glass vid Fontana di Trevi och alldeles för mycket pasta.'},{k:'thailand',n:'Thailand',p:15000,h:24,pc:'Vita stränder, varmt hav och kryddig mat på nattmarknaden.'},{k:'newyork',n:'New York',p:18000,h:24,pc:'Skyskrapor, Central Park och en musikal på Broadway.'}];
 const tripCost=t=>Math.round(t.p*(1+(S.partner?1:0)+homeKids().length*.5)*(t.dom&&S.car>0?.7:1));
 
@@ -620,7 +620,7 @@ function holidayTick(){const h=holiday();if(!h)return;const y=rnow().getFullYear
  const M=HOLM[h];if(!M)return;S.hols[hgrp(h)]=1;try{const G=JSON.parse(localStorage.getItem('livssim-hols')||'{}');G[hgrp(h)]=1;localStorage.setItem('livssim-hols',JSON.stringify(G))}catch(e){}addM(M[0],M[1],1440*3);log(M[2]);
  if(M[3]&&EVM[M[3]]&&(!EVM[M[3]].v||EVM[M[3]].v(S))&&!S.events.some(e=>e.id===M[3]))S.events.unshift({id:M[3],t:S.t,x:null})}
 
-const CT=()=>Math.min(4,Math.floor(carLv()/3));
+const CTT=[0,3,7,11,16];const CT=()=>{const c=carLv();let i=0;for(let k=1;k<5;k++)if(c>=CTT[k])i=k;return i};
 const ASP={
  karriar:{n:'Karriärstjärna',d:'Nå toppen av sin yrkesbana',st:[['Jobba 5 pass',S=>S.shifts>=5],['Nå tredje titeln',S=>CT()>=2],['Nå fjärde titeln',S=>CT()>=3],['Nå högsta titeln',S=>CT()>=4]],rw:'Lönen höjs permanent med 20 %',fx:S=>{S.payMult*=1.2}},
  familj:{n:'Stor familj',d:'Bygga en kärleksfull familj med barn',st:[['Hitta en partner',S=>!!S.partner],['Få ett barn',S=>S.kids.length>=1],['Få två barn',S=>S.kids.length>=2],['Ett barn flyttar hemifrån',S=>S.kids.some(k=>k.out)]],rw:'Familjelycka: +6 humör resten av livet',fx:S=>{S.perks.familj=1}},
@@ -1018,7 +1018,7 @@ const EV=[
   {t:'Ge mat',f:S=>{S.money-=20;addM('Snäll mot djur',4,720);return'Katten åt och gick vidare.'}},
   {t:'Strunta i den',f:S=>{addM('Tänker på katten',-3,720);return'Jamandet tystnade till slut.'}}]},
  {id:'lotto',c:S=>S.money>=30,t:S=>`Kiosken säljer skraplotter för 30 kr. Ska ${S.name} chansa?`,d:1,o:[
-  {t:'Köpa en',f:S=>{S.money-=30;const r=Math.random();if(r<.02){S.money+=10000;addM('Storvinst!',25,4320);return'STORVINST! 10 000 kr!'}if(r<.15){S.money+=150;return'Vann 150 kr.'}return'Ingen vinst.'}},
+  {t:'Köpa en',f:S=>{S.money-=30;const r=Math.random();if(r<.0015){S.money+=10000;addM('Storvinst!',25,4320);return'STORVINST! 10 000 kr!'}if(r<.08){S.money+=150;return'Vann 150 kr.'}return'Ingen vinst.'}},
   {t:'Låt bli',f:S=>'Pengarna stannar i plånboken.'}]},
  {id:'fight',c:S=>!!S.partner,t:S=>`${S.partner} känner sig bortprioriterad och vill prata.`,d:1,o:[
   {t:'Lyssna och be om ursäkt',f:S=>{S.strain=0;S.needs.social=clamp(S.needs.social+20);addM('Nära varandra',6,1440);return'Samtalet förde er närmare.'}},
@@ -1286,11 +1286,11 @@ const EV=[
  {id:'startup1',c:S=>age()>=22&&age()<=50&&S.money>=5000&&S.friends.length>0&&!ARC().startup,x:S=>pick1(S.friends).n,t:(S,x)=>`${x} startar ett appföretag och söker investerare. 5 000 kr för en del av bolaget?`,d:1,o:[
   {t:'Investera (5 000 kr)',f:(S,x)=>{S.money-=5000;arcSet('startup',{v:'in',x});chain('startup2',Y(3+rnd(4)),x);return`${x} kramar ${S.name}. ”Det här kommer att bli stort!”`}},
   {t:'Avstå',f:(S,x)=>{arcSet('startup',{v:'nej',x});chain('startup2',Y(3+rnd(4)),x);return`${x} förstår. ”Du kommer ångra dig!” skämtar hen.`}}]},
- {id:'startup2',c:S=>false,v:(S,x)=>!!ARC().startup,t:(S,x)=>{const a=ARC().startup;a.ok??=Math.random()<.35;return a.v==='in'?(a.ok?`Appen blev en succé! ${S.name}s andel i ${x}s bolag är nu värd 40 000 kr.`:`${x}s bolag har gått i konkurs. De 5 000 kronorna är borta.`):(a.ok?`${x}s app är värd miljoner. Ett vykort från Bali landar i brevlådan.`:`${x}s företag gick i konkurs. Tur att ${S.name} inte investerade.`)},d:0,o:[
-  {t:'Ta det som det kommer',f:(S,x)=>{const a=ARC().startup;if(a.v==='in'&&a.ok){S.money+=40000;S.stats.earned+=40000;addMem(`tjänade 40 000 kr på ${x}s startup`,8);react('good',[['+40 000 kr',true]],{icon:'coin',big:true});a.done=1;return'Andelen såldes. Vilken affär!'}if(a.v==='in'){repAdd('kand',2);a.done=1;return'Det var värt ett försök.'}if(a.ok){addM('Ånger',-5,2880);a.done=1;return'Tänk om …'}addM('Klokt beslut',5,1440);a.done=1;return'Ibland är det bäst att lita på magkänslan.'}},
+ {id:'startup2',c:S=>false,v:(S,x)=>!!ARC().startup,t:(S,x)=>{const a=ARC().startup;a.ok??=Math.random()<.35;return a.v==='in'?(a.ok?`Appen blev en succé! ${S.name}s andel i ${x}s bolag är nu värd 20 000 kr.`:`${x}s bolag har gått i konkurs. De 5 000 kronorna är borta.`):(a.ok?`${x}s app är värd miljoner. Ett vykort från Bali landar i brevlådan.`:`${x}s företag gick i konkurs. Tur att ${S.name} inte investerade.`)},d:0,o:[
+  {t:'Ta det som det kommer',f:(S,x)=>{const a=ARC().startup;if(a.v==='in'&&a.ok){S.money+=20000;S.stats.earned+=20000;addMem(`tjänade 20 000 kr på ${x}s startup`,8);react('good',[['+20 000 kr',true]],{icon:'coin',big:true});a.done=1;return'Andelen såldes. Vilken affär!'}if(a.v==='in'){repAdd('kand',2);a.done=1;return'Det var värt ett försök.'}if(a.ok){addM('Ånger',-5,2880);a.done=1;return'Tänk om …'}addM('Klokt beslut',5,1440);a.done=1;return'Ibland är det bäst att lita på magkänslan.'}},
   {t:'Behålla andelen och vänta',f:(S,x)=>{const a=ARC().startup;if(a.v==='in'&&a.ok){chain('startup3',Y(3+rnd(3)),x);return'Andelen kan bli värd ännu mer – eller mindre.'}a.done=1;return'Livet går vidare.'}}]},
  {id:'startup3',c:S=>false,v:(S,x)=>!!ARC().startup&&!ARC().startup.done,t:(S,x)=>`Nyheter om ${x}s bolag!`,d:0,o:[
-  {t:'Läsa nyheten',f:(S,x)=>{ARC().startup.done=1;if(Math.random()<.5){S.money+=100000;S.stats.earned+=100000;addMem(`blev rik på ${x}s bolag`,10);react('good',[['+100 000 kr',true]],{icon:'coin',big:true});return'Ett jättebolag köpte upp appen. Andelen gav 100 000 kr!'}S.money+=8000;return'Konkurrenterna körde över appen. Andelen gav bara 8 000 kr.'}}]},
+  {t:'Läsa nyheten',f:(S,x)=>{ARC().startup.done=1;if(Math.random()<.5){S.money+=45000;S.stats.earned+=45000;addMem(`blev rik på ${x}s bolag`,10);react('good',[['+45 000 kr',true]],{icon:'coin',big:true});return'Ett jättebolag köpte upp appen. Andelen gav 45 000 kr!'}S.money+=6000;return'Konkurrenterna körde över appen. Andelen gav bara 6 000 kr.'}}]},
  {id:'tree1',c:S=>age()>=20&&age()<=45&&!ARC().tree,t:S=>`Kommunen delar ut ekplantor till alla som vill plantera i parken.`,d:1,o:[
   {t:'Plantera en ek',f:S=>{arcSet('tree',{n:S.name,g:S.gen||1});chain('tree2',Y(25+rnd(10)));gain('styrka',10);addMem('planterade en ek i parken',4);return'En liten planta, knappt ett år gammal. Den kommer att stå där länge.'}},
   {t:'Nej tack',f:S=>{arcSet('tree',{n:S.name,done:1});return'Någon annan får plantera.'}}]},
@@ -1566,7 +1566,7 @@ const pAge=x=>age()+x.diff;
 function famDay(){const F=S.fam;if(!F)return;
  for(const P of F.parents){if(!P.alive)continue;P.rel=Math.max(0,P.rel-3);const a=pAge(P);
   if(a>=72&&!P.sick&&Math.random()<.08){P.sick=true;S.events.unshift({id:'parsick',t:S.t,x:P.n})}
-  if(a>=78&&Math.random()<.05+(a-78)*.03+(P.sick?.04:0)){P.alive=false;const inh=5000+rnd(16)*1000;S.money+=inh;addMem(`${P.role.toLowerCase()} ${P.n} gick bort`,-12);addM('Sorg',-15,4320);log(`${S.name}s ${P.role.toLowerCase()} ${P.n} har gått bort, ${a} år gammal. Arvet blev ${inh.toLocaleString('sv-SE')} kr.`);react('bad',[['Sorg',false]],{icon:'cloud'})}}
+  if(a>=78&&Math.random()<.05+(a-78)*.03+(P.sick?.04:0)){P.alive=false;const inh=4000+rnd(9)*1000;S.money+=inh;addMem(`${P.role.toLowerCase()} ${P.n} gick bort`,-12);addM('Sorg',-15,4320);log(`${S.name}s ${P.role.toLowerCase()} ${P.n} har gått bort, ${a} år gammal. Arvet blev ${inh.toLocaleString('sv-SE')} kr.`);react('bad',[['Sorg',false]],{icon:'cloud'})}}
  for(const B of F.sibs){if(!B.alive)continue;B.rel=Math.max(0,B.rel-1.5);const a=pAge(B);if(!B.sp&&a>=24&&Math.random()<.1){B.sp=nameFor(B.g==='k'?'m':'k',[B.n]);if(Math.random()<.6)S.events.unshift({id:'sibwed',t:S.t,x:B.n})}
   if(B.sp&&a<=44&&B.gk<3&&Math.random()<.08){B.gk++;log(`${B.n} har fått ${B.gk===1?'sitt första barn':'ett barn till'} – ${S.name} är ${B.gk===1?'moster/faster/morbror/farbror':'syskonbarnens favorit'} nu!`);addM('Nytt syskonbarn',5,1440)}
   if(a>=80&&Math.random()<.04+(a-80)*.03){B.alive=false;addMem(`syskonet ${B.n} gick bort`,-10);addM('Sorg',-12,4320);log(`${S.name}s syskon ${B.n} har gått bort.`)}}
@@ -1607,7 +1607,7 @@ function econDay(){const E=[];
  if(S.sav>0)S.sav=Math.round(S.sav*1.02);
  if(S.fund>0){const r=Math.max(-.4,ECO[EC().ph].fund+.16*gauss());const d=Math.round(S.fund*r);S.fund=Math.max(0,S.fund+d);S.fundHist=[...(S.fundHist||[]),r].slice(-12);if(Math.abs(r)>.2)log(r>0?`Fonden steg med ${Math.round(r*100)} % i år (+${d.toLocaleString('sv-SE')} kr)!`:`Börsras! Fonden föll ${Math.round(-r*100)} % (−${(-d).toLocaleString('sv-SE')} kr).`)}
  if(S.biz){const B=S.biz,T=BIZ[B.type];const sk=lvl(S.xp[T.sk[0]])+lvl(S.xp[T.sk[1]]);let pr=B.lvl*(260+45*sk)*(.6+Math.random()*.8)*(B.worked===day()-1||B.worked===day()?1.5:1)*(hlHas('skylt')?1.1:1)-B.lvl*220;pr=Math.round(pr);S.money+=pr;S.stats.earned+=Math.max(0,pr);B.last=pr;B.total=(B.total||0)+pr}}
-function income(){if(S.retired)return pension();if(S.unemp)return Math.round((S.unemp.y>2?150:S.unemp.k)+(S.partner&&S.pa?paPay():0));return Math.round((1.2+.12*carLv())*240*(S.payMult||1)*ecoPay()+(S.partner&&S.pa?paPay():0)+(S.biz?Math.max(0,S.biz.last||0):0))}
+function income(){if(S.retired)return pension();if(S.unemp)return Math.round((S.unemp.y>2?150:S.unemp.k)+(S.partner&&S.pa?paPay():0));return Math.round((2.6+.13*carLv())*240*(S.payMult||1)*ecoPay()+(S.partner&&S.pa?paPay():0)+(S.biz?Math.max(0,S.biz.last||0):0))}
 function maxLoan(){const cur=S.loan?S.loan.rem*rate()+Math.min(S.loan.rem,S.loan.orig/25):0;return Math.max(0,Math.floor((income()*.35-cur)/.08/1000)*1000)}
 function buyHome(mode){const N=homeN();if(!N)return;
  if(mode==='cash'){if(S.money<N.p)return;S.money-=N.p}
@@ -1658,10 +1658,10 @@ function mgRun(k,I){const box=$('#mbox');box.innerHTML=`<h2>${I.n}</h2><div id="
 function mgEnd(k,I,q){const b=snap();const st=q>=.85?3:q>=.5?2:q>0?1:0;if(st===3)S.stats.mg3=(S.stats.mg3||0)+1;
  if(k==='eat'){S.needs.hunger=clamp(S.needs.hunger+25*q);gain('matlagning',50*q);if(st>=2)addM(st===3?'Mästerkock för en dag':'Lyckad middag',st*3,360)}
  else if(k==='guitar'){S.needs.fun=clamp(S.needs.fun+25*q);gain('musik',60*q);if(st===3)addM('Perfekt låt',8,360)}
- else if(k==='gig'){S.gigBonus=1+q*.8;if(st===3)addM('Publiken jublade',8,480)}
- else if(k==='garden'){const v=Math.round(80*q*(S.furn.garden||1));S.money+=v;S.stats.earned+=v;gain('kreativitet',30*q);if(st===3)addM('Rekordskörd',6,480)}
+ else if(k==='gig'){S.gigBonus=1+q*.5;if(st===3)addM('Publiken jublade',8,480)}
+ else if(k==='garden'){const v=(S.ghN||0)<=2?Math.round(80*q*(S.furn.garden||1)):0;S.money+=v;S.stats.earned+=v;gain('kreativitet',30*q);if(st===3)addM('Rekordskörd',6,480)}
  else if(k==='gym'||k==='homegym'){gain('styrka',70*q);S.needs.fun=clamp(S.needs.fun+10*q);if(st===3)addM('Nytt personbästa',8,480)}
- else if(k==='work'){const base=Math.round((1.2+.12*carLv())*240*S.payMult*.35*q);S.money+=base;S.stats.earned+=base;const c=CAREERS[S.career].sk;gain(c[0],30*q);gain(c[1],30*q);if(st>=2)addM(st===3?'Stjärna på jobbet':'Bra dag på jobbet',st*3,720);S.mgBest=Math.max(S.mgBest||0,q)}
+ else if(k==='work'){const base=Math.round((2.6+.13*carLv())*240*S.payMult*.35*q*(S.otm||1));S.money+=base;S.stats.earned+=base;const c=CAREERS[S.career].sk;gain(c[0],30*q);gain(c[1],30*q);if(st>=2)addM(st===3?'Stjärna på jobbet':'Bra dag på jobbet',st*3,720);S.mgBest=Math.max(S.mgBest||0,q)}
  S.stats.mg=(S.stats.mg||0)+1;const ch=diffChips(b);
  $('#mbox').innerHTML=`<h2>${['Prova igen nästa gång','Bra försök','Snyggt!','Perfekt!'][st]}</h2><p style="font-size:34px;letter-spacing:6px;margin:4px 0;color:#e0a33a">${'★'.repeat(st)}<span style="color:var(--track)">${'★'.repeat(3-st)}</span></p><p class="sub">Resultat ${Math.round(q*100)} %</p>${ch.length?`<div class="chips">${ch.map(c=>`<span class="chip ${c[1]?'pos':'neg'}">${esc(c[0])}</span>`).join('')}</div>`:'<p class="sub">Ingen bonus den här gången.</p>'}<div class="row"><button class="primary" id="mgok">Fortsätt</button></div>`;
  $('#mgok').onclick=()=>{closeModal();react(st>=2?'good':'meh',ch,{big:st===3,icon:k==='guitar'||k==='gig'?'note':undefined})};save()}
@@ -2261,7 +2261,7 @@ function mood(){let s=0,w=0;for(const N of NEEDS){const ww=N.w*tr('w',N.k);let v
 const moodMult=()=>{const m=mood();return m>=70?1.2:m<30?.6:1};
 const age=()=>S.age0+Math.floor((S.t-S.born)/1440);
 const stage=()=>{const a=age();return a<25?'Ung vuxen':a<45?'Vuxen':a<65?'Medelålders':'Pensionär'};
-const job=()=>S.retired?'Pensionär':S.unemp?'Arbetslös':CAREERS[S.career].t[Math.min(4,Math.floor(carLv()/3))];
+const job=()=>S.retired?'Pensionär':S.unemp?'Arbetslös':CAREERS[S.career].t[CT()];
 let bulk=false;
 const AU=(()=>{let o={sfx:true,music:false};try{Object.assign(o,JSON.parse(localStorage.getItem('livssim-audio')||'{}'))}catch(e){}return o})();
 let actx=null,mInt=null;
@@ -2319,12 +2319,13 @@ function start(id,auto){
  if(S.act)stopAct(true);
  S.money-=a.cost||0;
  S.act={id,left:a.dur};actSnd(id);if(likes(id)>0&&!a.work)addM('Favoritsysselsättning',3,Math.min(240,a.dur));
- if(a.work){S.workedDay=day();S.pay=0;S.dressOK=dressOK();if(S.dressOK)addM('Rätt klädd för jobbet',3,300)}
+ if(a.work){if(S.wsD!==day()){S.wsD=day();S.wsN=0}S.wsN++;S.otm=[1,1,.6,.3][Math.min(3,S.wsN)];if(S.otm<1){addM('Övertid',-4,480);if(!bulk)log(`${S.name} jobbar övertid – passet ger ${Math.round(S.otm*100)} % av lönen.`)}S.workedDay=day();S.pay=0;S.dressOK=dressOK();if(S.dressOK)addM('Rätt klädd för jobbet',3,300)}
  if(id==='date')S.dateDay=day();
+ if(id==='gig'){if(S.gigD!==day()){S.gigD=day();S.gigN=0}S.gigN++;S.gigM=[1,1,.5,.2][Math.min(3,S.gigN)]}
  if((id==='hugp'||id==='talkp')&&S.pa){S.pa.id=id==='hugp'?'hug':'talk';S.pa.left=A[id].dur}
  if(id==='host'){const f=pickFriend();S.guest=f?f.n:null}
  return true}
-function allowed(id){if(id==='callkid')return S.kids.some(k=>k.out&&!k.dead);if(id==='salon')return!!S.salon;if(id==='petfeed'||id==='petplay')return!!S.pk;if(id==='walk')return S.pk==='hund';if(id==='tank')return S.pk==='fisk';if(id==='study')return!!(S.edu&&S.edu.cur);if(A[id]&&A[id].city)return isOpen(id);if(id==='callpar')return!!(S.fam&&S.fam.parents.some(p=>p.alive));if(id==='biz')return!!S.biz;if(id==='hugp'||id==='talkp')return!!paAwake();if(id==='comfort')return homeKids().some(k=>k.ka&&(k.ka.id==='cry'||k.ka.id==='fight')||k.att<35);if(id==='dinner')return false;if(id==='work')return!S.retired&&!S.unemp;if(id==='jobsearch')return!!S.unemp;if(id==='guitar')return S.furn.music>0;if(id==='gig')return lvl(S.xp.musik)>=3;if(id==='trip')return false;if(id==='host')return S.friends.length>0;if(id==='doctor')return!!S.sick;if(id==='homegym')return S.furn.gym>0;if(id==='garden')return S.furn.garden>0;if(id==='pool')return S.furn.pool>0;if(id==='kid')return!!S.partner&&age()<=45&&homeKids().length<HOMES[S.home].kids&&!S.babyDue;if(id==='date')return!S.partner;if(id==='play'||id==='care')return homeKids().length>0;if(id==='kidread')return kidsIn(6,17).length>0;if(id==='kidpaint')return kidsIn(3,17).length>0;return true}
+function allowed(id){if(id==='callkid')return S.kids.some(k=>k.out&&!k.dead);if(id==='salon')return!!S.salon;if(id==='petfeed'||id==='petplay')return!!S.pk;if(id==='walk')return S.pk==='hund';if(id==='tank')return S.pk==='fisk';if(id==='study')return!!(S.edu&&S.edu.cur);if(A[id]&&A[id].city)return isOpen(id);if(id==='callpar')return!!(S.fam&&S.fam.parents.some(p=>p.alive));if(id==='biz')return!!S.biz;if(id==='hugp'||id==='talkp')return!!paAwake();if(id==='comfort')return homeKids().some(k=>k.ka&&(k.ka.id==='cry'||k.ka.id==='fight')||k.att<35);if(id==='dinner')return false;if(id==='work')return!S.retired&&!S.unemp;if(id==='jobsearch')return!!S.unemp;if(id==='guitar')return S.furn.music>0;if(id==='gig'){const h=hour();return lvl(S.xp.musik)>=3&&(h>=16||h<2)}if(id==='trip')return false;if(id==='host')return S.friends.length>0;if(id==='doctor')return!!S.sick;if(id==='homegym')return S.furn.gym>0;if(id==='garden')return S.furn.garden>0;if(id==='pool')return S.furn.pool>0;if(id==='kid')return!!S.partner&&age()<=45&&homeKids().length<HOMES[S.home].kids&&!S.babyDue;if(id==='date')return!S.partner;if(id==='play'||id==='care')return homeKids().length>0;if(id==='kidread')return kidsIn(6,17).length>0;if(id==='kidpaint')return kidsIn(3,17).length>0;return true}
 function stopAct(early){if(!S.act)return;if(early&&S.act&&S.act.id==='salon'&&S.salon){S.money+=S.salon.cost;S.salon=null}
  const id=S.act.id;
  if(id==='work'&&!early){S.shifts++;if(S.friends.length<8&&Math.random()<.12){const f=newFriend('kollega');if(f)log(`${S.name} lärde känna kollegan ${f.n}.`)}}
@@ -2360,9 +2361,9 @@ function stopAct(early){if(!S.act)return;if(early&&S.act&&S.act.id==='salon'&&S.
   if(id==='dinner'){addM('Middag tillsammans',6,360);if(S.pa)S.pa.mood=clamp(S.pa.mood+5)}
   if(id==='eat'&&lvl(S.xp.matlagning)>=4)addM('Utsökt middag',6,240);
   if((id==='eat'||id==='snack'||id==='dinner')&&S.traits.includes('Glupsk'))addM('Matglädje',5,240);
-  if(id==='gig'){S.stats.gigs=(S.stats.gigs||0)+1;const pay=Math.round(120*lvl(S.xp.musik)*moodMult()*(S.gigBonus||1));S.gigBonus=1;S.money+=pay;S.stats.earned+=pay;addM('Applåder på puben',10,480);log(`${S.name} spelade på puben och fick ${pay} kr.`);react('good',[['+'+pay+' kr',true],['Applåder!',true]],{icon:'note'})}
+  if(id==='gig'){S.stats.gigs=(S.stats.gigs||0)+1;const gm=S.gigM||1;S.gigM=1;const pay=Math.round((60+35*lvl(S.xp.musik))*moodMult()*(S.gigBonus||1)*gm);if(gm<1&&!bulk)log(`Publiken har redan hört ${S.name} i kväll – gaget blev lägre.`);S.gigBonus=1;S.money+=pay;S.stats.earned+=pay;addM('Applåder på puben',10,480);log(`${S.name} spelade på puben och fick ${pay} kr.`);react('good',[['+'+pay+' kr',true],['Applåder!',true]],{icon:'note'})}
   if((id==='garden'||id==='pool')&&S.wx&&['regn','åska'].includes(S.wx.k))addM('Blev dyblöt',-4,240);
-  if(id==='garden'&&S.furn.garden>0){const v=30*S.furn.garden;S.money+=v;S.stats.earned+=v;if(Math.random()<.3)log(`${S.name} sålde grönsaker från trädgården för ${v} kr.`)}
+  if(id==='garden'&&S.furn.garden>0){if(S.ghD!==day()){S.ghD=day();S.ghN=0}S.ghN++;const v=S.ghN<=2?30*S.furn.garden:0;S.money+=v;S.stats.earned+=v;if(!v){if(!bulk)log(`Trädgården är redan skördad för i år – ${S.name} njöt av att pyssla ändå.`)}else if(Math.random()<.3)log(`${S.name} sålde grönsaker från trädgården för ${v} kr.`)}
   if(id==='trip'&&S.trip){const t=TRIPS.find(x=>x.k===S.trip);S.souv.unshift({n:t.n,a:age()});if(!S.souv.slice(1).some(x=>x.n===t.n))addMem(`reste till ${t.n}`,7);addM('Semesterminne från '+t.n,15,2880);log(`Vykort från ${t.n}: "${t.pc}"`);S.trip=null}
   if(id==='paint'&&S.perks.konst&&Math.random()<.25){S.money+=300;S.stats.sold++;repAdd('kand',2);S.stats.earned+=300;log(`${S.name} sålde en tavla för 300 kr.`)}
   if(id==='sleep'&&S.needs.energy>90)log(`${S.name} vaknade utvilad.`);
@@ -2408,7 +2409,7 @@ function step(){
  for(const N of NEEDS){let f=a&&a.fx[N.k]||0;if(a&&f>0)f*=fmult(S.act.id,'need',N.k);if(a&&S.act.id==='eat'&&N.k==='hunger')f*=1+.06*lvl(S.xp.matlagning);if(a&&S.act.id==='sleep'&&f>0)f*=tr('fx',N.k);if(a&&a.work&&N.k==='energy'&&S.car>0)f*=.6;S.needs[N.k]=clamp(S.needs[N.k]-N.r/60*tr('rate',N.k)+f)}
  if(a){
   if(a.xp)for(const k in a.xp)gain(k,.35*a.xp[k]*tr('xp',k)*moodMult()*fmult(S.act.id,'xp',k)*((k==='musik'&&hlHas('gitarr'))||(k==='styrka'&&hlHas('medalj'))||(k==='matlagning'&&hlHas('receptbok'))?1.2:1));
-  if(a.work){const p=(1.2+.12*carLv())*moodMult()*S.payMult*ecoPay()*(hlHas('klocka')?1.03:1)*(S.traits.includes('Girig')?1.05:1)*(S.dressOK?1.05:1);S.money+=p;S.pay+=p;S.stats.earned+=p}
+  if(a.work){const p=(2.6+.13*carLv())*moodMult()*S.payMult*ecoPay()*(hlHas('klocka')?1.03:1)*(S.traits.includes('Girig')?1.05:1)*(S.dressOK?1.05:1)*(S.otm||1);S.money+=p;S.pay+=p;S.stats.earned+=p}
   S.act.left--;
   if(S.act.left<=0||(a.full&&S.needs[a.full]>=99.5))stopAct(false);
  }
