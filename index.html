@@ -185,7 +185,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .on{background:var(--teal);color:#fff;border-color:var(--teal)}
 select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;font-weight:700}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.seg button{border:0;border-radius:0;min-width:46px}
+.seg button{border:0;border-radius:0;min-width:46px}.ptabs button{flex:1;min-height:40px;font-weight:700}.ptabs button.on{background:#e2553f;color:#fff}
 #acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 #acts button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;padding:9px 12px}
 #acts button[hidden]{display:none}
@@ -447,7 +447,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
   <div id="acts"></div>
  </div>
  <div class="card" id="app-hem"><h2>Hem och inredning</h2><button id="edbtn" class="primary" style="width:100%;margin-bottom:12px">Inred hemmet – flytta möbler och byt färger</button><p class="sub" style="margin:-6px 0 12px">Bättre möbler ger större bonus och mer trivsel, men kostar mer. De finaste kräver ett större hem. Ett spel-dygn är ett levnadsår.</p><div id="home"></div><div id="shop"></div></div>
- <div class="card" id="app-profil"><h2>Profil</h2><div id="skills"></div></div>
+ <div class="card" id="app-profil"><h2>Profil</h2><div class="seg ptabs" role="tablist" style="margin:0 0 12px"><button role="tab" data-ptab="jag" class="on" aria-selected="true">Jag</button><button role="tab" data-ptab="partner" aria-selected="false">Partner</button></div><div id="skills"></div><div id="pfacts" hidden></div></div>
  <div class="card" id="app-familj"><h2>Familj och vänner</h2><div id="family"></div></div>
  <div class="card" id="app-trofeer"><h2>Troféer</h2><div id="trophies"></div></div>
  <div class="card" id="app-livsgraf"><h2>Livsgraf</h2><div id="lgraf"></div></div>
@@ -2134,6 +2134,29 @@ function trissModal(){const w=triss();if(w==null)return;const sym=w?[w,w,w,...[3
  const f=v=>v>=1e6?'1 milj':v>=1000?(v/1000)+' 000':v;
  modal(`<h2>Trisslott</h2><p class="sub" style="margin-top:0">Tre lika belopp vinner.</p><div class="tri">${sym.map((v,i)=>`<div class="trc${w&&v===w?' win':''}" style="animation-delay:${.25+i*.28}s"><span>${f(v)}</span></div>`).join('')}</div><p class="trr" style="animation-delay:2.1s"><b>${w?(w>=10000?'STORVINST! ':'Vinst! ')+w.toLocaleString('sv-SE')+' kr':'Ingen vinst den här gången.'}</b></p><div class="row"><button id="tr2"${S.money<30?' disabled':''}>Skrapa en till · 30 kr</button><button class="primary" id="ok">Stäng</button></div>`);
  if(!bulk)setTimeout(()=>sfx(w>=1000?'trophy':w?'coin':'sad'),2100);$('#ok').onclick=()=>{closeModal();render()};$('#tr2').onclick=()=>trissModal();save()}
+
+/* ---- partnerfakta ---- */
+const PTRD={romantisk:'Älskar överraskningar, levande ljus och långa blickar.',aventyr:'Blir rastlös hemma och vill alltid upptäcka nya platser.',hemma:'Trivs bäst hemma i soffan med familjen omkring sig.',karriar:'Har höga mål på jobbet och jobbar gärna extra.',sparsam:'Håller koll på varje krona och hatar onödiga köp.',social:'Får energi av folk och vill gärna ha fest.',omtank:'Ser alltid till att alla andra mår bra.',lugn:'Stressar aldrig upp sig och älskar lugna kvällar.'};
+const PLIKE={dejt:'dejtkvällar',resa:'resor',gifta:'romantik',stan:'att gå ut',husdjur:'djur',middag:'mysiga middagar',flytta:'att inreda',barn:'barn',spara:'att spara',fest:'fester',tid:'närhet och prat'};
+const PFX={mat:['tacos','pannkakor med sylt','sushi','köttbullar och potatismos','pizza','lasagne','räksmörgås','pad thai','kanelbullar','kräftor'],farg:['blått','grönt','gult','rött','lila','svart','rosa','orange'],hobby:['löpning','stickning','brädspel','fiske','fotografering','yoga','gaming','trädgård','sång i kör','svampplockning','målning','padel'],
+ resa:['Japan','Island','Italien','Nya Zeeland','Thailand','Norrland','Paris','New York','Grekland','Kanada'],irr:['smulor i sängen','sena svar på sms','när disken står kvar','snarkning','när någon är sen','ljudliga tuggare','blöta handdukar på golvet'],
+ smek:['älskling','gullet','sötnos','hjärtat','pumpan','snuttan','gubben','gumman','raring'],stad:['Göteborg','Malmö','Umeå','Uppsala','Örebro','Luleå','Visby','Jönköping','Kiruna','Västerås','Karlstad','Sundsvall'],musik:['pop','rock','jazz','dansband','hiphop','klassiskt','country','indie'],
+ tecken:['Väduren','Oxen','Tvillingarna','Kräftan','Lejonet','Jungfrun','Vågen','Skorpionen','Skytten','Stenbocken','Vattumannen','Fiskarna']};
+function paFacts(P){if(!P.fx){P.fx={};for(const k in PFX)P.fx[k]=pick1(PFX[k]);P.fx.ad=rnd(9)-4}return P.fx}
+function pBar(v,c){return`<div class="bar" style="margin:3px 0 8px"><i style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></i></div>`}
+function renderPaFacts(){const el=$('#pfacts');if(!el)return;const P=S.pa;const key=JSON.stringify([S.partner,P&&Math.round(P.love||0),P&&Math.round(P.mood||0),P&&P.wish&&P.wish.k,P&&P.job,P&&P.lvl,P&&P.unemp,S.married,S.kids.length,(S.mems||[]).length,Math.round(S.rel||0),age()]);if(key===render.pf)return;render.pf=key;
+ if(!S.partner||!P){el.innerHTML=`<p class="sub">${esc(S.name)} har ingen partner just nu.</p><p class="sub" style="font-size:14px">Gå på en dejt via Relationer, så kanske kärleken dyker upp. Här samlas sedan allt om partnern: personlighet, jobb, drömmar och små fakta.</p>`;return}
+ const F=paFacts(P),yrs=Math.max(0,Math.floor((S.t-(P.since||S.t))/1440)),pa=Math.max(18,age()+F.ad),tr=(P.tr||[]).filter(t=>PTR[t]);
+ const likes=[...new Set(tr.flatMap(t=>PTR[t].w).map(w=>PLIKE[w]).filter(Boolean))];
+ const kidsT=S.kids.length,mems=(S.mems||[]).filter(m=>m.s&&m.s.includes(S.partner)).slice(-5).reverse();
+ let h=`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><svg viewBox="-40 -100 80 104" width="76" height="98" aria-hidden="true" style="flex:none;background:var(--track);border-radius:16px">${figure(S.plook,pa)}</svg><div><b style="font-family:Fredoka,sans-serif;font-size:22px">${esc(S.partner)}</b><br><span class="sub">${pa} år · ${S.married?'Gifta':'Sambo'}${yrs?` · tillsammans i ${yrs} år`:' · nyförälskade'}</span><br><span class="sub" style="font-size:13px">Kallar ${esc(S.name)} för ”${F.smek}”</span></div></div>`;
+ h+=`<div class="sub" style="font-size:13px">Kärlek</div>${pBar(P.love??70,'#e2553f')}<div class="sub" style="font-size:13px">Humör</div>${pBar(P.mood??70,'#e0a33a')}`;
+ if(P.wish&&PWISH[P.wish.k])h+=`<div class="kid" style="margin:6px 0 10px"><b>Önskan just nu</b><br><span class="sub">${esc(S.partner)} ${PWISH[P.wish.k]}.</span></div>`;
+ h+=`<p style="margin:12px 0 4px"><b>Personlighet</b></p>`+tr.map(t=>`<div class="trait"><b>${PTR[t].n}</b>${PTRD[t]||''}</div>`).join('');
+ h+=`<p style="margin:12px 0 4px"><b>Jobb</b></p><div class="trait"><b>Yrke</b>${P.unemp?'Arbetssökande (tidigare '+esc(P.job)+')':esc(P.job)+(P.lvl>1?' · nivå '+P.lvl:'')}</div><div class="trait"><b>Lön</b>${paPay().toLocaleString('sv-SE')} kr per dag</div>`;
+ h+=`<p style="margin:12px 0 4px"><b>Fakta</b></p><div class="trait"><b>Kommer från</b>${F.stad}</div><div class="trait"><b>Stjärntecken</b>${F.tecken}</div><div class="trait"><b>Favoritmat</b>${F.mat}</div><div class="trait"><b>Favoritfärg</b>${F.farg}</div><div class="trait"><b>Musik</b>${F.musik}</div><div class="trait"><b>Hobby</b>${F.hobby}</div><div class="trait"><b>Drömresa</b>${F.resa}</div><div class="trait"><b>Irriterar sig på</b>${F.irr}</div>${likes.length?`<div class="trait"><b>Gillar</b>${likes.join(', ')}</div>`:''}`;
+ h+=`<p style="margin:12px 0 4px"><b>Tillsammans</b></p><div class="trait"><b>Relation</b>${Math.round(S.rel||0)} av 100</div><div class="trait"><b>Barn</b>${kidsT?S.kids.map(k=>esc(k.name)).join(', '):'Inga ännu'}</div>`+(mems.length?`<p class="sub" style="margin:8px 0 2px;font-size:13px">Minnen ihop</p>`+mems.map(m=>`<div class="trait"><b>${m.a} år</b>${esc(m.s.charAt(0).toUpperCase()+m.s.slice(1))}</div>`).join(''):'');
+ el.innerHTML=h}
 function chain(id,mins,x){S.chain=S.chain||[];S.chain.push({id,at:S.t+mins,x:x??null})}
 function evTick(){
  evClean();
@@ -2784,6 +2807,7 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  if(openApp==='trofeer')renderTrophies();
  if(openApp==='livsgraf')renderGraph();
  if(openApp==='kalender')renderCal();
+ if(openApp==='profil'&&render.ptab==='partner')renderPaFacts();
  renderShelf();
  if(openApp==='garderob')renderWard();
  {const b=B(),hk=JSON.stringify([Math.round(b.fit),Math.round(b.diet),Math.round(b.w),b.cond,Math.round(S.health),S.sick,S.lifestyle>0,Math.floor(S.money/300)]);
@@ -2881,6 +2905,7 @@ function fbd(){for(const k in FOLD){let n=0;for(const a of FOLD[k].a){const e=do
   else{const ks=[...nav.querySelectorAll(':scope > .ai')].map(keyOf);if(openFold)FOLD[openFold].a=ks;else TOPAPPS=ks}
   saveLay();drawApps();sfx('tap')};
  nav.addEventListener('pointerup',end);nav.addEventListener('pointercancel',end)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ptab]');if(!b)return;render.ptab=b.dataset.ptab;document.querySelectorAll('[data-ptab]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});$('#skills').hidden=render.ptab==='partner';$('#pfacts').hidden=render.ptab!=='partner';render.pf=null;if(render.ptab==='partner')renderPaFacts();sfx('tap')});
 $('#apps').addEventListener('click',e=>{const f=e.target.closest('[data-fold]');if(f){ac();sfx('open');openFold=f.dataset.fold;drawApps();return}if(e.target.closest('[data-fback]')){ac();sfx('close');openFold=null;drawApps()}});
 try{$('#calic').textContent=rnow().getDate()}catch(e){}
 drawApps();
