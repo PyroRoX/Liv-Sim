@@ -447,7 +447,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
   <div id="acts"></div>
  </div>
  <div class="card" id="app-hem"><h2>Hem och inredning</h2><button id="edbtn" class="primary" style="width:100%;margin-bottom:12px">Inred hemmet – flytta möbler och byt färger</button><p class="sub" style="margin:-6px 0 12px">Bättre möbler ger större bonus och mer trivsel, men kostar mer. De finaste kräver ett större hem. Ett spel-dygn är ett levnadsår.</p><div id="home"></div><div id="shop"></div></div>
- <div class="card" id="app-profil"><h2>Profil</h2><div class="seg ptabs" role="tablist" style="margin:0 0 12px"><button role="tab" data-ptab="jag" class="on" aria-selected="true">Jag</button><button role="tab" data-ptab="partner" aria-selected="false">Partner</button></div><div id="skills"></div><div id="pfacts" hidden></div></div>
+ <div class="card" id="app-profil"><h2>Profil</h2><div class="seg ptabs" role="tablist" style="margin:0 0 12px"><button role="tab" data-ptab="jag" class="on" aria-selected="true">Jag</button><button role="tab" data-ptab="partner" aria-selected="false">Partner</button><button role="tab" data-ptab="barn" aria-selected="false">Barn</button></div><div id="skills"></div><div id="pfacts" hidden></div><div id="kfacts" hidden></div></div>
  <div class="card" id="app-familj"><h2>Familj och vänner</h2><div id="family"></div></div>
  <div class="card" id="app-trofeer"><h2>Troféer</h2><div id="trophies"></div></div>
  <div class="card" id="app-livsgraf"><h2>Livsgraf</h2><div id="lgraf"></div></div>
@@ -723,7 +723,18 @@ const UPT={social:'Social',book:'Bokmal',active:'Atlet',creative:'Kreativ'};
 const UPN={social:'lek',book:'läxor',active:'sport',creative:'pyssel'};
 const UPSK={social:'charm',book:'intellekt',active:'styrka',creative:'kreativitet'};
 const KCOL=['#e2553f','#7aa86a','#7b4fa0'];
-function initKid(k){k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0}
+const KTMP={Lugn:{d:'Ett stillsamt barn som sällan bråkar.',u:'book'},Busig:{d:'Klättrar på allt och har spring i benen.',u:'active'},Nyfiken:{d:'Frågar ”varför?” hela dagarna.',u:'book'},Blyg:{d:'Gömmer sig gärna bakom en förälder.',u:'creative'},Envis:{d:'Vet exakt vad hen vill – och när.',u:'active'},Glad:{d:'Skrattar åt allt och blir vän med alla.',u:'social'}};
+const KFR={fotboll:{n:'Fotboll',c:300,u:'active'},dans:{n:'Dans',c:400,u:'creative'},musik:{n:'Musikskola',c:500,u:'creative',sk:'musik'},ridning:{n:'Ridning',c:1500,u:'active'},scout:{n:'Scouterna',c:200,u:'social'},kod:{n:'Kodklubb',c:250,u:'book'}};
+const KDREAM={social:['kontor','vard'],book:['tech','vard'],active:['idrott'],creative:['konst']};
+const KFX={mat:['fiskpinnar','pannkakor','köttbullar','spagetti med köttfärssås','pizza','glass','tacos','korv med bröd'],farg:['blått','rosa','grönt','gult','lila','rött','svart'],gos:['nallen Bamse','en kanin som heter Lisa','en tygelefant','en dinosaurie','en uggla','en sliten hund'],
+ radd:['mörkret','spindlar','åska','dammsugaren','att vara ensam','hundar','monster under sängen'],idol:['en fotbollsspelare','en youtuber','en popstjärna','farfar','mormor','en astronaut','en konstnär']};
+function initKid(k){k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0;if(!k.tmp){k.tmp=pick1(Object.keys(KTMP));k.up[KTMP[k.tmp].u]+=3}if(!k.fx){k.fx={};for(const q in KFX)k.fx[q]=pick1(KFX[q])}k.tal??=0}
+function kidYear(){for(const k of S.kids){if(k.out||k.dead)continue;initKid(k);const a=kAge(k);
+ if(k.fr&&KFR[k.fr]){const F=KFR[k.fr];if(S.money>=F.c){S.money-=F.c;k.up[F.u]+=3;k.tal+=1+rnd(3)+(KTMP[k.tmp]&&KTMP[k.tmp].u===F.u?1:0)}else{log(`Pengarna räckte inte till ${k.name}s ${F.n.toLowerCase()} i år.`);k.fr=null;k.att=clamp(k.att-15)}
+  if(a>=8&&a<=16&&Math.random()<.08&&!S.events.some(e=>e.id==='kquit'))S.events.push({id:'kquit',t:S.t,x:k.name});
+  if(a===15&&k.tal>=22&&!k.talOk&&!S.events.some(e=>e.id==='kstar'))S.events.push({id:'kstar',t:S.t,x:k.name})}
+ if(a===6&&!k.fr&&!k.frAsk){k.frAsk=1;S.events.push({id:'kfritid',t:S.t,x:k.name})}
+ if(a===10&&!k.dream){const top=Object.entries(k.up).sort((x,y)=>y[1]-x[1])[0][0];k.dream=pick1(KDREAM[top]);log(`${k.name} säger att hen vill bli ${CAREERS[k.dream].t[2].toLowerCase()} när hen blir stor.`)}}}
 
 /* ---- levande hushåll ---- */
 const PACT={tv:'tittar på TV',read:'läser en bok',phone:'scrollar på mobilen',tidy:'städar',cook:'lagar middag',dinner:'äter middag',sleep:'sover',work:'är på jobbet',garden:'odlar i trädgården',gym:'tränar',playk:'leker med barnen',hug:'kramas',talk:'pratar med dig'};
@@ -891,6 +902,7 @@ function kidTick(){
   if(k.hunger<=0&&!k.warn){k.warn=1;log(`${k.name} är hungrig och gråter.`);notify(`${k.name} är hungrig och gråter.`);addM('Barnet är hungrigt',-12,240)}else if(k.hunger>40)k.warn=0;
  }}
 function kidBirthdays(){
+ try{kidYear()}catch(e){}
  for(const k of S.kids){if(k.out)continue;initKid(k);const a=kAge(k);
   if(a===3)log(`${k.name} fyllde 3 och är inte bebis längre.`);
   if(a>=13&&!k.traits){const ord=Object.keys(UPT).sort((x,y)=>k.up[y]-k.up[x]);let t=[UPT[ord[0]],UPT[ord[1]]];
@@ -1221,6 +1233,27 @@ const EV=[
  {id:'ksick',c:S=>kidsIn(0,12).length>0,x:S=>pick1(kidsIn(0,12)).name,t:(S,x)=>`${x} har feber och kan inte gå till skolan eller förskolan.`,d:0,o:[
   {t:'Vabba',f:(S,x)=>{S.workedDay=day();if(S.act&&S.act.id==='work')S.act=null;const k=S.kids.find(k=>k.name===x);k.att=clamp(k.att+30);return`${S.name} stannade hemma och läste sagor för ${x}.`}},
   {t:'Be om hjälp',f:(S,x)=>{if(!S.partner)S.money-=300;return S.partner?`${S.partner} tog hand om ${x}.`:'Barnvakten kom och tog hand om allt.'}}]},
+ {id:'kfritid',c:S=>false,v:(S,x)=>!!S.kids.find(k=>k.name===x&&!k.out),t:(S,x)=>`${x} har börjat skolan och vill gärna börja med en fritidsaktivitet. Vad blir det?`,d:6,o:[
+  ...['fotboll','dans','musik','ridning','scout','kod'].map(f=>({t:`${KFR[f].n} (${KFR[f].c} kr/år)`,f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.fr=f;k.att=clamp(k.att+15);k.up[KFR[f].u]+=4;addMem(`${x} började med ${KFR[f].n.toLowerCase()}`,4);return`${x} strålar av glädje. ${KFR[f].n} varje vecka från och med nu!`}})),
+  {t:'Ingen aktivitet just nu',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.att=clamp(k.att-5);return`${x} får leka hemma i stället.`}}]},
+ {id:'kquit',c:S=>false,v:(S,x)=>!!S.kids.find(k=>k.name===x&&k.fr&&!k.out),t:(S,x)=>{const k=S.kids.find(k=>k.name===x);return`${x} vill sluta med ${KFR[k.fr].n.toLowerCase()}. ”Det är så tråkigt nu!”`},d:0,o:[
+  {t:'Låta hen sluta',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);const n=KFR[k.fr].n;k.fr=null;k.att=clamp(k.att+10);return`${x} slutade med ${n.toLowerCase()} och verkar lättad.`}},
+  {t:'Peppa att fortsätta',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);if(Math.random()<.6){k.tal+=3;k.att=clamp(k.att+5);return`${x} fortsatte – och hittade glädjen igen.`}k.att=clamp(k.att-15);return`${x} fortsätter, men surar.`}},
+  {t:'Byta till något annat',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);const o=Object.keys(KFR).filter(f=>f!==k.fr);k.fr=pick1(o);k.tal=Math.round(k.tal/2);return`${x} börjar med ${KFR[k.fr].n.toLowerCase()} i stället.`}}]},
+ {id:'kstar',c:S=>false,v:(S,x)=>!!S.kids.find(k=>k.name===x&&k.fr),t:(S,x)=>{const k=S.kids.find(k=>k.name===x);return{fotboll:`En scout från ett elitlag har sett ${x} spela fotboll!`,dans:`${x} har blivit uttagen till en stor danstävling i Stockholm!`,musik:`${x} har blivit erbjuden en plats på musikgymnasiet!`,ridning:`${x} har kvalat in till SM i hoppning!`,scout:`${x} har blivit utsedd till ledare för ett stort scoutläger!`,kod:`${x} har vunnit en programmeringstävling för unga!`}[k.fr]},d:0,o:[
+  {t:'Satsa fullt ut (2 000 kr)',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);S.money-=2000;k.talOk=1;k.tal+=10;k.att=clamp(k.att+25);k.up[KFR[k.fr].u]+=10;addMem(`var så stolt när ${x} lyckades med ${KFR[k.fr].n.toLowerCase()}`,9);addM('Stolt förälder',12,4320);return`${x} tog chansen och växte enormt. Talangen kommer följa med hela livet.`}},
+  {t:'Skolan går först',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.talOk=1;k.bonus=(k.bonus||0)+80;k.att=clamp(k.att-10);return`${x} lägger krutet på skolan i stället.`}}]},
+ {id:'kmobil',c:S=>kidsIn(11,17).length>0&&Math.random()<.5,x:S=>pick1(kidsIn(11,17)).name,t:(S,x)=>`${x} tjatar om en ny mobil för 4 000 kr. ”Alla andra har en!”`,d:2,o:[
+  {t:'Köpa den (4 000 kr)',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);S.money-=4000;k.att=clamp(k.att+20);k.up.book=Math.max(0,k.up.book-2);return`${x} kramade dig – och försvann sedan in i skärmen.`}},
+  {t:'Spara ihop hälften själv',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);S.money-=2000;k.att=clamp(k.att+5);k.bonus=(k.bonus||0)+20;return`${x} sparade sina veckopengar i ett halvår. Mobilen blev extra värdefull.`}},
+  {t:'Nej',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.att=clamp(k.att-15);return`${x} smällde igen dörren till sitt rum.`}}]},
+ {id:'ksommar',c:S=>kidsIn(15,17).length>0,x:S=>pick1(kidsIn(15,17)).name,t:(S,x)=>`${x} har fått erbjudande om sommarjobb på kaféet.`,d:0,o:[
+  {t:'Peppa hen att ta det',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.up.social+=6;k.bonus=(k.bonus||0)+30;k.att=clamp(k.att+5);addMem(`${x} fick sitt första sommarjobb`,4);return`${x} kom hem med sin första lön och var stolt som en tupp.`}},
+  {t:'Låta hen ha sommarlov',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);k.att=clamp(k.att+10);return`${x} badade och sov länge hela sommaren.`}}]},
+ {id:'kkorkort',c:S=>kidsIn(17,17).length>0&&S.money>=6000,x:S=>pick1(kidsIn(17,17)).name,t:(S,x)=>`${x} vill börja övningsköra och ta körkort. Det kostar 6 000 kr.`,d:2,o:[
+  {t:'Betala körskolan (6 000 kr)',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);S.money-=6000;k.lic=1;k.att=clamp(k.att+15);addMem(`${x} tog körkort`,5);return`${x} klarade uppkörningen på första försöket!`}},
+  {t:'Övningsköra själv med hen',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);S.money-=1500;k.lic=1;k.att=clamp(k.att+25);addMem(`övningskörde med ${x}`,6);return'Många skratt, ett par skrik – och till slut ett körkort.'}},
+  {t:'Det får vänta',f:(S,x)=>'Bussen går ju också.'}]},
  {id:'ktalent',c:S=>kidsIn(5,15).length>0,x:S=>pick1(kidsIn(5,15)).name,t:(S,x)=>`${x} visar riktig talang! Läraren tycker att hen borde få gå på en kurs (200 kr).`,d:1,o:[
   {t:'Uppmuntra',f:(S,x)=>{const k=S.kids.find(k=>k.name===x);S.money-=200;const u=pick1(['book','active','creative','social']);k.up[u]+=15;k.att=clamp(k.att+20);return`${x} älskar kursen i ${UPN[u]}!`}},
   {t:'Inte nu',f:(S,x)=>'Det får bli en annan gång.'}]},
@@ -2145,6 +2178,21 @@ const PFX={mat:['tacos','pannkakor med sylt','sushi','köttbullar och potatismos
  tecken:['Väduren','Oxen','Tvillingarna','Kräftan','Lejonet','Jungfrun','Vågen','Skorpionen','Skytten','Stenbocken','Vattumannen','Fiskarna']};
 function paFacts(P){if(!P.fx){P.fx={};for(const k in PFX)P.fx[k]=pick1(PFX[k]);P.fx.ad=rnd(9)-4}return P.fx}
 function pBar(v,c){return`<div class="bar" style="margin:3px 0 8px"><i style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></i></div>`}
+
+function renderKidFacts(){const el=$('#kfacts');if(!el)return;const key=JSON.stringify([S.kids.map(k=>[k.name,kAge(k),Math.round(k.att||0),k.fr,k.tal,k.dream,k.traits,k.prog,k.out,k.sp,(k.gk||[]).length,k.dead]),(S.mems||[]).length,render.kSel]);if(key===render.kf)return;render.kf=key;
+ const ks=S.kids;if(!ks.length){el.innerHTML=`<p class="sub">${esc(S.name)} har inga barn ännu.</p><p class="sub" style="font-size:14px">När ett barn föds samlas allt om det här: temperament, intressen, skola, drömyrke och små fakta.</p>`;return}
+ const sel=Math.min(render.kSel||0,ks.length-1),k=ks[sel];initKid(k);const a=kAge(k),st=kStage(k);
+ let h=ks.length>1?`<div class="chips" style="justify-content:flex-start;margin:0 0 10px">${ks.map((q,i)=>`<button class="chip${i===sel?' pos':''}" data-ksel="${i}" style="min-height:36px">${esc(q.name)}</button>`).join('')}</div>`:'';
+ h+=`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><svg viewBox="-40 -100 80 104" width="76" height="98" aria-hidden="true" style="flex:none;background:var(--track);border-radius:16px"><g transform="translate(0 0) scale(${st==='Bebis'?.6:st==='Barn'?.78:.95})" style="transform-origin:0 0">${figure(k.look,a)}</g></svg><div><b style="font-family:Fredoka,sans-serif;font-size:22px">${esc(k.name)}</b><br><span class="sub">${k.dead?'Har gått bort':a+' år · '+(k.out?(k.sp?'gift med '+esc(k.sp):'bor i egen lägenhet'):st.toLowerCase()+' · bor hemma')}</span>${(k.gk||[]).length?`<br><span class="sub" style="font-size:13px">${k.gk.length} barnbarn</span>`:''}</div></div>`;
+ if(!k.out)h+=`<div class="sub" style="font-size:13px">Relation till ${esc(S.name)}</div>${pBar(k.att??70,'#e2553f')}`;
+ h+=`<p style="margin:12px 0 4px"><b>Personlighet</b></p><div class="trait"><b>Temperament</b>${k.tmp} – ${KTMP[k.tmp].d}</div>`+(k.traits?k.traits.map(t=>`<div class="trait"><b>${t}</b>${TRAITS[t]?TRAITS[t].d:''}</div>`).join(''):`<div class="trait"><b>Egenskaper</b><span class="sub">Formas av uppväxten och syns när ${esc(k.name)} blir tonåring.</span></div>`);
+ const top=Object.entries(k.up).sort((x,y)=>y[1]-x[1]);h+=`<div class="trait"><b>Mest av</b>${top[0][1]>0?UPN[top[0][0]]+(top[1][1]>0?' och '+UPN[top[1][0]]:''):'inget särskilt ännu'}</div>`;
+ h+=`<p style="margin:12px 0 4px"><b>Intressen och skola</b></p><div class="trait"><b>Fritid</b>${k.fr?KFR[k.fr].n+` · talang ${Math.min(100,Math.round((k.tal||0)*3))} av 100`:a<6?'För liten ännu':'Ingen aktivitet'}</div>`+(k.fr?pBar(Math.min(100,(k.tal||0)*3),'#7aa86a'):'');
+ h+=`<div class="trait"><b>Drömyrke</b>${k.dream&&CAREERS[k.dream]?CAREERS[k.dream].t[2]:a<10?'Vet inte än':'Osäker'}</div>`;
+ if(k.grade!=null)h+=`<div class="trait"><b>Betyg</b>${['F','E','D','C','B','A'][Math.max(0,Math.min(5,Math.round(k.grade/20)))]||k.grade}</div>`;if(k.prog&&GYM[k.prog])h+=`<div class="trait"><b>Gymnasium</b>${GYM[k.prog].n}</div>`;if(k.uni)h+=`<div class="trait"><b>Universitet</b>Ja</div>`;if(k.lic)h+=`<div class="trait"><b>Körkort</b>Ja</div>`;
+ h+=`<p style="margin:12px 0 4px"><b>Fakta</b></p><div class="trait"><b>Favoritmat</b>${k.fx.mat}</div><div class="trait"><b>Favoritfärg</b>${k.fx.farg}</div>${a<10?`<div class="trait"><b>Gosedjur</b>${k.fx.gos}</div>`:`<div class="trait"><b>Idol</b>${k.fx.idol}</div>`}<div class="trait"><b>Rädd för</b>${a<12?k.fx.radd:'att verka töntig'}</div>`;
+ const mems=(S.mems||[]).filter(m=>m.s&&m.s.includes(k.name)).slice(-5).reverse();if(mems.length)h+=`<p class="sub" style="margin:10px 0 2px;font-size:13px">Minnen</p>`+mems.map(m=>`<div class="trait"><b>${m.a} år</b>${esc(m.s.charAt(0).toUpperCase()+m.s.slice(1))}</div>`).join('');
+ el.innerHTML=h;el.querySelectorAll('[data-ksel]').forEach(b=>b.onclick=()=>{render.kSel=+b.dataset.ksel;render.kf=null;renderKidFacts()})}
 function renderPaFacts(){const el=$('#pfacts');if(!el)return;const P=S.pa;const key=JSON.stringify([S.partner,P&&Math.round(P.love||0),P&&Math.round(P.mood||0),P&&P.wish&&P.wish.k,P&&P.job,P&&P.lvl,P&&P.unemp,S.married,S.kids.length,(S.mems||[]).length,Math.round(S.rel||0),age()]);if(key===render.pf)return;render.pf=key;
  if(!S.partner||!P){el.innerHTML=`<p class="sub">${esc(S.name)} har ingen partner just nu.</p><p class="sub" style="font-size:14px">Gå på en dejt via Relationer, så kanske kärleken dyker upp. Här samlas sedan allt om partnern: personlighet, jobb, drömmar och små fakta.</p>`;return}
  const F=paFacts(P),yrs=Math.max(0,Math.floor((S.t-(P.since||S.t))/1440)),pa=Math.max(18,age()+F.ad),tr=(P.tr||[]).filter(t=>PTR[t]);
@@ -2541,9 +2589,9 @@ function inherit(kid){
  const tree=[...(P.tree||[]),{n:P.name,g:P.gen,a:age(),j:job(),asp:P.asp?ASP[P.asp].n:null,ok:P.aspDone,k:P.kids.length,story:lifeStory(P),hs:histSum(P)}];
  const fam={parents:P.partner?[{n:P.partner,g:(P.plook&&P.plook.g)||'k',diff:Math.max(20,age()-kAge(kid)),rel:70,alive:true,sick:false,role:(P.plook&&P.plook.g)==='m'?'Pappa':'Mamma',look:P.plook}]:[],sibs:P.kids.filter(k=>k!==kid).map(k=>({n:k.name,g:k.look.g,diff:kAge(k)-kAge(kid),rel:60,alive:true,sp:k.sp||null,gk:(k.gk||[]).length,look:k.look}))};
  if(kid.traits){[a,b]=kid.traits}else{a=pick1(P.traits);do{b=pick1(keys)}while(b===a||TRAITS[a].x===b)}
- const xp={};for(const [k] of SK)xp[k]=Math.round(P.xp[k]*.5);if(kid.prog){for(const sk of GYM[kid.prog].sk)xp[sk]+=100}xp.intellekt+=kid.bonus||0;if(kid.up)for(const u in kid.up)xp[UPSK[u]]+=Math.round(kid.up[u]*6);
+ const xp={};for(const [k] of SK)xp[k]=Math.round(P.xp[k]*.5);if(kid.prog){for(const sk of GYM[kid.prog].sk)xp[sk]+=100}xp.intellekt+=kid.bonus||0;if(kid.fr&&KFR[kid.fr]){const F=KFR[kid.fr];xp[F.sk||UPSK[F.u]]+=Math.round((kid.tal||0)*12)}if(kid.up)for(const u in kid.up)xp[UPSK[u]]+=Math.round(kid.up[u]*6);
  const nwP=Math.max(0,P.money)+(P.sav||0)+(P.fund||0);const kbg=nwP>=300000?'rik':nwP>=80000?'valb':nwP>=20000?'medel':nwP>=3000?'arbetar':'fattig';
- newLife(kid.name,{traits:[a,b],mem:{n:`Växte upp hos ${P.name}${kid.up?' ('+(Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][1]>0?'mest '+UPN[Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][0]]:'lite uppfostran')+')':''}`,xp}},{t:P.t,money:Math.round(Math.max(0,P.money)*share)+250,gen:P.gen+1,bg:kbg,fname:P.fname,heir,trad:P.trad,will:'arvinge',rep:Object.fromEntries(Object.entries(P.rep||{}).map(([k,v])=>[k,Math.round(v*.4)])),age0:Math.max(18,kAge(kid)),look:kid.look,career:kid.prog?GYM[kid.prog].car:P.career,payMult:kid.uni?1.1:1,edu:kid.uni&&kid.prog?{deg:['gy:'+kid.prog,'uni'],cur:null,csn:12000}:{deg:kid.prog?['gy:'+kid.prog]:[],cur:null,csn:0},tree,fam,sav:Math.round((P.sav||0)*share),fund:Math.round((P.fund||0)*share),loan:P.loan,biz:P.biz,home:P.home,furn:P.furn,log:P.log,eco:P.eco,arc:P.arc&&P.arc.tree&&!P.arc.tree.done?{tree:P.arc.tree}:{},chain:(P.chain||[]).filter(c=>c.id==='tree2'),ach:P.ach,achSeen:P.achSeen,pet:P.pet,pk:P.pk,pn:P.pn,pb:P.pb,pc:P.pc,focus:P.focus,speed:P.speed});
+ newLife(kid.name,{traits:[a,b],mem:{n:`Växte upp hos ${P.name}${kid.up?' ('+(Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][1]>0?'mest '+UPN[Object.entries(kid.up).sort((a,b)=>b[1]-a[1])[0][0]]:'lite uppfostran')+')':''}`,xp}},{t:P.t,money:Math.round(Math.max(0,P.money)*share)+250,gen:P.gen+1,bg:kbg,fname:P.fname,heir,trad:P.trad,will:'arvinge',rep:Object.fromEntries(Object.entries(P.rep||{}).map(([k,v])=>[k,Math.round(v*.4)])),age0:Math.max(18,kAge(kid)),look:kid.look,career:kid.prog?GYM[kid.prog].car:kid.dream||P.career,payMult:kid.uni?1.1:1,edu:kid.uni&&kid.prog?{deg:['gy:'+kid.prog,'uni'],cur:null,csn:12000}:{deg:kid.prog?['gy:'+kid.prog]:[],cur:null,csn:0},tree,fam,sav:Math.round((P.sav||0)*share),fund:Math.round((P.fund||0)*share),loan:P.loan,biz:P.biz,home:P.home,furn:P.furn,log:P.log,eco:P.eco,arc:P.arc&&P.arc.tree&&!P.arc.tree.done?{tree:P.arc.tree}:{},chain:(P.chain||[]).filter(c=>c.id==='tree2'),ach:P.ach,achSeen:P.achSeen,pet:P.pet,pk:P.pk,pn:P.pn,pb:P.pb,pc:P.pc,focus:P.focus,speed:P.speed});
  if(W==='lika'&&S.fam)for(const b of S.fam.sibs)b.rel=Math.min(100,b.rel+20);
  if(W==='valgorenhet'){addMem(`${P.name}s testamente gav halva arvet till välgörenhet`,6);repAdd('hjalp',20);repAdd('kand',10)}
  if(hk)log(`${S.name} ärvde ${hlName(heir[heir.length-1]).toLowerCase()}.`);
@@ -2809,6 +2857,7 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  if(openApp==='livsgraf')renderGraph();
  if(openApp==='kalender')renderCal();
  if(openApp==='profil'&&render.ptab==='partner')renderPaFacts();
+ if(openApp==='profil'&&render.ptab==='barn')renderKidFacts();
  renderShelf();
  if(openApp==='garderob')renderWard();
  {const b=B(),hk=JSON.stringify([Math.round(b.fit),Math.round(b.diet),Math.round(b.w),b.cond,Math.round(S.health),S.sick,S.lifestyle>0,Math.floor(S.money/300)]);
@@ -2906,7 +2955,7 @@ function fbd(){for(const k in FOLD){let n=0;for(const a of FOLD[k].a){const e=do
   else{const ks=[...nav.querySelectorAll(':scope > .ai')].map(keyOf);if(openFold)FOLD[openFold].a=ks;else TOPAPPS=ks}
   saveLay();drawApps();sfx('tap')};
  nav.addEventListener('pointerup',end);nav.addEventListener('pointercancel',end)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ptab]');if(!b)return;render.ptab=b.dataset.ptab;document.querySelectorAll('[data-ptab]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});$('#skills').hidden=render.ptab==='partner';$('#pfacts').hidden=render.ptab!=='partner';render.pf=null;if(render.ptab==='partner')renderPaFacts();sfx('tap')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ptab]');if(!b)return;render.ptab=b.dataset.ptab;document.querySelectorAll('[data-ptab]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});$('#skills').hidden=render.ptab!=='jag';$('#pfacts').hidden=render.ptab!=='partner';$('#kfacts').hidden=render.ptab!=='barn';render.pf=null;render.kf=null;if(render.ptab==='partner')renderPaFacts();if(render.ptab==='barn')renderKidFacts();sfx('tap')});
 $('#apps').addEventListener('click',e=>{const f=e.target.closest('[data-fold]');if(f){ac();sfx('open');openFold=f.dataset.fold;drawApps();return}if(e.target.closest('[data-fback]')){ac();sfx('close');openFold=null;drawApps()}});
 try{$('#calic').textContent=rnow().getDate()}catch(e){}
 drawApps();
