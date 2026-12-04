@@ -39,6 +39,7 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cdh{font-size:12px;color:var(--mute);font-weight:700;padding:2px 0}.cd{position:relative;min-height:40px;padding:0;border-radius:10px;font-weight:700;font-size:15px;background:var(--track);border:0}.cd.red{color:#c0392b}.cd.today{box-shadow:inset 0 0 0 2px #e2553f}.cd.sel{background:#e2553f;color:#fff}.cd i{position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%}.cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
 #apps .ai{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#apps.edit .ai{touch-action:none}#apps.edit .ai .ic{animation:wig .26s ease-in-out infinite alternate}#apps.edit .ai:nth-child(2n) .ic{animation-delay:-.13s}@keyframes wig{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}.ai.dragging{opacity:.25}.ai.drop .ic{transform:scale(1.14);box-shadow:0 0 0 3px #e2553f}.back.drop{box-shadow:0 0 0 3px #e2553f}.ghost{border-radius:16px;box-shadow:0 10px 24px #0004;transition:none}.ebar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:13px}@media(prefers-reduced-motion:reduce){#apps.edit .ai .ic{animation:none}}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.trc{position:relative;height:64px;border-radius:12px;background:var(--track);display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:700;font-size:18px;overflow:hidden}.trc::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#c9ccd1,#eef0f2 45%,#b8bcc2);animation:scr .5s ease forwards;animation-delay:inherit}.trc.win{background:#f7e3a8;color:#7a5a10}@keyframes scr{to{transform:translateX(110%) rotate(8deg);opacity:0}}.trr{opacity:0;animation:fin .4s ease forwards;text-align:center;font-size:18px}@media(prefers-reduced-motion:reduce){.trc::after{display:none}.trr{opacity:1;animation:none}}
+#sc.inplace #x-room2,#sc.inplace #x-garden,#sc.inplace #x-pool,#sc.inplace #kids,#sc.inplace #f-pet{visibility:hidden}
 @keyframes fin{from{opacity:0;transform:scale(.85)}}
 .al{font-size:12.5px;font-weight:700;line-height:1.1;text-align:center}
 .badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#d92d20;color:#fff;font:700 12px/22px Nunito,sans-serif;padding:0 6px;box-shadow:0 0 0 2px var(--bg)}
@@ -257,7 +258,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
     <path d="M480 190H640M480 214H640M540 172V190M600 190V214M560 214V240" stroke="#9c6037" stroke-width="2" opacity=".6"/><rect x="480" y="166" width="160" height="6" fill="#8a5432"/>
     <rect x="472" y="0" width="14" height="60" fill="#d4b98f"/><path d="M473 172V60H485V172" fill="none" stroke="#8a5432" stroke-width="3"/>
     <rect x="520" y="34" width="48" height="44" rx="4" fill="#7b5236"/><rect x="524" y="38" width="40" height="36" class="skyc" fill="#8fd0f0"/><path d="M544 38V74" stroke="#7b5236" stroke-width="3"/>
-    <rect x="490" y="146" width="62" height="26" rx="4" fill="#6b4a3a"/><rect x="492" y="136" width="58" height="14" rx="5" fill="#f5efe6"/><rect x="510" y="133" width="40" height="17" rx="6" fill="#7aa86a"/>
+    <g id="it-xbed" class="it" data-it="xbed"><ellipse cx="521" cy="174" rx="34" ry="4" fill="#2b1a10" opacity=".2"/><rect x="490" y="146" width="62" height="26" rx="4" fill="#6b4a3a"/><rect x="492" y="136" width="58" height="14" rx="5" fill="#f5efe6"/><rect x="510" y="133" width="40" height="17" rx="6" fill="#7aa86a"/></g>
     <g id="x-gym" style="display:none"><rect x="572" y="196" width="62" height="10" rx="3" fill="#2f7f86" opacity=".8"/><rect x="590" y="140" width="40" height="5" fill="#555"/><rect x="592" y="145" width="4" height="27" fill="#555"/><rect x="624" y="145" width="4" height="27" fill="#555"/><circle cx="600" cy="140" r="5" fill="#333"/><circle cx="620" cy="140" r="5" fill="#333"/></g>
    </g>
    <g id="x-garden" style="display:none">
@@ -1704,7 +1705,7 @@ function cityMeet(id){const r=Math.random(),L={park:.18,cafe:.3,library:.15,swim
  const fr=S.friends.filter(f=>f.rel>=20);if(fr.length&&Math.random()<.35){const f=pick1(fr);friendGain(f,6);log(`${S.name} stötte på ${f.n} på ${CITY[id].n.toLowerCase()}.`)}}
 
 /* ===== inredning ===== */
-const ITEMS={bed:{n:'Säng',b:[12,118],t:'f'},kitchen:{n:'Kök',b:[222,302],t:'f'},desk:{n:'Skrivbord',b:[312,368],t:'f'},sofa:{n:'Soffa och TV',b:[386,478],t:'f'},plant:{n:'Krukväxt',b:[372,392],t:'f',need:()=>S.furn.decor>0},rug:{n:'Matta',b:[180,320],t:'r',need:()=>S.furn.decor>1},books:{n:'Bokhylla',b:[30,108],t:'w',need:()=>S.furn.books>0},art:{n:'Tavla',b:[292,332],t:'w',need:()=>S.furn.decor>1}};
+const ITEMS={bed:{n:'Säng',b:[12,118],t:'f'},kitchen:{n:'Kök',b:[222,302],t:'f'},desk:{n:'Skrivbord',b:[312,368],t:'f'},sofa:{n:'Soffa och TV',b:[386,478],t:'f'},plant:{n:'Krukväxt',b:[372,392],t:'f',need:()=>S.furn.decor>0},rug:{n:'Matta',b:[180,320],t:'r',need:()=>S.furn.decor>1},books:{n:'Bokhylla',b:[30,108],t:'w',need:()=>S.furn.books>0},art:{n:'Tavla',b:[292,332],t:'w',need:()=>S.furn.decor>1},xbed:{n:'Gästsäng',b:[490,552],t:'f',need:()=>S.home>=1}};
 const WALLS=[null,['#f6dfba','#ecc996'],['#e3ead5','#cfdcbc'],['#dde8ef','#c3d5e1'],['#f6f1e7','#e6dccb'],['#f3d6d0','#e7c0b8'],['#ddd6ee','#c9bfe3'],['#d4ebe2','#bcdccf'],['#3b4a5a','#2f3b48']];
 const FLOORS=[['#b9784a','#9c6037'],['#d6a66e','#b98a52'],['#7a4e2e','#5f3a20'],['#d8d4cc','#bdb8ad'],['#6f8fb0','#5a7898']];
 const DCOL=['#2f7f86','#e2553f','#7b4fa0','#e0a33a','#3a4a6b','#7aa86a','#d97aa6','#8a5432'];
@@ -1712,10 +1713,14 @@ const off=k=>(S&&S.lay&&S.lay[k])||0;
 const shade=(c,f)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*f))).toString(16).padStart(2,'0')).join('');
 const blanketCol=()=>S.deco&&S.deco.blanket!=null?DCOL[S.deco.blanket]:S.furn.bed>2?'#c9a227':S.furn.bed>1?'#7b4fa0':'#e2553f';
 const itemOn=k=>!ITEMS[k].need||ITEMS[k].need();
-function layValid(k,o){const I=ITEMS[k],a=I.b[0]+o,b=I.b[1]+o;if(a<2||b>478)return false;if(I.t==='r')return true;
- if(a<178&&b>126)return false;if(I.t==='w'&&a<278&&b>182)return false;
+const EDMAX=()=>S&&S.home>=1?634:478;
+function EDBLK(t){const b=[[126,178]];if(t==='w')b.push([182,278]);if(S&&S.home>=1){b.push([468,490]);if(t==='w')b.push([516,572]);else{if(S.furn.gym>0)b.push([566,640])}}return b}
+function layNear(k,n){if(layValid(k,n))return n;for(let d=4;d<=360;d+=4){if(layValid(k,n-d))return n-d;if(layValid(k,n+d))return n+d}return null}
+function layValid(k,o){const I=ITEMS[k],a=I.b[0]+o,b=I.b[1]+o;if(a<2||b>EDMAX())return false;if(I.t==='r')return true;
+ for(const[x,y]of EDBLK(I.t))if(a<y&&b>x)return false;
+ if(k==='sofa'){const ta=398+o,tb=462+o;if(ta<284&&tb>176)return false;if(S&&S.home>=1&&ta<572&&tb>516)return false}
  for(const q in ITEMS){if(q===k||ITEMS[q].t!==I.t||!itemOn(q))continue;const A2=ITEMS[q].b[0]+off(q),B2=ITEMS[q].b[1]+off(q);if(a<B2-2&&b>A2+2)return false}return true}
-function applyLay(){for(const k in ITEMS){const e=$('#it-'+k);if(e){const t=`translate(${off(k)} 0)`;if(e.getAttribute('transform')!==t)e.setAttribute('transform',t)}}
+function applyLay(){if(S&&S.lay)for(const k in S.lay)if(ITEMS[k]&&ITEMS[k].b[1]+S.lay[k]>EDMAX())S.lay[k]=0;for(const k in ITEMS){const e=$('#it-'+k);if(e){const t=`translate(${off(k)} 0)`;if(e.getAttribute('transform')!==t)e.setAttribute('transform',t)}}
  const ob=`translate(${off('bed')} 0)`;['#cover','#zz'].forEach(i=>{const e=$(i);if(e&&e.setAttribute)e.setAttribute('transform',ob)});const gst=$('#f-guest');if(gst&&gst.setAttribute)gst.setAttribute('transform',`translate(${410+off('sofa')} 168) scale(.85)`);
  const D=S.deco||{};const fl=FLOORS[D.floor||0];$('#floor').setAttribute('fill',fl[0]);$('#floorl').setAttribute('stroke',fl[1]);
  const sc=D.sofa!=null?DCOL[D.sofa]:'#2f7f86';$('#sofa1').setAttribute('fill',sc);$('#sofa2').setAttribute('fill',shade(sc,.87));
@@ -1733,7 +1738,7 @@ function edBar(){const eb=$('#editbar');eb.hidden=false;const its=Object.keys(IT
  else if(colKey)sw=DCOL.map((c,i)=>`<button data-dc="${colKey}:${i}" class="${S.deco[colKey]===i?'on':''}" style="background:${c}" aria-label="Färg ${i+1}"></button>`).join('');
  const mov=ITEMS[edSel];
  eb.innerHTML=`<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Inredningsläge</h2><button class="primary" id="edok">Klar</button></div>
-  <p class="sub" style="margin:6px 0 10px;font-size:14px">Tryck på något i rummet eller välj nedan. Dra möbler i bilden eller använd pilarna.</p>
+  <p class="sub" style="margin:6px 0 10px;font-size:14px">Tryck på något i rummet eller välj nedan. Dra möblerna dit du vill – förbi andra möbler${S.home>=1?' och ända in i extrarummet':''} – eller använd pilarna.</p>
   <div id="ednav" hidden style="margin:0 0 10px"><p class="sub" style="margin:0 0 6px;font-size:14px">Visa del av hemmet</p><div class="row" style="margin:0;align-items:center;flex-wrap:nowrap"><button data-pan="-1" aria-label="Visa mer åt vänster" style="min-width:48px;font-size:18px">‹</button><div class="chips" style="margin:0;flex:1;justify-content:center">${EDROOMS.slice(0,S.home+1).map(r=>`<button data-room="${(r[1]+r[2])/2}" style="min-height:36px;padding:4px 12px;border-radius:99px">${r[0]}</button>`).join('')}</div><button data-pan="1" aria-label="Visa mer åt höger" style="min-width:48px;font-size:18px">›</button></div></div>
   <div class="chips" style="margin:0 0 10px">${chips.map(([k,n])=>`<button data-es="${k}" class="${k===edSel?'on':''}" style="min-height:36px;padding:4px 12px;border-radius:99px">${n}</button>`).join('')}</div>
   ${mov?`<div class="row" style="margin:0 0 10px;align-items:center"><button data-mv="-1" style="min-width:64px;font-size:20px" aria-label="Flytta vänster">◀</button><b style="flex:1;text-align:center">${mov.n}</b><button data-mv="1" style="min-width:64px;font-size:20px" aria-label="Flytta höger">▶</button></div>`:''}
@@ -1745,7 +1750,7 @@ const scnEl=()=>document.querySelector('.scene');
 function edScrollTo(x,inst){const scn=scnEl();if(!scn)return;const W=render.W||480;scn.scrollTo({left:Math.max(0,x/W*scn.scrollWidth-scn.clientWidth/2),behavior:inst?'auto':'smooth'})}
 function edWhere(){const scn=scnEl(),W=render.W||480;if(!scn||scn.scrollWidth<=scn.clientWidth+4)return'';const cx=(scn.scrollLeft+scn.clientWidth/2)/scn.scrollWidth*W;const r=EDROOMS.find(r=>cx>=r[1]&&cx<r[2])||EDROOMS[0];return r[0]}
 function edNav(){const nv=$('#ednav');if(!nv)return;const scn=scnEl();const can=scn&&scn.scrollWidth>scn.clientWidth+4;nv.hidden=!can;if(!can)return;const w=edWhere();nv.querySelectorAll('[data-room]').forEach(b=>{const on=b.textContent===w;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const L=nv.querySelector('[data-pan="-1"]'),R=nv.querySelector('[data-pan="1"]');if(L)L.disabled=scn.scrollLeft<=2;if(R)R.disabled=scn.scrollLeft>=scn.scrollWidth-scn.clientWidth-2}
-function edMove(dir){const k=edSel;if(!ITEMS[k])return;let o=off(k);for(let st=4;st<=320;st+=4){const n=o+dir*st;if(layValid(k,n)){S.lay[k]=n;edChanged=true;break}if(ITEMS[k].b[0]+n<0||ITEMS[k].b[1]+n>480)break}applyLay();render()}
+function edMove(dir){const k=edSel;if(!ITEMS[k])return;let o=off(k);for(let st=4;st<=320;st+=4){const n=o+dir*st;if(layValid(k,n)){S.lay[k]=n;edChanged=true;break}if(ITEMS[k].b[0]+n<0||ITEMS[k].b[1]+n>EDMAX())break}applyLay();render()}
 function svgX(e){const sc=$('#sc'),pt=sc.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(sc.getScreenCTM().inverse()).x}
 
 /* ===== skola och utbildning ===== */
@@ -2687,9 +2692,10 @@ function render(){
  show('#x-gym',S.furn.gym>0);show('#g-veg',S.furn.garden>0);show('#g-house',S.furn.garden>1);show('#g-flow',S.furn.garden>2);show('#pl-pool',S.furn.pool>0);show('#pl-sauna',S.furn.pool>1);
 $('#stars').style.opacity=h<5||h>=21?1:0;
  $('#night').setAttribute('opacity',h<6||h>=22?.32:h>=19?.12:0);
- const id=S.act?S.act.id:null,a=id?A[id]:null,pk=id==='work'?'w-'+S.career:id==='gym'?'gym':id==='gig'?'pub':id==='date'?'date':id==='biz'&&S.biz?'biz-'+S.biz.type:A[id]&&A[id].city?'c-'+id:id==='walk'?'c-walk':id==='salon'?'c-salon':id==='study'?'c-uni':id==='doctor'?'c-doc':null,p=pk?PPOS[pk]:a&&a.p==='partner'?(render.cp||POS.idle):a&&a.p==='kid'?((()=>{const i=homeKids().findIndex(k=>k.ka&&(k.ka.id==='cry'||k.ka.id==='fight'));const q=render.kpos&&render.kpos[Math.max(0,i)];return q?[Math.max(30,q[0]-26),Math.min(216,Math.max(206,q[1]))]:POS.idle})()):posOf(a?a.p:'idle');
+ const id=S.act&&!render.edit?S.act.id:null,a=id?A[id]:null,pk=id==='work'?'w-'+S.career:id==='gym'?'gym':id==='gig'?'pub':id==='date'?'date':id==='biz'&&S.biz?'biz-'+S.biz.type:A[id]&&A[id].city?'c-'+id:id==='walk'?'c-walk':id==='salon'?'c-salon':id==='study'?'c-uni':id==='doctor'?'c-doc':null,p=pk?PPOS[pk]:a&&a.p==='partner'?(render.cp||POS.idle):a&&a.p==='kid'?((()=>{const i=homeKids().findIndex(k=>k.ka&&(k.ka.id==='cry'||k.ka.id==='fight'));const q=render.kpos&&render.kpos[Math.max(0,i)];return q?[Math.max(30,q[0]-26),Math.min(216,Math.max(206,q[1]))]:POS.idle})()):posOf(a?a.p:'idle');
  applyLay();applyBody();
  if(pk!==render.pk2){render.npc=pk&&pk.startsWith('c-')?Array.from({length:3},()=>randLook()):null;const pf=$('#placefront');if(pf)pf.innerHTML=pk==='c-swim'?'<rect x="200" y="206" width="80" height="24" fill="#3fa9d6"/>':'';render.pk2=pk;const pl=$('#place');pl.innerHTML=pk?placeSVG(pk)+(/class="skyc"/.test(placeSVG(pk).slice(0,200))?'<rect width="480" height="150" fill="url(#haze)" pointer-events="none"/>':''):'';show('#place',!!pk);if(pk){sc.setAttribute('viewBox','0 0 480 240');sc.style.minWidth='';const scn=document.querySelector('.scene');if(scn)scn.scrollLeft=0;document.querySelectorAll('#place .skyc').forEach(e=>e.setAttribute('fill',sky))}else{render.W=null;render.dlook=null}const ch=$('#ch');ch.style.transition='none';render.cp=p;ch.style.transform=`translate(${p[0]}px,${p[1]}px)`}
+ $('#sc').classList.toggle('inplace',!!pk);
  $('#ch').classList.toggle('working',!!pk&&pk!=='date');
  $('#ch').classList.toggle('sitting',!pk&&!!a&&a.p==='sofa'&&!render.lying);
  {const hh=hour(),home=!pk,tn=hh>=22||hh<5?.45:hh===21?.34:hh===20?.2:hh===19?.08:hh===5?.3:hh===6?.12:0,wm=hh>=17&&hh<20?.38:hh===6||hh===7?.26:0,awake=id!=='sleep'||(S.partner&&paAwake()),lit=home&&tn>.05&&awake,sunny=!S.wx||S.wx.k==='sol';
@@ -2905,7 +2911,7 @@ $('#editbar').addEventListener('click',e=>{const b=e.target.closest('button');if
  if(b.dataset.dc){const[k,v]=b.dataset.dc.split(':');S.deco[k]=+v;if(k==='wall'&&+v===0)S.deco.wall=null;edChanged=true;applyLay();render.W=null;render();edBar()}});
 $('#sc').addEventListener('pointerdown',e=>{if(!render.edit)return;const it=e.target.closest('.it');if(!it)return;edSel=it.dataset.it;edBar();edDrag={k:edSel,x0:svgX(e),o0:off(edSel)};$('#sc').setPointerCapture(e.pointerId);e.preventDefault()});
 scnEl().addEventListener('scroll',()=>{if(render.edit)edNav()},{passive:true});
-$('#sc').addEventListener('pointermove',e=>{if(!edDrag)return;{const scn=scnEl(),r=scn.getBoundingClientRect();if(e.clientX<r.left+40)scn.scrollLeft-=8;else if(e.clientX>r.right-40)scn.scrollLeft+=8}const n=Math.round((edDrag.o0+svgX(e)-edDrag.x0)/4)*4;if(n!==off(edDrag.k)&&layValid(edDrag.k,n)){S.lay[edDrag.k]=n;edChanged=true;applyLay()}});
+$('#sc').addEventListener('pointermove',e=>{if(!edDrag)return;{const scn=scnEl(),r=scn.getBoundingClientRect();if(e.clientX<r.left+40)scn.scrollLeft-=8;else if(e.clientX>r.right-40)scn.scrollLeft+=8}const want=Math.round((edDrag.o0+svgX(e)-edDrag.x0)/4)*4,n=layNear(edDrag.k,want);if(n!=null&&n!==off(edDrag.k)&&Math.abs(n-want)<=Math.max(64,ITEMS[edDrag.k].b[1]-ITEMS[edDrag.k].b[0])){S.lay[edDrag.k]=n;edChanged=true;applyLay()}});
 $('#sc').addEventListener('pointerup',()=>{if(edDrag){edDrag=null;render()}});
 $('#school').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;
  if(b.dataset.uni){S.edu.cur={k:b.dataset.uni,p:0};S.edu.csn+=12000;S.money+=4000;log(`${S.name} började plugga ${UNI[b.dataset.uni].n.toLowerCase()} med studielån.`);addMem(`började plugga ${UNI[b.dataset.uni].n.toLowerCase()}`,5);react('good',[['Student!',true],['+4 000 kr studiemedel',true]],{icon:'spark'})}
