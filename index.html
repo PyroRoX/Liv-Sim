@@ -152,7 +152,7 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 .dancer{animation:joy .6s ease infinite}.beams{animation:beams 2s ease-in-out infinite alternate;transform-origin:240px 30px}@keyframes beams{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 #citymap{width:100%;height:auto;display:block;border-radius:14px;background:#cfe0c3}#citymap .pin{cursor:pointer}#citymap .pin:focus{outline:none}#citymap .pin.sel circle{stroke:#2b2118;stroke-width:3}
 @media(prefers-reduced-motion:reduce){.dancer,.beams{animation:none}}
-.editing .it{cursor:grab}.editing .it.sel{filter:drop-shadow(0 0 2px #e2553f) drop-shadow(0 0 5px #e2553f)}.editing #ch,.editing #pt,.editing #kids{opacity:.35!important}.editing svg{touch-action:none}
+.editing .it{cursor:grab}.editing .it.swap{filter:drop-shadow(0 0 3px #2f7f86) drop-shadow(0 0 6px #2f7f86)}.editing .it.sel{filter:drop-shadow(0 0 2px #e2553f) drop-shadow(0 0 5px #e2553f)}.editing #ch,.editing #pt,.editing #kids{opacity:.35!important}.editing svg{touch-action:none}
 #editbar .chips button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 .kd{transition:transform 1.4s ease}
 @keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(40px)}}.snowf{animation:fall 6s linear infinite}@media(prefers-reduced-motion:reduce){.snowf{animation:none}}
@@ -1738,7 +1738,7 @@ function edBar(){const eb=$('#editbar');eb.hidden=false;const its=Object.keys(IT
  else if(colKey)sw=DCOL.map((c,i)=>`<button data-dc="${colKey}:${i}" class="${S.deco[colKey]===i?'on':''}" style="background:${c}" aria-label="Färg ${i+1}"></button>`).join('');
  const mov=ITEMS[edSel];
  eb.innerHTML=`<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Inredningsläge</h2><button class="primary" id="edok">Klar</button></div>
-  <p class="sub" style="margin:6px 0 10px;font-size:14px">Tryck på något i rummet eller välj nedan. Dra möblerna dit du vill – förbi andra möbler${S.home>=1?' och ända in i extrarummet':''} – eller använd pilarna.</p>
+  <p class="sub" style="margin:6px 0 10px;font-size:14px">Tryck på något i rummet eller välj nedan. Dra möblerna dit du vill${S.home>=1?' – ända in i extrarummet':''}. Släpp en möbel på en annan för att byta plats på dem.</p>
   <div id="ednav" hidden style="margin:0 0 10px"><p class="sub" style="margin:0 0 6px;font-size:14px">Visa del av hemmet</p><div class="row" style="margin:0;align-items:center;flex-wrap:nowrap"><button data-pan="-1" aria-label="Visa mer åt vänster" style="min-width:48px;font-size:18px">‹</button><div class="chips" style="margin:0;flex:1;justify-content:center">${EDROOMS.slice(0,S.home+1).map(r=>`<button data-room="${(r[1]+r[2])/2}" style="min-height:36px;padding:4px 12px;border-radius:99px">${r[0]}</button>`).join('')}</div><button data-pan="1" aria-label="Visa mer åt höger" style="min-width:48px;font-size:18px">›</button></div></div>
   <div class="chips" style="margin:0 0 10px">${chips.map(([k,n])=>`<button data-es="${k}" class="${k===edSel?'on':''}" style="min-height:36px;padding:4px 12px;border-radius:99px">${n}</button>`).join('')}</div>
   ${mov?`<div class="row" style="margin:0 0 10px;align-items:center"><button data-mv="-1" style="min-width:64px;font-size:20px" aria-label="Flytta vänster">◀</button><b style="flex:1;text-align:center">${mov.n}</b><button data-mv="1" style="min-width:64px;font-size:20px" aria-label="Flytta höger">▶</button></div>`:''}
@@ -2911,8 +2911,15 @@ $('#editbar').addEventListener('click',e=>{const b=e.target.closest('button');if
  if(b.dataset.dc){const[k,v]=b.dataset.dc.split(':');S.deco[k]=+v;if(k==='wall'&&+v===0)S.deco.wall=null;edChanged=true;applyLay();render.W=null;render();edBar()}});
 $('#sc').addEventListener('pointerdown',e=>{if(!render.edit)return;const it=e.target.closest('.it');if(!it)return;edSel=it.dataset.it;edBar();edDrag={k:edSel,x0:svgX(e),o0:off(edSel)};$('#sc').setPointerCapture(e.pointerId);e.preventDefault()});
 scnEl().addEventListener('scroll',()=>{if(render.edit)edNav()},{passive:true});
-$('#sc').addEventListener('pointermove',e=>{if(!edDrag)return;{const scn=scnEl(),r=scn.getBoundingClientRect();if(e.clientX<r.left+40)scn.scrollLeft-=8;else if(e.clientX>r.right-40)scn.scrollLeft+=8}const want=Math.round((edDrag.o0+svgX(e)-edDrag.x0)/4)*4,n=layNear(edDrag.k,want);if(n!=null&&n!==off(edDrag.k)&&Math.abs(n-want)<=Math.max(64,ITEMS[edDrag.k].b[1]-ITEMS[edDrag.k].b[0])){S.lay[edDrag.k]=n;edChanged=true;applyLay()}});
-$('#sc').addEventListener('pointerup',()=>{if(edDrag){edDrag=null;render()}});
+$('#sc').addEventListener('pointermove',e=>{if(!edDrag)return;{const scn=scnEl(),r=scn.getBoundingClientRect();if(e.clientX<r.left+40)scn.scrollLeft-=8;else if(e.clientX>r.right-40)scn.scrollLeft+=8}const px=svgX(e),want=Math.round((edDrag.o0+px-edDrag.x0)/4)*4,n=layNear(edDrag.k,want);edDrag.px=px;edDrag.want=want;edHint(px);if(n!=null&&n!==off(edDrag.k)&&Math.abs(n-want)<=Math.max(64,ITEMS[edDrag.k].b[1]-ITEMS[edDrag.k].b[0])){S.lay[edDrag.k]=n;edChanged=true;applyLay()}});
+$('#sc').addEventListener('pointerup',()=>{if(edDrag){const d=edDrag;edDrag=null;edHint(null);if(d.px!=null&&Math.abs((d.want||0)-off(d.k))>12&&edTarget(d.k,d.px)){const cur=off(d.k);S.lay[d.k]=d.o0;if(!edSwap(d.k,d.px)){S.lay[d.k]=cur;applyLay()}}render()}});
+$('#sc').addEventListener('pointercancel',()=>{edDrag=null;edHint(null)});
+function edTarget(k,px){const I=ITEMS[k];for(const q in ITEMS){if(q===k||!itemOn(q)||ITEMS[q].t!==I.t)continue;const a=ITEMS[q].b[0]+off(q),b=ITEMS[q].b[1]+off(q);if(px>=a-4&&px<=b+4)return q}return null}
+function edHint(px){document.querySelectorAll('.it.swap').forEach(e=>e.classList.remove('swap'));if(px==null||!edDrag)return;const q=edTarget(edDrag.k,px);if(q){const e=$('#it-'+q);if(e)e.classList.add('swap')}}
+function edSwap(k,px){const q=edTarget(k,px);if(!q)return false;const K=ITEMS[k],Q=ITEMS[q],ok=off(k),oq=off(q),ka=K.b[0]+ok,kb=K.b[1]+ok,qa=Q.b[0]+oq,qb=Q.b[1]+oq;
+ const tries=ka<qa?[[qb-K.b[1],ka-Q.b[0]],[qa-K.b[0],ka-Q.b[0]],[qb-K.b[1],kb-Q.b[1]]]:[[qa-K.b[0],kb-Q.b[1]],[qa-K.b[0],ka-Q.b[0]],[qb-K.b[1],kb-Q.b[1]]];
+ for(const[nk,nq]of tries){S.lay[k]=nk;S.lay[q]=nq;if(layValid(k,nk)&&layValid(q,nq)){edChanged=true;applyLay();sfx('tap');return true}}
+ S.lay[k]=ok;S.lay[q]=oq;applyLay();return false}
 $('#school').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;
  if(b.dataset.uni){S.edu.cur={k:b.dataset.uni,p:0};S.edu.csn+=12000;S.money+=4000;log(`${S.name} började plugga ${UNI[b.dataset.uni].n.toLowerCase()} med studielån.`);addMem(`började plugga ${UNI[b.dataset.uni].n.toLowerCase()}`,5);react('good',[['Student!',true],['+4 000 kr studiemedel',true]],{icon:'spark'})}
  else if(b.dataset.uq){log(`${S.name} hoppade av ${UNI[S.edu.cur.k].n.toLowerCase()}.`);S.edu.cur=null;addM('Hoppade av',-6,1440)}
