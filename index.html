@@ -43,7 +43,7 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 .appbar{display:flex;align-items:center;gap:10px;margin:-4px 0 12px}
 .appbar h2{margin:0}
-.back{min-height:40px;padding:4px 12px;border-radius:99px}
+.back{min-height:40px;padding:4px 12px;border-radius:99px;white-space:nowrap;flex:none}
 @media(prefers-reduced-motion:reduce){#screens .card.open{animation:none}.ic{transition:none}}
 #ch.walking #chb{animation:bob .34s ease-in-out infinite}
 #ch.walking #legL{animation:swing .34s ease-in-out infinite alternate}#ch.walking #legR{animation:swing .34s ease-in-out infinite alternate-reverse}
@@ -62,7 +62,7 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 .conf{transform-box:fill-box;transform-origin:center;animation:conf 1.5s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes conf{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
 .ball{animation:ball .8s ease-in-out infinite alternate;transform-box:fill-box}@keyframes ball{to{transform:translateY(-14px)}}
-.blink{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
+.blink{animation:blnk 1s steps(2) infinite}@keyframes blnk{50%{opacity:.25}}
 .flame{animation:flame .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes flame{to{transform:scale(.85,1.12)}}
 #ev .evc.res{border-color:var(--teal)}#ev .evc.res.bad{border-color:#8a9aa6}#ev .evc.res b.h{color:var(--teal)}#ev .evc.res.bad b.h{color:#6b7280}
 .evc .chips{margin:0 0 10px}
@@ -97,7 +97,7 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 #ch.a-petplay #p-pet{animation:strk .55s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 0%}@keyframes strk{to{transform:rotate(-9deg) translateX(1px)}}
 #ch.a-petfeed #p-feed{animation:jig .3s steps(2) infinite}
 #ch.a-bake #p-bake{animation:jig .35s steps(2) infinite}
-.bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(2px)}}
+.bob{animation:bobi 1.6s ease-in-out infinite}@keyframes bobi{50%{transform:translateY(2px)}}
 #ch.a-game #p-game{animation:jig .25s steps(2) infinite}@keyframes jig{50%{transform:translateX(1.4px)}}
 #ch.a-call #mouth,#ch.a-host #mouth,#ch.a-date #mouth{transform-box:fill-box;transform-origin:center;animation:talk .5s steps(2) infinite}@keyframes talk{50%{transform:scaleY(2.6)}}
 #ch.a-gym #p-gym,#ch.a-homegym #p-gym{animation:curl 1s ease-in-out infinite}@keyframes curl{50%{transform:translateY(-11px)}}
@@ -192,7 +192,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 .fr button{font-size:14px;padding:6px 10px;text-align:right;line-height:1.2}.fr button span{display:block;font-size:12px;font-weight:600;opacity:.75}
 #acts button.act{background:var(--acc);border-color:var(--acc);color:#fff}#acts button.act span{color:#fff}
 .sk{margin:9px 0}.sk b{display:flex;justify-content:space-between;font-size:15px}
-.trait{margin:8px 0;font-size:15px}.trait b{display:inline-block;min-width:90px}
+.trait{margin:8px 0;font-size:15px;padding-left:98px;text-indent:-98px}.trait b{display:inline-block;min-width:90px;margin-right:8px;text-indent:0}
 #log{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}
 #log li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
 #log time{display:block;font-size:13px;color:var(--mute);font-weight:700}
@@ -1872,7 +1872,7 @@ function renderWard(){const W=WD(),L=S.look,sl=render.wsl||'vardag',o=W.sl[sl],h
 
 
 function renderHobbies(){const H=HB(),key=JSON.stringify([H,S.act&&S.act.id,hour(),Math.floor(S.money/50),S.dead]);if(key===render.hb2)return;render.hb2=key;
- const card=(k,extra)=>{const L=hlv(k),T=HOBS[k],a=T.act,can=allowed(a)&&!(A[a].city&&!isOpen(a))&&!(A[a].cost>S.money)&&!S.dead;return`<div class="kid"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${T.n} <span class="sub" style="font-size:13px">nivå ${L}</span></b><button data-hob="${a}"${can&&S.act?.id!==a?'':' disabled'}>${S.act?.id===a?'Pågår':A[a].n}${A[a].cost?' · '+A[a].cost+' kr':''}</button></div><div class="bar" style="height:6px;margin:6px 0"><i style="width:${k==='schack'?Math.min(100,(H.schack.elo-800)/16):L*10}%"></i></div><div class="sub" style="font-size:13px">${extra}</div></div>`};
+ const card=(k,extra)=>{const L=hlv(k),T=HOBS[k],a=T.act,can=allowed(a)&&!(A[a].city&&!isOpen(a))&&!(A[a].cost>S.money)&&!S.dead;return`<div class="kid"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><b style="white-space:nowrap">${T.n} <span class="sub" style="font-size:13px">nivå ${L}</span></b><button style="white-space:nowrap;margin-left:auto" data-hob="${a}"${can&&S.act?.id!==a?'':' disabled'}>${S.act?.id===a?'Pågår':A[a].n}${A[a].cost?' · '+A[a].cost+' kr':''}</button></div><div class="bar" style="height:6px;margin:6px 0"><i style="width:${k==='schack'?Math.min(100,(H.schack.elo-800)/16):L*10}%"></i></div><div class="sub" style="font-size:13px">${extra}</div></div>`};
  const fc=H.fiske.c,fk=Object.keys(fc);
  let h=card('fiske',fk.length?`Fångat: ${FISH.map(f=>fc[f.n]?`${f.n} ×${fc[f.n].n} (rekord ${fc[f.n].max.toLocaleString('sv-SE')} kg)`:'').filter(Boolean).join(' · ')}<br>${fk.length}/6 arter · ${(()=>{const f=FISH.find(f=>!fc[f.n]);return f?(f.l<=hlv('fiske')?f.n.toLowerCase()+' kan nappa nu':'nästa art: '+f.n.toLowerCase()+' på nivå '+f.l):'alla arter fångade!'})()}`:`${HOBS.fiske.d}. Sjön är öppen 05–22.`);
  h+=card('bak',H.bak.r.length?`Recept: ${H.bak.r.join(', ')}${RECIPES.find(r=>r.l>hlv('bak'))?' · nästa: '+RECIPES.find(r=>r.l>hlv('bak')).n.toLowerCase()+' på nivå '+RECIPES.find(r=>r.l>hlv('bak')).l:''}`:HOBS.bak.d+'.');
@@ -1915,6 +1915,8 @@ function healthDay(){const b=B(),a=age();
  if(a>=45&&b.cond.length<3){const risk=.006*(a-44)/10*(1+(b.w>30)+(b.fit<30)+(b.diet<35));if(Math.random()<risk){const pool=['blodtryck'];if(b.w>30||b.diet<35)pool.push('diabetes','diabetes');if(b.fit<35)pool.push('rygg','rygg');if(b.w>25||a>60)pool.push('kna');const k=pick1(pool.filter(x=>!b.cond.some(c=>c.k===x)));if(k){b.cond.push({k,med:false});S.events.unshift({id:'cond',t:S.t,x:k});addMem(`fick beskedet ${COND[k].n.toLowerCase()}`,-6);notify(`${S.name} har fått ${COND[k].n.toLowerCase()}.`)}}}
  if(S.lifestyle>0)S.lifestyle--}
 function applyBody(){const b=B(),dw=Math.max(-3,Math.min(10,b.w*.17)),W=26+dw,t=document.querySelector('#chb .torso');if(!t||!t.setAttribute)return;const k=Math.round(dw*2)/2;if(applyBody.k===k)return;applyBody.k=k;document.querySelectorAll('#chb .torso').forEach(e=>{e.setAttribute('width',W);e.setAttribute('x',-W/2)});$('#armR').setAttribute('x',11+dw/2);const al=$('#armL');if(al&&al.setAttribute)al.setAttribute('x',-18-dw/2)}
+function camFollow(x,W){const scn=document.querySelector('.scene'),sc=$('#sc');if(!scn||!sc||scn.scrollWidth<=scn.clientWidth+4||scn.classList.contains('editing'))return;if(Date.now()-(camFollow.us||0)<6000)return;const px=x/W*sc.clientWidth,l=scn.scrollLeft,w=scn.clientWidth;if(px>l+w*.2&&px<l+w*.8)return;camFollow.auto=Date.now();scn.scrollTo({left:Math.max(0,Math.min(scn.scrollWidth-w,px-w/2)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+{const scn=document.querySelector('.scene');if(scn&&scn.addEventListener)['pointerdown','touchstart','wheel'].forEach(t=>scn.addEventListener(t,()=>{camFollow.us=Date.now()},{passive:true}))}
 function chain(id,mins,x){S.chain=S.chain||[];S.chain.push({id,at:S.t+mins,x:x??null})}
 function evTick(){
  evClean();
@@ -2441,9 +2443,9 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
 
  {const ac='a-'+(pk||id||'idle'),ch=$('#ch');if(ac!==render.acls){if(render.acls)ch.classList.remove(render.acls);ch.classList.add(ac);render.acls=ac}}
  show('#poolfront',id==='pool');
- {const pl=a?a.p:'idle',scn=document.querySelector('.scene');if(pl!==render.pl&&scn&&scn.scrollWidth>scn.clientWidth+4){render.pl=pl;if(pl!=='out')scn.scrollTo({left:Math.max(0,p[0]/W*sc.clientWidth-scn.clientWidth/2),behavior:'smooth'})}else render.pl=pl}
+ {const pl=a?a.p:'idle';render.pl=pl}
  {const ch=$('#ch'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,out=a&&a.p==='out'&&!pk,SB=[126+off('bed'),206];
-  const walk=to=>{const lp=render.cp||to;const dist=Math.hypot(to[0]-lp[0],to[1]-lp[1]);let d=0;if(dist>2){d=Math.min(4,Math.max(.5,dist/150*(age()>=78?1.5:age()>=68?1.2:1)*(S.aids&&S.aids.cane?.9:1)));ch.style.transition=`transform ${d}s linear,opacity .6s`;if(!rm&&!out){ch.classList.add('walking');clearTimeout(render.wt);render.wt=setTimeout(()=>ch.classList.remove('walking'),d*1000)}}render.cp=to;ch.style.transform=`translate(${to[0]}px,${to[1]}px)`;return d};
+  const walk=to=>{const lp=render.cp||to;const dist=Math.hypot(to[0]-lp[0],to[1]-lp[1]);let d=0;if(dist>2&&!out)camFollow(to[0],W);if(dist>2){d=Math.min(4,Math.max(.5,dist/150*(age()>=78?1.5:age()>=68?1.2:1)*(S.aids&&S.aids.cane?.9:1)));ch.style.transition=`transform ${d}s cubic-bezier(.33,.08,.67,.92),opacity .6s`;if(!rm&&!out){ch.classList.add('walking');clearTimeout(render.wt);render.wt=setTimeout(()=>ch.classList.remove('walking'),d*1000)}}render.cp=to;ch.style.transform=`translate(${to[0]}px,${to[1]}px)`;return d};
   const lie=on=>{$('#chb').setAttribute('transform',on?'rotate(-90)':'');$('#chb').style.transform='';$('#shd').style.display=on?'none':'';$('#cover').style.display=on?'':'none';render.lying=on};
   if(p[2]){if(!render.lying&&!render.toBed){const d=walk(SB);render.toBed=true;clearTimeout(render.bt);render.bt=setTimeout(()=>{render.toBed=false;const aa=S&&S.act&&A[S.act.id];if(!aa||!POS[aa.p]||!POS[aa.p][2])return;clearTimeout(render.wt);ch.classList.remove('walking');ch.style.transition='transform .35s ease';render.cp=p;ch.style.transform=`translate(${p[0]}px,${p[1]}px)`;lie(true)},d*1000+80)}}
   else{if(render.toBed){clearTimeout(render.bt);render.toBed=false}
@@ -2547,7 +2549,7 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  $('#skills').innerHTML=SK.map(([k,n])=>{const x=S.xp[k],l=lvl(x),lo=LV[l],hi=LV[l+1]||lo,pr=hi>lo?(x-lo)/(hi-lo)*100:100;return`<div class="sk"><b><span>${n}</span><span>Nivå ${l}</span></b><div class="bar"><i style="width:${pr}%"></i></div></div>`}).join('')
   +S.traits.map(t=>`<div class="trait"><b>${t}</b>${TRAITS[t].d}${TRAITS[t].acq?' <span class="chip pos" style="font-size:11px">formad av livet</span>':''}</div>`).join('')
   +`<div class="trait"><b>Ålder</b>${age()} år · ${stage()}${S.gen>1?' · generation '+S.gen:''}</div>${S.sick?`<div class="trait"><b>Hälsa</b>${esc(S.name)} är ${ILL[S.sick.k].n} · ${fmtDur(S.sick.until-S.t)} kvar</div>`:''}`
-  +`<div class="trait"><b>Bil</b>${CARS[S.car].n}</div>${S.mems&&S.mems.length?`<p class="sub" style="margin:14px 0 4px;font-size:14px">Minnen</p>`+S.mems.slice(0,8).map(x=>`<div class="trait" style="font-size:14px"><b>${x.a} år</b>${esc(x.s.charAt(0).toUpperCase()+x.s.slice(1))} ${x.v>0?'♡':'·'}</div>`).join(''):''}<div class="trait"><b>Minne</b>${esc(S.mem)}</div><div class="trait"><b>Jobb</b>${job()} inom ${CAREERS[S.career].n.toLowerCase()} · lönen stiger med ${skn(CAREERS[S.career].sk[0]).toLowerCase()} och ${skn(CAREERS[S.career].sk[1]).toLowerCase()}</div>`;
+  +`<div class="trait"><b>Bil</b>${CARS[S.car].n}</div>${S.mems&&S.mems.length?`<p class="sub" style="margin:14px 0 4px;font-size:14px">Minnen</p>`+S.mems.slice(0,8).map(x=>`<div class="trait" style="font-size:14px"><b>${x.a} år</b>${esc(x.s.charAt(0).toUpperCase()+x.s.slice(1))}&nbsp;${x.v>0?'♡':'·'}</div>`).join(''):''}<div class="trait"><b>Minne</b>${esc(S.mem)}</div><div class="trait"><b>Jobb</b>${job()} inom ${CAREERS[S.career].n.toLowerCase()} · lönen stiger med ${skn(CAREERS[S.career].sk[0]).toLowerCase()} och ${skn(CAREERS[S.career].sk[1]).toLowerCase()}</div>`;
   const PB=(n,v)=>`<div class="need" style="grid-template-columns:70px 1fr 30px;margin:4px 0 0;font-size:13px"><span>${n}</span><div class="bar"><i class="${v<30?'low':v<55?'mid':''}" style="width:${v}%"></i></div><span class="num">${Math.round(v)}</span></div>`;
   $('#family').innerHTML=`<div class="trait"><b>Kärlek</b>${S.partner?(S.married?'Gift med ':'Bor med ')+esc(S.partner)+(S.pa?` · ${PACT[S.pa.id]||''}<div class="sub" style="font-size:13px;margin-top:2px">${S.pa.tr?S.pa.tr.map(t=>PTR[t].n).join(' och ').toLowerCase()+' · ':''}${S.pa.unemp?'arbetslös':esc(S.pa.job||'')+' nivå '+(S.pa.lvl||1)}</div>${PB('Kärlek',S.pa.love??70)}${PB('Humör',S.pa.mood)}${S.pa.wish?`<div class="sub" style="font-size:13px;margin-top:4px"><b style="color:var(--acc)">Önskan:</b> ${esc(S.partner)} ${PWISH[S.pa.wish.k]} · ${Math.max(0,Math.ceil((S.pa.wish.until-S.t)/1440*10)/10)} år kvar</div>`:''}`:''):'Singel · relation '+Math.round(S.rel)+'/100'}${S.ex?`<div class="sub" style="font-size:13px;margin-top:4px">Ex: ${esc(S.ex.n)}${S.ex.np?' (lever nu med '+esc(S.ex.np)+')':''}${S.ex.kp==='vx'?' · barnen bor varannan vecka':S.ex.kp==='ex'?' · barnen bor hos '+esc(S.ex.n):''}</div>`:''}</div>${S.pet?`<div class="trait"><b>Husdjur</b>${S.pk?PETS[S.pk].def+' ':''}${esc(S.pet)}</div>`:''}<div class="trait"><b>Barn</b>${S.kids.length?'':S.babyDue?'Väntar barn':'Inga än'}${S.babyDue&&S.kids.length?'Väntar ett till':''}</div>`+S.kids.map(kidCard).join('')
   +(S.fam?`<p class="sub" style="margin:14px 0 4px;font-size:14px">Släkten</p>`+S.fam.parents.map(P=>`<div class="trait"><b>${P.role}</b>${esc(P.n)} · ${P.alive?pAge(P)+' år'+(P.sick?' · sjuk':''):'gått bort'}${P.alive?` · relation ${Math.round(P.rel)}`:''}</div>`).join('')+S.fam.sibs.map(B=>`<div class="trait"><b>${B.g==='k'?'Syster':'Bror'}</b>${esc(B.n)} · ${B.alive?pAge(B)+' år':'gått bort'}${B.sp?' · gift med '+esc(B.sp):''}${B.gk?' · '+B.gk+' barn':''}</div>`).join(''):'')
@@ -2563,7 +2565,7 @@ function setApp(k){openApp=k;if(k&&typeof foldOf==='function'){const f=foldOf(k)
 document.querySelectorAll('#screens .card').forEach(c=>{const h=c.querySelector('h2');const bar=document.createElement('div');bar.className='appbar';bar.innerHTML='<button class="back" aria-label="Tillbaka till appar">‹ Appar</button>';h.parentNode.insertBefore(bar,h);bar.appendChild(h);bar.querySelector('.back').onclick=()=>setApp(null)});
 $('#apps').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){ac();sfx('tap');setApp(b.dataset.open)}});
 /* ---- appmappar ---- */
-const FOLD={jag:{n:'Jag',a:['profil','halsa','mal','trofeer','dagbok']},rel:{n:'Relationer',a:['familj','grannar','slakt']},hemmet:{n:'Hemmet',a:['hem','djur','garderob']},fri:{n:'Fritid',a:['hobby','stan','resor']},jobb:{n:'Jobb och pengar',a:['pengar','skola']}};
+const FOLD={jag:{n:'Jag',a:['profil','halsa','mal','trofeer','dagbok']},rel:{n:'Relationer',a:['familj','grannar','slakt']},hemmet:{n:'Hemmet',a:['hem','djur','garderob']},fri:{n:'Fritid',a:['hobby','stan','resor']},jobb:{n:'Jobb och pengar',s:'Jobb',a:['pengar','skola']}};
 const TOPAPPS=['gora','jag','rel','hemmet','fri','jobb','installningar'];
 let openFold=null;const APPB={},FOLDB={};
 document.querySelectorAll('#apps [data-open]').forEach(b=>APPB[b.dataset.open]=b);
@@ -2572,7 +2574,7 @@ for(const [k,F] of Object.entries(FOLD)){const b=document.createElement('button'
 const FHEAD=document.createElement('div');FHEAD.className='fhead';FHEAD.innerHTML='<button class="back" data-fback="1" aria-label="Tillbaka till alla appar">‹ Appar</button><b></b>';
 const foldOf=a=>Object.keys(FOLD).find(k=>FOLD[k].a.includes(a))||null;
 function drawApps(){const nav=$('#apps');if(!nav||!nav.replaceChildren)return;nav.classList.toggle('infold',!!openFold);if(openFold){FHEAD.querySelector('b').textContent=FOLD[openFold].n;nav.replaceChildren(FHEAD,...FOLD[openFold].a.map(k=>APPB[k]).filter(Boolean))}else nav.replaceChildren(...TOPAPPS.map(k=>FOLDB[k]||APPB[k]).filter(Boolean));
- document.querySelectorAll('#screens .appbar .back').forEach(b=>{b.textContent=openFold?'‹ '+FOLD[openFold].n:'‹ Appar'})}
+ document.querySelectorAll('#screens .appbar .back').forEach(b=>{b.textContent=openFold?'‹ '+(FOLD[openFold].s||FOLD[openFold].n):'‹ Appar'})}
 function fbd(){for(const k in FOLD){let n=0;for(const a of FOLD[k].a){const e=document.getElementById('bd-'+a);if(e&&!e.hidden)n++}const e=document.getElementById('bd-f-'+k);if(e){e.hidden=!n;e.textContent=n>1?n:'!'}}}
 $('#apps').addEventListener('click',e=>{const f=e.target.closest('[data-fold]');if(f){ac();sfx('tap');openFold=f.dataset.fold;drawApps();return}if(e.target.closest('[data-fback]')){ac();sfx('tap');openFold=null;drawApps()}});
 drawApps();
