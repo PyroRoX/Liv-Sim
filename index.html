@@ -40,6 +40,8 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 #apps .ai{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#apps.edit .ai{touch-action:none}#apps.edit .ai .ic{animation:wig .26s ease-in-out infinite alternate}#apps.edit .ai:nth-child(2n) .ic{animation-delay:-.13s}@keyframes wig{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}.ai.dragging{opacity:.25}.ai.drop .ic{transform:scale(1.14);box-shadow:0 0 0 3px #e2553f}.back.drop{box-shadow:0 0 0 3px #e2553f}.ghost{border-radius:16px;box-shadow:0 10px 24px #0004;transition:none}.ebar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:13px}@media(prefers-reduced-motion:reduce){#apps.edit .ai .ic{animation:none}}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.trc{position:relative;height:64px;border-radius:12px;background:var(--track);display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:700;font-size:18px;overflow:hidden}.trc::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#c9ccd1,#eef0f2 45%,#b8bcc2);animation:scr .5s ease forwards;animation-delay:inherit}.trc.win{background:#f7e3a8;color:#7a5a10}@keyframes scr{to{transform:translateX(110%) rotate(8deg);opacity:0}}.trr{opacity:0;animation:fin .4s ease forwards;text-align:center;font-size:18px}@media(prefers-reduced-motion:reduce){.trc::after{display:none}.trr{opacity:1;animation:none}}
 #sc.inplace #x-room2,#sc.inplace #x-garden,#sc.inplace #x-pool,#sc.inplace #kids,#sc.inplace #f-pet{visibility:hidden}
+.ic.art>svg{display:none}.ic img.aic{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}.fic i img.aic{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+#sc.inplace #ch{filter:drop-shadow(0 0 1.5px #fffa) drop-shadow(0 2px 3px #0004)}.hero{display:block;width:calc(100% + 44px);max-width:none;margin:-22px -22px 14px;aspect-ratio:2/1;object-fit:cover;border-radius:18px 18px 0 0}
 @keyframes fin{from{opacity:0;transform:scale(.85)}}
 .al{font-size:12.5px;font-weight:700;line-height:1.1;text-align:center}
 .badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#d92d20;color:#fff;font:700 12px/22px Nunito,sans-serif;padding:0 6px;box-shadow:0 0 0 2px var(--bg)}
@@ -235,7 +237,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 <section class="stage">
  <div class="scene">
   <svg id="sc" viewBox="0 0 480 240" role="img" aria-label="Lägenheten">
-   <defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop id="w1" offset="0" stop-color="#f6dfba"/><stop id="w2" offset="1" stop-color="#ecc996"/></linearGradient>
+   <defs><linearGradient id="pfloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2b1a10" stop-opacity=".18"/></linearGradient><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop id="w1" offset="0" stop-color="#f6dfba"/><stop id="w2" offset="1" stop-color="#ecc996"/></linearGradient>
     <pattern id="wpat" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.2" fill="#fff" opacity=".28"/><circle cx="13.5" cy="13.5" r="1.2" fill="#7b5236" opacity=".08"/></pattern>
     <pattern id="tiles" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e9f0f1"/><path d="M0 0H8M0 0V8" stroke="#c9d6d9" stroke-width="1"/></pattern>
     <linearGradient id="wtop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2418" stop-opacity=".16"/><stop offset=".3" stop-color="#3a2418" stop-opacity="0"/><stop offset=".9" stop-color="#3a2418" stop-opacity="0"/><stop offset="1" stop-color="#3a2418" stop-opacity=".1"/></linearGradient>
@@ -2308,6 +2310,18 @@ function placeSVG(k){const c=colLooks();
  return''}
 
 
+
+/* ---- målade platser (akvarell) ---- */
+const PIMG={'w-kontor':[[0,110,216],[1,370,216]],'w-vard':[[0,110,216]],'w-konst':[[2,400,216]],'w-idrott':[[1,110,220],[3,360,220]],'w-tech':[[0,120,216]],gym:[[3,420,212,.95]],pub:[],'c-fish':[],'c-koloni':[[0,380,224,.9]],'c-salon':[[0,300,216],[1,110,216]],'c-walk':[],'c-park':[[0,90,218,.9],[1,385,216,.85]],'c-cafe':[[0,80,216,.9],[2,405,216,.9]],'c-uni':[[1,120,216,.9],[2,390,216,.9]],'c-library':[[0,120,216,.9]],'c-swim':[[3,400,216,.9]],'c-mall':[[0,120,216,.9],[1,375,216,.9]],'c-club':[[0,100,216,.9],[1,170,216,.9],[2,330,216,.9]],'biz-cafe':[[2,420,216]],'biz-snickeri':[],'biz-webb':[],date:[],'c-doc':[]};
+const POUT=['c-park','c-walk','c-fish','c-koloni','w-idrott'];
+let artOK=true;
+function placeArt(k){const base=placeSVG(k);if(!artOK||!PIMG[k])return base;const c=colLooks(),f=k==='c-walk'?'c-park':k;
+ let h=base+`<image href="img/p/${f}.webp" x="0" y="0" width="480" height="240" preserveAspectRatio="xMidYMid slice" onerror="this.remove()"/><rect x="0" y="200" width="480" height="40" fill="url(#pfloor)"/>`;
+ for(const n of PIMG[k])h+=FIG(c[n[0]%c.length],n[1],n[2],n[3]||1);
+ if(k==='date'&&S&&S.plook)h+=FIG(S.plook,300,216);
+ if(k==='c-doc')h+=`<rect x="30" y="20" width="120" height="22" rx="4" fill="#fff" opacity=".92"/><path d="M40 25h5v5h5v5h-5v5h-5v-5h-5v-5h5z" fill="#e2553f"/><text x="96" y="36" text-anchor="middle" font-size="11" font-weight="800" font-family="Nunito,sans-serif" fill="#2f7f86">Vårdcentral</text><g transform="translate(300 216)">${figure({g:'k',s:1,h:6,st:'knut',e:1,c:8},76)}</g><g transform="translate(300 216)"><path d="M-13 -46v28h26v-28" fill="none" stroke="#fff" stroke-width="5" opacity=".9"/></g>`;
+ if(POUT.includes(k))h+=`<rect id="pnight" x="0" y="0" width="480" height="240" fill="#16213e" opacity="0" style="pointer-events:none"/>`;
+ return h}
 /* ---- levande animationer ---- */
 const NOTE='<path d="M-1 4V-6l7-1.5V2.5" stroke="#2f7f86" stroke-width="1.6" fill="none"/><circle cx="-3" cy="4" r="2.2" fill="#2f7f86"/><circle cx="4" cy="2.5" r="2.2" fill="#2f7f86"/>';
 const HEART='<path d="M0 5s-5-3-5-6.6a2.8 2.8 0 0 1 5-1.7a2.8 2.8 0 0 1 5 1.7C5 2 0 5 0 5z" fill="#e2553f"/>';
@@ -2617,7 +2631,7 @@ function showIntro(){let i=0;const T=[['Välkommen hem!',`Det här är ${esc(S.n
  ['Appar under rummet',`Apparna är samlade i mappar: Jag, Relationer, Hemmet, Fritid och Jobb och pengar. Behov ligger först. Röda märken visar när något behöver dig.`],
  ['Val och önskningar',`Ibland dyker ett val upp under rummet. Svara när du vill. Önskningar och livsmål ger lyckopoäng som du köper förmåner för i appen <b>Mål</b>.`],
  ['Ett helt liv',`Ett spel-dygn är ett levnadsår. Hitta kärlek, skaffa barn och låt dem ta över när ${esc(S.name)} blir gammal. Lycka till!`]];
- const d=()=>{modal(`<p class="sub" style="margin:0">${i+1} av ${T.length}</p><h2>${T[i][0]}</h2><p>${T[i][1]}</p><div class="row">${i?'<button id="ib">Tillbaka</button>':'<button id="is">Hoppa över</button>'}<button class="primary" id="in">${i<T.length-1?'Nästa':'Börja spela'}</button></div>`);
+ const d=()=>{modal(`${i===0?'<img class="hero" src="img/start.webp" alt="" onerror="this.remove()">':''}<p class="sub" style="margin:0">${i+1} av ${T.length}</p><h2>${T[i][0]}</h2><p>${T[i][1]}</p><div class="row">${i?'<button id="ib">Tillbaka</button>':'<button id="is">Hoppa över</button>'}<button class="primary" id="in">${i<T.length-1?'Nästa':'Börja spela'}</button></div>`);
   const done=()=>{try{localStorage.setItem('livssim-intro','1')}catch(e){}closeModal()};
   $('#in').onclick=()=>{if(i<T.length-1){i++;d()}else done()};if($('#ib'))$('#ib').onclick=()=>{i--;d()};if($('#is'))$('#is').onclick=done};d()}
 const introSeen=()=>{try{return localStorage.getItem('livssim-intro')==='1'}catch(e){return true}};
@@ -2626,7 +2640,7 @@ function showCreate(){
  const sw=(key,arr)=>`<div class="sw">${arr.map((c,i)=>`<button data-l="${key}" data-v="${i}" class="${L[key]===i?'on':''}" style="background:${c}" aria-label="Färg ${i+1}" aria-pressed="${L[key]===i}"></button>`).join('')}</div>`;
  const draw=()=>{
   const keys=Object.keys(TRAITS).filter(k=>!TRAITS[k].acq);
-  modal(`<h2>Skapa en människa</h2>
+  modal(`<img class="hero" src="img/start.webp" alt="" onerror="this.remove()"><h2>Skapa en människa</h2>
   <div class="tg" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><button data-gen="m" class="${L.g==='m'?'on':''}" aria-pressed="${L.g==='m'}"><b>Man</b></button><button data-gen="k" class="${L.g==='k'?'on':''}" aria-pressed="${L.g==='k'}"><b>Kvinna</b></button></div>
   <div class="cr"><svg viewBox="-34 -84 68 92" class="pv" aria-label="Förhandsvisning">${figure(L,22)}</svg><div style="flex:1">
   <label for="nameIn"><b>Namn</b></label><input id="nameIn" maxlength="16" value="${esc(nm)}">
@@ -2766,8 +2780,9 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  $('#night').setAttribute('opacity',h<6||h>=22?.32:h>=19?.12:0);
  const id=S.act&&!render.edit?S.act.id:null,a=id?A[id]:null,pk=id==='work'?'w-'+S.career:id==='gym'?'gym':id==='gig'?'pub':id==='date'?'date':id==='biz'&&S.biz?'biz-'+S.biz.type:A[id]&&A[id].city?'c-'+id:id==='walk'?'c-walk':id==='salon'?'c-salon':id==='study'?'c-uni':id==='doctor'?'c-doc':null,p=pk?PPOS[pk]:a&&a.p==='partner'?(render.cp||POS.idle):a&&a.p==='kid'?((()=>{const i=homeKids().findIndex(k=>k.ka&&(k.ka.id==='cry'||k.ka.id==='fight'));const q=render.kpos&&render.kpos[Math.max(0,i)];return q?[Math.max(30,q[0]-26),Math.min(216,Math.max(206,q[1]))]:POS.idle})()):posOf(a?a.p:'idle');
  applyLay();applyBody();
- if(pk!==render.pk2){render.npc=pk&&pk.startsWith('c-')?Array.from({length:3},()=>randLook()):null;const pf=$('#placefront');if(pf)pf.innerHTML=pk==='c-swim'?'<rect x="200" y="206" width="80" height="24" fill="#3fa9d6"/>':'';render.pk2=pk;const pl=$('#place');pl.innerHTML=pk?placeSVG(pk)+(/class="skyc"/.test(placeSVG(pk).slice(0,200))?'<rect width="480" height="150" fill="url(#haze)" pointer-events="none"/>':''):'';show('#place',!!pk);if(pk){sc.setAttribute('viewBox','0 0 480 240');sc.style.minWidth='';const scn=document.querySelector('.scene');if(scn)scn.scrollLeft=0;document.querySelectorAll('#place .skyc').forEach(e=>e.setAttribute('fill',sky))}else{render.W=null;render.dlook=null}const ch=$('#ch');ch.style.transition='none';render.cp=p;ch.style.transform=`translate(${p[0]}px,${p[1]}px)`}
+ if(pk!==render.pk2){render.npc=pk&&pk.startsWith('c-')?Array.from({length:3},()=>randLook()):null;const pf=$('#placefront');if(pf)pf.innerHTML=pk==='c-swim'&&!(artOK&&PIMG[pk])?'<rect x="200" y="206" width="80" height="24" fill="#3fa9d6"/>':'';render.pk2=pk;const pl=$('#place');pl.innerHTML=pk?placeArt(pk)+(/class="skyc"/.test(placeSVG(pk).slice(0,200))?'<rect width="480" height="150" fill="url(#haze)" pointer-events="none"/>':''):'';show('#place',!!pk);if(pk){sc.setAttribute('viewBox','0 0 480 240');sc.style.minWidth='';const scn=document.querySelector('.scene');if(scn)scn.scrollLeft=0;document.querySelectorAll('#place .skyc').forEach(e=>e.setAttribute('fill',sky))}else{render.W=null;render.dlook=null}const ch=$('#ch');ch.style.transition='none';render.cp=p;ch.style.transform=`translate(${p[0]}px,${p[1]}px)`}
  $('#sc').classList.toggle('inplace',!!pk);
+ {const pn=pk&&document.getElementById('pnight');if(pn){const h=hour()+(S.t%60)/60,o=h>=21||h<5?.55:h>=19?(h-19)/2*.55:h<7?(7-h)/2*.55:0;pn.setAttribute('opacity',o.toFixed(2))}}
  $('#ch').classList.toggle('working',!!pk&&pk!=='date');
  $('#ch').classList.toggle('sitting',!pk&&!!a&&a.p==='sofa'&&!render.lying);
  {const hh=hour(),home=!pk,tn=hh>=22||hh<5?.45:hh===21?.34:hh===20?.2:hh===19?.08:hh===5?.3:hh===6?.12:0,wm=hh>=17&&hh<20?.38:hh===6||hh===7?.26:0,awake=id!=='sleep'||(S.partner&&paAwake()),lit=home&&tn>.05&&awake,sunny=!S.wx||S.wx.k==='sol';
@@ -2914,7 +2929,7 @@ let TOPAPPS=['gora','jag','rel','hemmet','fri','jobb','installningar'];
 let openFold=null;const APPB={},FOLDB={};
 document.querySelectorAll('#apps [data-open]').forEach(b=>APPB[b.dataset.open]=b);
 const LAYD={top:[...TOPAPPS],f:Object.fromEntries(Object.entries(FOLD).map(([k,F])=>[k,[...F.a]]))};
-function fIcon(k){const F=FOLD[k],b=FOLDB[k];b.setAttribute('aria-label',`${F.n}, mapp med ${F.a.length} appar`);b.innerHTML=`<span class="ic fic">${F.a.slice(0,4).map(a=>{const ic=APPB[a]&&APPB[a].querySelector('.ic');return`<i style="background:${ic?ic.style.background:'#999'}">${ic?ic.querySelector('svg').outerHTML:''}</i>`}).join('')}<b class="badge" id="bd-f-${k}" hidden></b></span><span class="al">${F.n}</span>`}
+function fIcon(k){const F=FOLD[k],b=FOLDB[k];b.setAttribute('aria-label',`${F.n}, mapp med ${F.a.length} appar`);b.innerHTML=`<span class="ic fic">${F.a.slice(0,4).map(a=>{const ic=APPB[a]&&APPB[a].querySelector('.ic');const im=ic&&ic.querySelector('img.aic');return`<i style="background:${ic?ic.style.background:'#999'}">${im?im.outerHTML:ic?ic.querySelector('svg').outerHTML:''}</i>`}).join('')}<b class="badge" id="bd-f-${k}" hidden></b></span><span class="al">${F.n}</span>`}
 for(const [k,F] of Object.entries(FOLD)){const b=document.createElement('button');b.className='ai';b.dataset.fold=k;FOLDB[k]=b}
 function loadLay(){let L=null;try{L=JSON.parse(localStorage.getItem('livssim-layout')||'null')}catch(e){}if(!L)return;const known=new Set(L.known||[]),used=new Set();
  for(const k in FOLD){const src=L.f&&Array.isArray(L.f[k])?L.f[k]:LAYD.f[k];FOLD[k].a=src.filter(a=>APPB[a]&&!used.has(a));FOLD[k].a.forEach(a=>used.add(a))}
@@ -2924,6 +2939,7 @@ function loadLay(){let L=null;try{L=JSON.parse(localStorage.getItem('livssim-lay
  TOPAPPS=top}
 function saveLay(){try{localStorage.setItem('livssim-layout',JSON.stringify({top:TOPAPPS,f:Object.fromEntries(Object.entries(FOLD).map(([k,F])=>[k,F.a])),known:Object.keys(APPB)}))}catch(e){}}
 function resetLay(){try{localStorage.removeItem('livssim-layout')}catch(e){}TOPAPPS=[...LAYD.top];for(const k in FOLD)FOLD[k].a=[...LAYD.f[k]];drawApps()}
+if(artOK)for(const k in APPB){const ic=APPB[k].querySelector('.ic');if(!ic||ic.querySelector('img.aic'))continue;const im=document.createElement('img');im.className='aic';im.alt='';im.src='img/i/'+k+'.webp';im.decoding='async';im.onerror=()=>{ic.classList.remove('art');im.remove()};ic.classList.add('art');ic.insertBefore(im,ic.firstChild)}
 loadLay();
 let editApps=false;const EBAR=document.createElement('div');EBAR.className='ebar';EBAR.innerHTML='<span class="sub">Dra apparna dit du vill. Släpp en app på en mapp för att lägga den där.</span><span class="row" style="margin:0"><button data-ereset="1">Återställ</button><button class="primary" data-edone="1">Klar</button></span>';
 const FHEAD=document.createElement('div');FHEAD.className='fhead';FHEAD.innerHTML='<button class="back" data-fback="1" aria-label="Tillbaka till alla appar">‹ Appar</button><b></b>';
