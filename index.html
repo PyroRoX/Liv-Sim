@@ -222,6 +222,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 .box{max-width:560px!important}
 .primary{background:var(--acc);color:#fff;border-color:var(--acc)}
 @media(prefers-reduced-motion:reduce){#ch,.bar i{transition:none}}
+@keyframes bdst{0%{transform:translateY(4px);opacity:.2}50%{opacity:1}100%{transform:translateY(-6px);opacity:0}}.bd-steam circle{animation:bdst 2.4s ease-in-out infinite}.bd-steam circle:nth-child(2){animation-delay:.8s}.bd-steam circle:nth-child(3){animation-delay:1.6s}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#e2553f">
@@ -323,11 +324,20 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
    <rect x="26" y="162" width="92" height="2" fill="#0001"/>
    </g>
    <!-- badrumsdörr -->
-   <rect x="128" y="66" width="46" height="104" rx="3" fill="#d9c4a3" stroke="#a88d68" stroke-width="2"/>
-   <rect x="135" y="100" width="32" height="24" rx="2" fill="none" stroke="#b89a72" stroke-width="1.5"/><rect x="135" y="130" width="32" height="32" rx="2" fill="none" stroke="#b89a72" stroke-width="1.5"/><rect x="128" y="66" width="4" height="104" fill="#fff" opacity=".15"/>
-   <circle cx="166" cy="122" r="3" fill="#7b5236"/><circle cx="165.3" cy="121.3" r="1" fill="#fff" opacity=".4"/>
-   <rect id="wcbg" x="140" y="80" width="22" height="14" rx="3" fill="#fff"/><text id="wct" x="151" y="91" font-size="10" text-anchor="middle" font-family="Nunito" font-weight="700" fill="#2f7f86">WC</text>
-   <g id="f-rain" style="display:none"><rect x="132" y="58" width="38" height="6" rx="3" fill="#9aa6ab"/></g>
+   <defs><linearGradient id="bdDoor" x1="0" x2="1"><stop offset="0" stop-color="#e6d3b3"/><stop offset="1" stop-color="#d2b993"/></linearGradient>
+   <linearGradient id="bdGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef7f8"/><stop offset="1" stop-color="#c9dfe3"/></linearGradient></defs>
+   <rect x="123" y="61" width="56" height="111" rx="3" fill="#b38f66"/><rect x="123" y="61" width="56" height="3" rx="1.5" fill="#fff" opacity=".18"/>
+   <rect x="128" y="66" width="46" height="104" rx="2" fill="url(#bdDoor)"/>
+   <path d="M141 68V168M156 68V168" stroke="#a88d68" stroke-width=".6" opacity=".35"/>
+   <rect x="135" y="73" width="32" height="32" rx="3" fill="#a88d68"/><rect x="137" y="75" width="28" height="28" rx="2" fill="url(#bdGlass)"/>
+   <g id="bd-glow" style="display:none"><rect x="137" y="75" width="28" height="28" rx="2" fill="#ffd98a" opacity=".75"/><g class="bd-steam" fill="#fff"><circle cx="144" cy="96" r="4" opacity=".7"/><circle cx="152" cy="90" r="5" opacity=".6"/><circle cx="159" cy="97" r="3.5" opacity=".7"/></g></g>
+   <path d="M140 78L146 78M140 82L144 82" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+   <rect x="135" y="134" width="32" height="28" rx="2" fill="none" stroke="#b89a72" stroke-width="1.5"/>
+   <g id="bd-t3" style="display:none"></g>
+   <rect id="wcbg" x="140" y="110" width="22" height="13" rx="6.5" fill="#fff" stroke="#a88d68" stroke-width=".8"/><text id="wct" x="151" y="120" font-size="9" text-anchor="middle" font-family="Nunito" font-weight="800" fill="#2f7f86">WC</text>
+   <circle cx="165" cy="128" r="3.2" fill="#c9a24a"/><rect x="155" y="126.6" width="11" height="3" rx="1.5" fill="#d8b45a"/><circle cx="164.4" cy="127.3" r="1" fill="#fff" opacity=".5"/>
+   <g id="f-rain" style="display:none"></g>
+   <g id="bd-t2" style="display:none"></g>
    <g id="it-kitchen" class="it" data-it="kitchen">
    <ellipse cx="262" cy="172" rx="44" ry="4" fill="#2b1a10" opacity=".18"/>
    <rect x="272" y="58" width="30" height="26" rx="3" fill="#e8dcc8" stroke="#cdb99c" stroke-width="1.5"/><path d="M287 60V82" stroke="#cdb99c" stroke-width="1.2"/><rect x="282" y="68" width="1.8" height="7" rx=".9" fill="#9aa6ab"/><rect x="290.5" y="68" width="1.8" height="7" rx=".9" fill="#9aa6ab"/><rect x="272" y="82" width="30" height="3" fill="#0001"/>
@@ -2854,7 +2864,7 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
    walk(p)}
   $('#cover').setAttribute('fill',blanketCol())}
 
- {const occ=(id==='toilet'||id==='shower')&&!pk;$('#ch').style.opacity=(a&&a.p==='out'&&!pk)||(occ&&!$('#ch').classList.contains('walking'))?0:1;$('#wcbg').setAttribute('fill',occ?'#e2553f':'#fff');$('#wct').setAttribute('fill',occ?'#fff':'#2f7f86')}
+ {const occ=(id==='toilet'||id==='shower')&&!pk;$('#ch').style.opacity=(a&&a.p==='out'&&!pk)||(occ&&!$('#ch').classList.contains('walking'))?0:1;$('#wcbg').setAttribute('fill',occ?'#e2553f':'#fff');$('#bd-glow').style.display=occ&&$('#ch').style.opacity==='0'?'':'none';$('#bd-glow .bd-steam').style.display=id==='shower'?'':'none';$('#wct').setAttribute('fill',occ?'#fff':'#2f7f86')}
  $('#away').setAttribute('opacity',a&&a.p==='out'&&!pk?1:0);$('#awayt').textContent={work:'På jobbet',date:'På dejt',garden:'I trädgården',pool:'I poolen',gig:'På puben',trip:S.trip?'Semester: '+TRIPS.find(x=>x.k===S.trip).n:'På semester',gym:'På gymmet',visitnb:'Hos grannen',doctor:'Hos doktorn'}[id]||(A[id]?A[id].n:'Inte hemma');
  $('#zz').setAttribute('opacity',id==='sleep'&&render.lying?1:0);
  {const sl=id==='sleep',tired=!sl&&S.needs.energy<20,angry=S.moodlets.some(x=>/Bråk|Gräl|Osams|Uppbrott/.test(x.t)),sad=m<35;
@@ -2945,7 +2955,7 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
    const eff=x=>f.need||f.xp?`${x[2]>1?'+'+Math.round((x[2]-1)*100)+' % '+(f.xp?f.xp:NEEDS.find(n=>n.k===f.need).n.toLowerCase()):'låser upp'}${x[3]?' · trivsel '+x[3]:''}`:`trivsel ${x[3]}`;
    let btn;if(!nx)btn='<button disabled>Max</button>';else{const rq=tierReq(k,i+1);btn=S.home<rq?`<button disabled>${esc(nx[0])}<span>kräver ${HOMES[rq].n.toLowerCase()}</span></button>`:`<button data-f="${k}"${S.money<fpr(nx[1])||S.dead?' disabled':''}>${esc(nx[0])} · ${fpr(nx[1]).toLocaleString('sv-SE')} kr${S.saleUntil>S.t?' (rea)':''}<span>${eff(nx)}</span></button>`}
    return`<div class="fr"><div><div class="nm">${f.n} <span class="dots">${dots}</span></div><div class="cur">${esc(cur[0])}${i?' · '+eff(cur):''}</div></div>${btn}</div>`}).join('')}
- show('#f-books',S.furn.books>0);show('#f-plant',S.furn.decor>0);show('#f-tvbig',S.furn.tv>0);show('#f-easel',S.furn.easel>0);show('#f-rain',S.furn.shower>0);show('#f-art',S.furn.decor>1);show('#f-rug',S.furn.decor>1);show('#f-db',S.furn.gym>0);
+ show('#f-books',S.furn.books>0);show('#f-plant',S.furn.decor>0);show('#f-tvbig',S.furn.tv>0);show('#f-easel',S.furn.easel>0);show('#f-rain',S.furn.shower>0);show('#bd-t2',S.furn.shower>1);show('#bd-t3',S.furn.shower>2);show('#f-art',S.furn.decor>1);show('#f-rug',S.furn.decor>1);show('#f-db',S.furn.gym>0);
  const WALL=[['#f6dfba','#ecc996'],['#e3ead5','#cfdcbc'],['#dde8ef','#c3d5e1'],['#f6f1e7','#e6dccb']][S.home];{const dw=S.deco&&S.deco.wall?WALLS[S.deco.wall]:null;if(dw){WALL[0]=dw[0];WALL[1]=dw[1]}}$('#w1').setAttribute('stop-color',WALL[0]);$('#w2').setAttribute('stop-color',WALL[1]);
  $('#f-head').setAttribute('fill',S.furn.bed>0?'#2f7f86':'#6b4a3a');
  {const ch=$('#ch'),L=S.look;ch.style.setProperty('--skin',SKINS[L.s]);ch.style.setProperty('--shirt',SHIRTS[L.c]);ch.style.setProperty('--hair',hairCol(L,age()));ch.style.setProperty('--eye',EYES[L.e]);$('#hair').setAttribute('d',HAIRS[L.st]);{const hb=HAIRB[L.st]||'';$('#hairB').setAttribute('d',hb);$('#hairB2').setAttribute('d',hb);$('#hairH').setAttribute('d',HAIRHL(L.st))}
