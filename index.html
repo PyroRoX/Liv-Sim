@@ -43,6 +43,7 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 .ic.art>svg{display:none}.ic img.aic{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}.fic i img.aic{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 #sc.inplace #ch{filter:drop-shadow(0 0 1.5px #fffa) drop-shadow(0 2px 3px #0004)}.hero{display:block;width:calc(100% + 44px);max-width:none;margin:-22px -22px 14px;aspect-ratio:2/1;object-fit:cover;border-radius:18px 18px 0 0}
 #ch.hp .hand{display:none}
+.ic.gly{box-shadow:0 3px 8px #0002,inset 0 1px 0 #ffffff40}.ic.gly>svg{width:56%;height:56%;filter:drop-shadow(0 1px 1px #0002)}.fic i{background-image:linear-gradient(155deg,#ffffff38,#0000 60%)}
 @keyframes fin{from{opacity:0;transform:scale(.85)}}
 .al{font-size:12.5px;font-weight:700;line-height:1.1;text-align:center}
 .badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#d92d20;color:#fff;font:700 12px/22px Nunito,sans-serif;padding:0 6px;box-shadow:0 0 0 2px var(--bg)}
@@ -2328,7 +2329,28 @@ function placeSVG(k){const c=colLooks();
 /* ---- målade platser (akvarell) ---- */
 const PIMG={'w-kontor':[[0,110,216],[1,370,216]],'w-vard':[[0,110,216]],'w-konst':[[2,400,216]],'w-idrott':[[1,110,220],[3,360,220]],'w-tech':[[0,120,216]],gym:[[3,420,212,.95]],pub:[],'c-fish':[],'c-koloni':[[0,380,224,.9]],'c-salon':[[0,300,216],[1,110,216]],'c-walk':[],'c-park':[[0,90,218,.9],[1,385,216,.85]],'c-cafe':[[0,80,216,.9],[2,405,216,.9]],'c-uni':[[1,120,216,.9],[2,390,216,.9]],'c-library':[[0,120,216,.9]],'c-swim':[[3,400,216,.9]],'c-mall':[[0,120,216,.9],[1,375,216,.9]],'c-club':[[0,100,216,.9],[1,170,216,.9],[2,330,216,.9]],'biz-cafe':[[2,420,216]],'biz-snickeri':[],'biz-webb':[],date:[],'c-doc':[]};
 const POUT=['c-park','c-walk','c-fish','c-koloni','w-idrott'];
-let artOK=true;
+const GLY={gora:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 12h2.5l1.5-2.5 2 4 1.5-1.5h1.5"/>',
+dagbok:'<path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h10"/><path d="M10 8h5M10 11h3"/>',
+mal:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="#fff"/>',
+hem:'<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19h12V9.5"/><path d="M10 19v-5h4v5"/>',
+profil:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/>',
+familj:'<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="10" r="2.4"/><path d="M3.5 19c.9-3 3-4.6 5.5-4.6s4.6 1.6 5.5 4.6"/><path d="M14.5 15.2c.6-.3 1.3-.5 2-.5 2 0 3.5 1.4 4 4"/>',
+slakt:'<circle cx="12" cy="5.5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="12" cy="18.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M12 7.5V16.5M12 12H6v4.5M12 12h6v4.5"/>',
+grannar:'<path d="M2.5 12l4.5-4 4.5 4"/><path d="M4 11v8h6v-8"/><path d="M12.5 10l4.5-4 4.5 4"/><path d="M14 9v10h6V9"/>',
+djur:'<ellipse cx="12" cy="15.5" rx="4.2" ry="3.6"/><circle cx="6.5" cy="10.5" r="1.8"/><circle cx="9.8" cy="6.8" r="1.8"/><circle cx="14.2" cy="6.8" r="1.8"/><circle cx="17.5" cy="10.5" r="1.8"/>',
+garderob:'<path d="M12 7.5a2 2 0 1 1 2-2c0 1.2-2 1.4-2 2.8"/><path d="M12 8.3L3.5 15a1.2 1.2 0 0 0 .8 2.2h15.4a1.2 1.2 0 0 0 .8-2.2z"/>',
+trofeer:'<path d="M8 4.5h8v5a4 4 0 0 1-8 0z"/><path d="M8 6.5H5.5a2.5 2.5 0 0 0 2.5 3.5M16 6.5h2.5a2.5 2.5 0 0 1-2.5 3.5"/><path d="M12 13.5V17M8.5 19.5h7M10 17h4"/>',
+kalender:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><text x="12" y="17.6" text-anchor="middle" font-size="7" font-weight="800" font-family="Nunito,sans-serif" fill="#fff" stroke="none" id="calic">4</text>',
+livsgraf:'<path d="M4 19.5h16"/><path d="M5.5 15.5l4-4.5 3 3 6-7"/><path d="M15 7h3.5v3.5"/>',
+halsa:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 9.5v5M9.5 12h5"/>',
+skola:'<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c1.5 1.6 3.5 2.4 5.5 2.4s4-.8 5.5-2.4v-4"/><path d="M21.5 9.5v5"/>',
+hobby:'<path d="M12 4a8 8 0 1 0 0 16c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.2-1.6-1.2-2.8 0-1 .8-1.6 1.8-1.6H17a3 3 0 0 0 3-3C20 6.9 16.4 4 12 4z"/><circle cx="8" cy="11" r="1" fill="#fff"/><circle cx="10.5" cy="7.6" r="1" fill="#fff"/><circle cx="14.6" cy="7.8" r="1" fill="#fff"/>',
+stan:'<path d="M3.5 20h17"/><path d="M5 20V10l4-2.5V20"/><path d="M9 20V5.5l6 3V20"/><path d="M15 20v-8.5l4 2V20"/><path d="M11.5 10.5v.1M11.5 14v.1"/>',
+pengar:'<rect x="3.5" y="6.5" width="17" height="12" rx="2.5"/><path d="M16 12.5h4.5"/><circle cx="16.5" cy="12.5" r=".9" fill="#fff"/><path d="M3.5 9.5h11"/>',
+resor:'<rect x="4" y="8" width="16" height="11.5" rx="2.5"/><path d="M9 8V5.8A1.3 1.3 0 0 1 10.3 4.5h3.4A1.3 1.3 0 0 1 15 5.8V8"/><path d="M8 8v11.5M16 8v11.5"/>',
+installningar:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/>'};
+function hexMix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+let artOK=true;const ICONART=false;
 function placeArt(k){const base=placeSVG(k);if(!artOK||!PIMG[k])return base;const c=colLooks(),f=k==='c-walk'?'c-park':k;
  let h=base+`<image href="img/p/${f}.webp" x="0" y="0" width="480" height="240" preserveAspectRatio="xMidYMid slice" onerror="this.remove()"/><rect x="0" y="200" width="480" height="40" fill="url(#pfloor)"/>`;
  for(const n of PIMG[k])h+=FIG(c[n[0]%c.length],n[1],n[2],n[3]||1);
@@ -2954,7 +2976,8 @@ function loadLay(){let L=null;try{L=JSON.parse(localStorage.getItem('livssim-lay
  TOPAPPS=top}
 function saveLay(){try{localStorage.setItem('livssim-layout',JSON.stringify({top:TOPAPPS,f:Object.fromEntries(Object.entries(FOLD).map(([k,F])=>[k,F.a])),known:Object.keys(APPB)}))}catch(e){}}
 function resetLay(){try{localStorage.removeItem('livssim-layout')}catch(e){}TOPAPPS=[...LAYD.top];for(const k in FOLD)FOLD[k].a=[...LAYD.f[k]];drawApps()}
-if(artOK)for(const k in APPB){const ic=APPB[k].querySelector('.ic');if(!ic||ic.querySelector('img.aic'))continue;const im=document.createElement('img');im.className='aic';im.alt='';im.src='img/i/'+k+'.webp';im.decoding='async';im.onerror=()=>{ic.classList.remove('art');im.remove()};ic.classList.add('art');ic.insertBefore(im,ic.firstChild)}
+for(const k in APPB){const ic=APPB[k].querySelector('.ic');if(!ic||!GLY[k])continue;let c=ic.dataset.c||'';if(!c){const m=(ic.style.backgroundColor||ic.style.background).match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);const h=(ic.getAttribute('style')||'').match(/#[0-9a-f]{6}/i);c=h?h[0]:m?'#'+[m[1],m[2],m[3]].map(v=>(+v).toString(16).padStart(2,'0')).join(''):''}if(!c)continue;ic.dataset.c=c;ic.classList.add('gly');ic.style.background=`linear-gradient(155deg,${hexMix(c,'#ffffff',.28)} 0%,${c} 52%,${hexMix(c,'#000000',.14)} 100%)`;const old=ic.querySelector('svg');const sv=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${GLY[k]}</svg>`;if(old)old.outerHTML=sv;else ic.insertAdjacentHTML('afterbegin',sv)}
+if(artOK&&ICONART)for(const k in APPB){const ic=APPB[k].querySelector('.ic');if(!ic||ic.querySelector('img.aic'))continue;const im=document.createElement('img');im.className='aic';im.alt='';im.src='img/i/'+k+'.webp';im.decoding='async';im.onerror=()=>{ic.classList.remove('art');im.remove()};ic.classList.add('art');ic.insertBefore(im,ic.firstChild)}
 loadLay();
 let editApps=false;const EBAR=document.createElement('div');EBAR.className='ebar';EBAR.innerHTML='<span class="sub">Dra apparna dit du vill. Släpp en app på en mapp för att lägga den där.</span><span class="row" style="margin:0"><button data-ereset="1">Återställ</button><button class="primary" data-edone="1">Klar</button></span>';
 const FHEAD=document.createElement('div');FHEAD.className='fhead';FHEAD.innerHTML='<button class="back" data-fback="1" aria-label="Tillbaka till alla appar">‹ Appar</button><b></b>';
