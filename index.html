@@ -833,7 +833,7 @@ const envScore=()=>{let e=HOMES[S.home].env;if(S.pk==='fisk')e+=3;if(S.heir&&hlH
 const envBonus=()=>Math.min(16,Math.round(envScore()*.32));
 const KIDRENT=40;
 const CARS=[{n:'Ingen bil',p:0},{n:'Begagnad kombi',p:8000,d:'Mindre trött efter jobbet'},{n:'Ny elbil',p:25000,d:'Bekväm och tyst, lite statushumör'},{n:'Sportbil',p:60000,d:'Ren lyx och mycket statushumör'}];
-const EVIMG=new Set(['brollop','bebis','examen','befordran','nyhem']);
+const EVIMG=new Set(['brollop','bebis','examen','befordran','nyhem','pension']);
 function evCard(title,t,img,ch){if(bulk||!EVIMG.has(img))return;lastRes={title,t,ch:ch||[],good:true,bad:false,auto:false,key:Math.random(),img,plain:1,until:Date.now()+20000}}
 function evImgFor(p){const k=!p.m&&S.married?'brollop':S.kids.length>p.k?'bebis':S.home>p.h?'nyhem':!p.r&&S.retired?'pension':carLv()>p.c?'befordran':S.money-p.$>=100000?'lotto':null;return k&&EVIMG.has(k)?k:null}
 const TIMG=new Set(['fjall','gotland','kopenhamn','paris','rom','thailand','newyork']);
