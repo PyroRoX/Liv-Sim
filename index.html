@@ -3359,12 +3359,13 @@ function renderKids(id,p){
   else if(ka==='cry'){pos=render.kp0&&render.kp0[i]||pos;prop='<path d="M-6 -52v5M6 -52v5" stroke="#5fb3e6" stroke-width="2" stroke-linecap="round"/>';em='cloud'}
   else if(ka==='fight'){pos=[250+i*30,214];em='bang'}
   if(together)pos=[p[0]+(i%2?-30:30)*(1+Math.floor(i/2)*.6),p[1]+4];
-  if(night&&st!=='Tonåring')pos=S.home>0?[506+i*18,150]:[428+i*12+off('sofa'),170];
+  let flip=false;const lie=(night&&st!=='Tonåring')||ka==='nap';
+  if(lie){const L=(st==='Bebis'?54:78)*sc,sl=S.home>0?i-1:i;if(sl<0)pos=[504+L,139];else if(sl%2===0)pos=[400+L+off('sofa'),140-sl*3];else{pos=[466-L+off('sofa'),138-sl*3];flip=true}seat=false;prop=`<rect x="-15" y="${st==='Bebis'?-23:-31}" width="30" height="${st==='Bebis'?25:33}" rx="6" fill="${blanketCol()}"/>`}
   render.kp0=render.kp0||[];if(ka!=='cry')render.kp0[i]=pos;render.kpos[i]=pos;
-  mvTo(el,pos[0],pos[1]);el.querySelector('.ks').setAttribute('transform',`scale(${seat?sc*.9:sc})`);
-  const kpe=el.querySelector('.kp');if(kpe.dataset.a!==ka){kpe.dataset.a=ka;kpe.innerHTML=prop}
+  mvTo(el,pos[0],pos[1]);el.querySelector('.ks').setAttribute('transform',lie?`rotate(${flip?90:-90}) scale(${flip?-sc:sc} ${sc})`:`scale(${seat?sc*.9:sc})`);
+  const kpe=el.querySelector('.kp'),kk=ka+(lie?'L':'');if(kpe.dataset.a!==kk){kpe.dataset.a=kk;kpe.innerHTML=prop}
   const ke=el.querySelector('.kem');const ek=em+'|'+sc;if(ke.dataset.e!==ek){ke.dataset.e=ek;ke.innerHTML=em?`<g transform="translate(0 ${-90*sc-8}) scale(.7)">${EMB+EMO[em]}</g>`:''}
-  const c=ka==='cry'||ka==='fight'?-4:((k.hunger+k.att)/2-50)/8;el.querySelector('.km').setAttribute('d',st==='Bebis'?`M-2.8 -31.6Q0 ${-31.6+c*.6} 2.8 -31.6`:`M-5 -49Q0 ${-49+c} 5 -49`);el.classList.toggle('zz',night&&st!=='Tonåring'||ka==='nap')})}
+  const c=ka==='cry'||ka==='fight'?-4:((k.hunger+k.att)/2-50)/8;el.querySelector('.km').setAttribute('d',st==='Bebis'?`M-2.8 -31.6Q0 ${-31.6+c*.6} 2.8 -31.6`:`M-5 -49Q0 ${-49+c} 5 -49`);el.classList.toggle('zz',lie)})}
 function renderPartner(id,pk){const g=$('#pt');if(!S.partner||!S.pa||pk){g.style.display='none';return}
  if(!S.plook)S.plook=randLook(S.look.g==='k'?'m':'k');
  const P=S.pa,lk=JSON.stringify(S.plook)+(age()>=55?age()>=65?2:1:0);if(g.dataset.l!==lk){g.dataset.l=lk;g.querySelector('.ps').innerHTML=figure(S.plook,age())}
