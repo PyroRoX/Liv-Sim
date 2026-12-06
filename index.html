@@ -833,7 +833,7 @@ const envScore=()=>{let e=HOMES[S.home].env;if(S.pk==='fisk')e+=3;if(S.heir&&hlH
 const envBonus=()=>Math.min(16,Math.round(envScore()*.32));
 const KIDRENT=40;
 const CARS=[{n:'Ingen bil',p:0},{n:'Begagnad kombi',p:8000,d:'Mindre trött efter jobbet'},{n:'Ny elbil',p:25000,d:'Bekväm och tyst, lite statushumör'},{n:'Sportbil',p:60000,d:'Ren lyx och mycket statushumör'}];
-const EVIMG=new Set(['brollop','bebis','examen','befordran']);
+const EVIMG=new Set(['brollop','bebis','examen','befordran','nyhem']);
 function evCard(title,t,img,ch){if(bulk||!EVIMG.has(img))return;lastRes={title,t,ch:ch||[],good:true,bad:false,auto:false,key:Math.random(),img,plain:1,until:Date.now()+20000}}
 function evImgFor(p){const k=!p.m&&S.married?'brollop':S.kids.length>p.k?'bebis':S.home>p.h?'nyhem':!p.r&&S.retired?'pension':carLv()>p.c?'befordran':S.money-p.$>=100000?'lotto':null;return k&&EVIMG.has(k)?k:null}
 const TIMG=new Set(['fjall','gotland','kopenhamn','paris','rom','thailand','newyork']);
@@ -3079,6 +3079,7 @@ function step(){
  if(S.partner){paTick();if(S.t%60===30)paSocial()}
  if(S.t%60===0){histHour();achTick();evTick();wishTick();aspTick();wxTick();lifeOutside();famVisit();if(!bulk)holidayTick();if(S.t%360===0)illCheck();if(S.sick&&S.t>=S.sick.until){log(`${S.name} är frisk igen.`);S.sick=null}}
  if(S.t%1440===0)midnight();
+ if(S.homeSeen==null||S.home<S.homeSeen)S.homeSeen=S.home;else if(S.home>S.homeSeen){S.homeSeen=S.home;evCard('Nytt hem!',`${S.name} har flyttat in i ${['en etta','en tvåa','ett radhus','en villa'][S.home]}. ${HOMES[S.home].d}.`,'nyhem',[['Inflyttning',true]])}
  {const ct=S.retired||S.unemp?-1:CT();if(S.ctSeen==null||ct<S.ctSeen)S.ctSeen=ct;else if(ct>S.ctSeen){S.ctSeen=ct;if(ct>0)evCard('Befordrad!',`${S.name} är nu ${CAREERS[S.career].t[ct].toLowerCase()}. Lönen höjs!`,'befordran',[['Ny titel',true]])}}
  if(S.babyDue&&S.t>=S.babyDue){const lk=inheritLook(S.look,S.plook||randLook());const nm=nameFor(lk.g,[S.name,S.partner,...S.kids.map(k=>k.name)])||pick1(NAMES);S.kids.push({name:nm,born:S.t,col:KCOL[S.kids.length%3],look:lk});initKid(S.kids[S.kids.length-1]);S.babyDue=0;log(`${S.name} och ${S.partner} fick ${lk.g==='k'?'en dotter':'en son'}: ${nm}!`);addMem(`${nm} föddes`,13);react('good',[['Välkommen '+nm+'!',true]],{icon:'heart',big:true});addM('Nybliven förälder',10,2880);if(!bulk&&EVIMG.has('bebis'))lastRes={title:'Välkommen '+nm,t:`${S.name} och ${S.partner} fick ${lk.g==='k'?'en dotter':'en son'}: ${nm}!`,ch:[['Nybliven förälder',true]],good:true,bad:false,auto:false,key:Math.random(),img:'bebis',plain:1,until:Date.now()+20000}}
  S.moodlets=S.moodlets.filter(x=>x.until>S.t);
