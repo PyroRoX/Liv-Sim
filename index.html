@@ -1609,6 +1609,106 @@ const EV=[
  {id:'j_brott3',c:S=>S.career==='brott'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`Ett rivaliserande gäng vill ta över ${S.name}s område.`,d:1,o:[
   {t:'Förhandla',f:S=>{if(Math.random()<.45+.05*lvl(S.xp.charm)){S.payMult*=1.08;addM('Respekterad',8,1440);return'Ni delade upp stan. Inkomsterna ökar.'}S.money-=3000;addM('Hotad',-10,1440);return'Förhandlingen gick illa. 3 000 kr i ”skadestånd”.'}},
   {t:'Dra sig undan',f:S=>{S.payMult*=.95;return'Lugnare, men mindre pengar.'}}]},
+ {id:'j_kon4',c:S=>S.career==='kontor'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:0.22,cd:5760,t:S=>`Kaffemaskinen på kontoret har gått sönder och stämningen rasar.`,d:1,o:[
+  {t:'Köpa en ny (1 500 kr)',f:S=>{S.money-=1500;S.friends.filter(f=>f.k==='kollega').forEach(f=>friendGain(f,10));addM('Kontorets hjälte',8,1440);return'Kollegorna hyllar '+S.name+' som en hjälte.'}},
+  {t:'Leva med det',f:S=>{addM('Koffeinbrist',-4,720);return'Det blev te i en vecka.'}}]},
+ {id:'j_kon5',c:S=>S.career==='kontor'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`Afterwork med kollegorna – chefen har bokat karaoke!`,d:1,o:[
+  {t:'Ta micken',f:S=>{if(Math.random()<.45+.04*(lvl(S.xp.musik)+lvl(S.xp.charm))){addM('Karaokestjärna',10,1440);gain('charm',20);return'Hela baren sjöng med i refrängen!'}addM('Falsksång',-4,720);return'Chefen filmade. Klippet lever kvar i gruppchatten.'}},
+  {t:'Gå hem tidigt',f:S=>{return'Soffan var också trevlig.'}}]},
+ {id:'j_vard4',c:S=>S.career==='vard'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:0.22,cd:5760,t:S=>`Strömavbrott på sjukhuset mitt i natten! Reservkraften dröjer.`,d:1,o:[
+  {t:'Hålla lugnet och leda arbetet',f:S=>{gain('intellekt',30);gain('charm',20);addM('Lugn under press',10,1440);return'Alla patienter klarade sig. Chefen tackade personligen.'}},
+  {t:'Ringa jouren och vänta',f:S=>{return'Lamporna tändes efter tio långa minuter.'}}]},
+ {id:'j_vard5',c:S=>S.career==='vard'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:0.22,cd:5760,t:S=>`En kollega somnar stående efter sitt tredje nattpass i rad.`,d:1,o:[
+  {t:'Täcka upp för hen',f:S=>{S.needs.energy=clamp(S.needs.energy-25);const f=S.friends.find(f=>f.k==='kollega');if(f)friendGain(f,15);addM('Ställde upp',6,720);return'Kollegan fick sova en timme. Vänskapen stärktes.'}},
+  {t:'Säga till chefen',f:S=>{return'Schemat ändrades – bra för alla i längden.'}}]},
+ {id:'j_konst4',c:S=>S.career==='konst'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`En känd musiker vill ha en av ${S.name}s tavlor som skivomslag.`,d:1,o:[
+  {t:'Sälja rättigheterna',f:S=>{S.money+=4000;S.stats.earned+=4000;if(S.sm)S.sm.f+=rnd(400);addM('Konst på skivomslag',8,1440);return'+4 000 kr och tavlan syns i alla skivbutiker.'}},
+  {t:'Säga nej',f:S=>{return'Tavlan får hänga kvar i ateljén.'}}]},
+ {id:'j_konst5',c:S=>S.career==='konst'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`Kommunen söker en konstnär till en jättelik väggmålning i centrum.`,d:1,o:[
+  {t:'Söka uppdraget',f:S=>{if(Math.random()<.4+.05*lvl(S.xp.kreativitet)){S.money+=10000;S.stats.earned+=10000;addMem('målade en väggmålning i centrum',7);addM('Fick uppdraget',10,1440);return'Uppdraget blev '+S.name+'s! +10 000 kr.'}return'En annan konstnär fick det den här gången.'}},
+  {t:'Strunta i det',f:S=>{return'Ateljén räcker gott.'}}]},
+ {id:'j_idr4',c:S=>S.career==='idrott'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`Ett energidrycksmärke vill ha med ${S.name} i en reklamfilm.`,d:1,o:[
+  {t:'Ställa upp',f:S=>{S.money+=5000;S.stats.earned+=5000;return'Reklamfilmen visas före varje fotbollsmatch. +5 000 kr.'}},
+  {t:'Tacka nej',f:S=>{return'Det smakade ändå bara socker.'}}]},
+ {id:'j_idr5',c:S=>S.career==='idrott'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`Laget åker på träningsläger på Mallorca i en vecka.`,d:1,o:[
+  {t:'Åka med',f:S=>{gain('styrka',60);S.needs.fun=clamp(S.needs.fun+30);if(S.partner)paLove(-4);return'Sol, intervaller och lagbygge. Formen är på topp.'}},
+  {t:'Stanna hemma',f:S=>{if(S.partner)paLove(4);return'Träning i regnet hemma fick duga.'}}]},
+ {id:'j_tech4',c:S=>S.career==='tech'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:0.22,cd:5760,t:S=>`Hela företagets server kraschar mitt på Black Friday!`,d:1,o:[
+  {t:'Jobba hela natten',f:S=>{S.money+=3000;S.stats.earned+=3000;S.needs.energy=clamp(S.needs.energy-40);gain('intellekt',40);return'Allt rullade igen vid midnatt. +3 000 kr i övertid.'}},
+  {t:'Gå hem enligt schemat',f:S=>{addM('Snack på jobbet',-4,720);return'Kollegorna fick slita utan '+S.name+'.'}}]},
+ {id:'j_tech5',c:S=>S.career==='tech'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`Ett mejl från ”chefen” ber ${S.name} föra över 3 000 kr omgående.`,d:1,o:[
+  {t:'Granska avsändaren',f:S=>{gain('intellekt',20);addM('Avslöjade bluffen',6,720);return'Bluffmejl! IT-avdelningen tackade för varningen.'}},
+  {t:'Föra över pengarna',f:S=>{S.money-=3000;addM('Lurad',-8,1440);return'Pengarna försvann till ett utländskt konto.'}}]},
+ {id:'j_kock4',c:S=>S.career==='kock'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:0.22,cd:5760,t:S=>`En gäst hävdar att det låg ett hårstrå i soppan och vägrar betala.`,d:1,o:[
+  {t:'Bjuda på maten',f:S=>{addM('Kunden har alltid rätt',-2,360);return'Gästen gick nöjd. Recensionen blev fem stjärnor.'}},
+  {t:'Stå på sig',f:S=>{if(Math.random()<.5){addM('Vann diskussionen',4,360);return'Hårstrået var gästens eget. Hen betalade surt.'}addM('Dålig recension',-6,1440);return'Gästen skrev en elak recension på nätet.'}}]},
+ {id:'j_kock5',c:S=>S.career==='kock'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`Ett tv-program vill ha med ${S.name} i en matlagningstävling.`,d:1,o:[
+  {t:'Tävla',f:S=>{gain('matlagning',50);if(Math.random()<.3+.05*lvl(S.xp.matlagning)){S.money+=20000;S.stats.earned+=20000;if(S.sm)S.sm.f+=1000+rnd(2000);addMem('vann en matlagningstävling på tv',9);return'Vinst! +20 000 kr och hela Sverige vill ha receptet.'}addM('Åkte ut',-4,720);return'Såsen skar sig i semifinalen.'}},
+  {t:'Avböja',f:S=>{return'Köket är scen nog.'}}]},
+ {id:'j_mus4',c:S=>S.career==='musik'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`En känd producent vill köpa en av ${S.name}s låtar.`,d:1,o:[
+  {t:'Sälja den (15 000 kr)',f:S=>{S.money+=15000;S.stats.earned+=15000;return'Låten blev en hit – med någon annans röst.'}},
+  {t:'Behålla den',f:S=>{if(Math.random()<.25){S.money+=25000;S.stats.earned+=25000;return'Egen release – och den gick ännu bättre! +25 000 kr.'}return'Den ligger kvar i byrålådan tills vidare.'}}]},
+ {id:'j_mus5',c:S=>S.career==='musik'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`Grannarna klagar på att ${S.name} övar trummor sent på kvällarna.`,d:1,o:[
+  {t:'Köpa ljuddämpning (2 000 kr)',f:S=>{S.money-=2000;addM('Snäll granne',4,720);return'Nu hörs bara ett svagt dunk.'}},
+  {t:'Fortsätta öva',f:S=>{gain('musik',30);addM('Arga grannar',-6,1440);return'Någon satte upp en arg lapp i trapphuset.'}}]},
+ {id:'j_bygg4',c:S=>S.career==='bygg'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`Bygget blev klart före schemat och beställaren ger laget en bonus.`,d:1,o:[
+  {t:'Dela lika',f:S=>{S.money+=1500;S.friends.filter(f=>f.k==='kollega').forEach(f=>friendGain(f,8));return'+1 500 kr och glada kollegor.'}},
+  {t:'Ta en större del',f:S=>{S.money+=3000;S.friends.filter(f=>f.k==='kollega').forEach(f=>friendGain(f,-10));return'+3 000 kr – men stämningen i bodan blev kylig.'}}]},
+ {id:'j_bygg5',c:S=>S.career==='bygg'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`En tv-kanal söker en snickare till ett renoveringsprogram.`,d:1,o:[
+  {t:'Medverka',f:S=>{if(Math.random()<.45+.05*lvl(S.xp.charm)){S.money+=8000;S.stats.earned+=8000;if(S.sm)S.sm.f+=rnd(1500);return'Tittarna älskade '+S.name+'! +8 000 kr.'}return'Klipptes bort i redigeringen. Typiskt.'}},
+  {t:'Tacka nej',f:S=>{return'Hellre spika än prata.'}}]},
+ {id:'j_sko4',c:S=>S.career==='skola'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`Klassen ska på skolresa till Gotland men det saknas en vuxen som följer med.`,d:1,o:[
+  {t:'Följa med',f:S=>{S.needs.energy=clamp(S.needs.energy-25);S.needs.social=clamp(S.needs.social+30);addMem('följde med klassen till Gotland',5);return'Ringmuren, glass och ingen som sov på färjan.'}},
+  {t:'Säga nej',f:S=>{return'En förälder ställde upp i stället.'}}]},
+ {id:'j_sko5',c:S=>S.career==='skola'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:0.22,cd:5760,t:S=>`Huvudlöss har brutit ut i klassen!`,d:1,o:[
+  {t:'Luskamma alla själv',f:S=>{S.needs.hygiene=clamp(S.needs.hygiene-30);addM('Kliar överallt',-4,720);return'Alla lössen borta – men det kliar i hårbotten.'}},
+  {t:'Ringa föräldrarna',f:S=>{return'Lusschampot tog slut på apoteket.'}}]},
+ {id:'j_pol4',c:S=>S.career==='polis'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:0.22,cd:5760,t:S=>`En borttappad hund springer rakt in på polisstationen.`,d:1,o:[
+  {t:'Ta hand om den',f:S=>{addM('Hundvän',6,720);if(!S.pk&&Math.random()<.4){petGet('hund');addMem(`adopterade ${S.pet} från polisstationen`,7);return'Ingen ägare hörde av sig. '+S.pet+' flyttade hem till '+S.name+'!'}return'Ägaren kom springande efter en timme. Glädjetårar.'}},
+  {t:'Lämna till hundstallet',f:S=>{return'Hundstallet tog hand om den.'}}]},
+ {id:'j_pol5',c:S=>S.career==='polis'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`${S.name} ska föreläsa om trafiksäkerhet för en skolklass.`,d:1,o:[
+  {t:'Göra det roligt',f:S=>{gain('charm',30);addM('Barnen skrattade',6,720);return'Barnen fick provsitta i polisbilen. Succé!'}},
+  {t:'Läsa från papper',f:S=>{return'Halva klassen somnade.'}}]},
+ {id:'j_brott4',c:S=>S.career==='brott'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`Ligan behöver någon som kör flyktbilen i natt.`,d:1,o:[
+  {t:'Köra',f:S=>{if(!S.lic){arrest(CT());return'Utan körkort blev det en trafikkontroll direkt...'}if(Math.random()<.75){S.money+=5000;S.stats.earned+=5000;return'Smidig körning. +5 000 kr.'}arrest(CT());return'Polisen spärrade vägen.'}},
+  {t:'Säga nej',f:S=>{return'Någon annan fick köra.'}}]},
+ {id:'j_brott5',c:S=>S.career==='brott'&&!S.retired&&!S.unemp&&!S.jail,r:0.22,cd:5760,t:S=>`${S.name} misstänker att en ny medlem i ligan är civilpolis.`,d:1,o:[
+  {t:'Avslöja hen',f:S=>{if(Math.random()<.5+.05*lvl(S.xp.intellekt)){S.payMult*=1.05;addM('Skarpsynt',6,1440);return'Rätt misstanke! Ligan litar mer på '+S.name+' nu.'}arrest(CT());return'Det var en test – och '+S.name+' föll för den.'}},
+  {t:'Hålla låg profil',f:S=>{return'Ligga lågt kan rädda en.'}}]},
+ {id:'sp_kontor',c:S=>S.career==='kontor'&&!S.retired&&!S.unemp&&!S.jail&&S.shifts>=5,r:0.012,cd:2880000,t:S=>`★ Styrelsen i New York ringer: de vill att ${S.name} blir ny VD för hela koncernen!`,d:1,o:[
+  {t:'Tacka ja',f:S=>{(S.spec??={})['kontor']=1;S.payMult*=1.5;addM('Ny VD!',20,4320);addMem('blev VD för hela koncernen',12);return'VD! Lönen höjs med 50 % och kontoret har utsikt över hela stan.'}},
+  {t:'Tacka nej',f:S=>{(S.spec??={})['kontor']=1;addM('Valde livet',8,2880);return'Erbjudandet var smickrande, men livet är viktigare än jobbet.'}}]},
+ {id:'sp_vard',c:S=>S.career==='vard'&&!S.retired&&!S.unemp&&!S.jail&&S.shifts>=5,r:0.012,cd:2880000,t:S=>`★ Nobelkommittén ringer! ${S.name}s forskning tilldelas Nobelpriset i medicin.`,d:0,o:[
+  {t:'Ta emot priset',f:S=>{(S.spec??={})['vard']=1;S.money+=100000;S.stats.earned+=100000;addM('Nobelpristagare',25,5760);addMem('fick Nobelpriset i medicin',15);return'Konserthuset, kungen och 100 000 kr i prissumma.'}}]},
+ {id:'sp_konst',c:S=>S.career==='konst'&&!S.retired&&!S.unemp&&!S.jail&&S.shifts>=5,r:0.012,cd:2880000,t:S=>`★ En av ${S.name}s tidiga tavlor säljs på auktion i London för miljoner!`,d:0,o:[
+  {t:'Fira med champagne',f:S=>{(S.spec??={})['konst']=1;S.money+=250000;S.stats.earned+=250000;addM('Världsberömd',22,5760);addMem('blev världsberömd konstnär',14);return'Andelen av försäljningen: 250 000 kr. Kritikerna kallar '+S.name+' en ny mästare.'}}]},
+ {id:'sp_idrott',c:S=>S.career==='idrott'&&!S.retired&&!S.unemp&&!S.jail&&S.shifts>=5,r:0.012,cd:2880000,t:S=>`★ ${S.name} tas ut till OS – och vinner guld!`,d:0,o:[
+  {t:'Fira med hela Sverige',f:S=>{(S.spec??={})['idrott']=1;S.payMult*=1.3;S.money+=50000;S.stats.earned+=50000;addM('Olympisk mästare',25,5760);addMem('vann OS-guld',15);return'Guldmedaljen hänger på väggen. Sponsorer ringer i en strid ström.'}}]},
+ {id:'sp_tech',c:S=>S.career==='tech'&&!S.retired&&!S.unemp&&!S.jail&&S.shifts>=5,r:0.012,cd:2880000,t:S=>`★ ${S.name}s sidoprojekt blir en app som hela världen använder. Ett jätteföretag vill köpa den!`,d:1,o:[
+  {t:'Sälja för en miljon',f:S=>{(S.spec??={})['tech']=1;S.money+=1000000;S.stats.earned+=1000000;addM('Teknikmiljonär',22,5760);addMem('sålde sin app för en miljon',14);return'En miljon kronor på kontot. Dags att pensionera tangentbordet?'}},
+  {t:'Behålla och växa',f:S=>{(S.spec??={})['tech']=1;S.payMult*=2;if(S.sm)S.sm.f+=20000;addM('Grundare',18,5760);addMem('byggde en app som hela världen använder',14);return'Lönen fördubblas och '+S.name+' syns på varenda teknikkonferens.'}}]},
+ {id:'sp_kock',c:S=>S.career==='kock'&&!S.retired&&!S.unemp&&!S.jail&&S.shifts>=5,r:0.012,cd:2880000,t:S=>`★ Kungen åt på restaurangen i går – och nu vill hovet att ${S.name} lagar Nobelmiddagen.`,d:0,o:[
+  {t:'Ta uppdraget',f:S=>{(S.spec??={})['kock']=1;S.money+=40000;S.stats.earned+=40000;gain('matlagning',150);addM('Kunglig kock',22,5760);addMem('lagade Nobelmiddagen',14);return'1 300 gäster i Stadshuset – och alla tallrikar kom tillbaka tomma.'}}]},
+ {id:'sp_musik',c:S=>S.career==='musik'&&!S.retired&&!S.unemp&&!S.jail&&S.shifts>=5,r:0.012,cd:2880000,t:S=>`★ ${S.name} representerar Sverige i Eurovision – och vinner hela tävlingen!`,d:0,o:[
+  {t:'Sjunga segerlåten igen',f:S=>{(S.spec??={})['musik']=1;S.money+=80000;S.stats.earned+=80000;if(S.sm)S.sm.f+=50000;addM('Eurovisionvinnare',25,5760);addMem('vann Eurovision',15);return'Douze points! Hela Europa nynnar på låten.'}}]},
+ {id:'sp_bygg',c:S=>S.career==='bygg'&&!S.retired&&!S.unemp&&!S.jail&&S.shifts>=5,r:0.012,cd:2880000,t:S=>`★ Grävskopan slår i något hårt – ${S.name} har hittat en vikingagrav full av silver!`,d:0,o:[
+  {t:'Ringa länsstyrelsen',f:S=>{(S.spec??={})['bygg']=1;S.money+=60000;addM('Vikingafynd',20,5760);addMem('hittade en vikingaskatt',14);return'Fyndet ställs ut på Historiska museet med '+S.name+'s namn på skylten. Hittelön: 60 000 kr.'}}]},
+ {id:'sp_skola',c:S=>S.career==='skola'&&!S.retired&&!S.unemp&&!S.jail&&S.shifts>=5,r:0.012,cd:2880000,t:S=>`★ ${S.name} utses till Årets lärare och får priset av kungen på Stockholms slott.`,d:0,o:[
+  {t:'Hålla tacktal',f:S=>{(S.spec??={})['skola']=1;S.money+=25000;S.payMult*=1.1;addM('Årets lärare',20,5760);addMem('blev Årets lärare',13);return'Tidigare elever stod i kö för att gratulera.'}}]},
+ {id:'sp_polis',c:S=>S.career==='polis'&&!S.retired&&!S.unemp&&!S.jail&&S.shifts>=5,r:0.012,cd:2880000,t:S=>`★ ${S.name} spårar upp de stulna kronjuvelerna som varit försvunna i åratal!`,d:0,o:[
+  {t:'Lämna tillbaka dem till slottet',f:S=>{(S.spec??={})['polis']=1;S.payMult*=1.25;addM('Mästerdetektiv',22,5760);addMem('hittade de stulna kronjuvelerna',14);return'Rikspolischefen delar ut en medalj. Lönen höjs med 25 %.'}}]},
+ {id:'sp_brott',c:S=>S.career==='brott'&&!S.retired&&!S.unemp&&!S.jail&&S.shifts>=5,r:0.012,cd:2880000,t:S=>`★ Ett unikt tillfälle: århundradets kupp mot ett bankvalv fullt av guld.`,d:1,o:[
+  {t:'Genomföra kuppen',f:S=>{if(Math.random()<.5+.03*lvl(S.xp.intellekt)){(S.spec??={})['brott']=1;S.money+=1000000;S.stats.earned+=1000000;addM('Århundradets kupp',22,5760);addMem('genomförde århundradets kupp',14);return'En miljon kronor – och polisen står helt utan spår.'}arrest(6);return'Valvet var en fälla. Det här blir ett långt straff...'}},
+  {t:'Avstå',f:S=>{return'Vissa möjligheter är för bra för att vara sanna.'}}]},
+ {id:'sp_meteor',c:S=>!S.jail,r:0.012,cd:2880000,t:S=>`★ Ett ljussken på natthimlen – en meteorit slår ner bara några meter från ${S.name}!`,d:1,o:[
+  {t:'Sälja den till ett museum',f:S=>{(S.spec??={})['meteor']=1;S.money+=30000;addMem('hittade en meteorit',10);return'Naturhistoriska riksmuseet betalade 30 000 kr.'}},
+  {t:'Behålla den på hyllan',f:S=>{(S.spec??={})['meteor']=1;addM('Har en bit av rymden',10,5760);addMem('hittade en meteorit',10);return'Ett stycke rymd i bokhyllan. Gästerna blir alltid lika imponerade.'}}]},
+ {id:'sp_dubbel',c:S=>!S.jail,r:0.012,cd:2880000,t:S=>`★ Folk stannar ${S.name} på stan och ber om autografer – hen är en exakt kopia av en känd filmstjärna!`,d:1,o:[
+  {t:'Spela med',f:S=>{(S.spec??={})['dubbel']=1;S.money+=5000;S.needs.fun=100;addM('Filmstjärna för en dag',12,2880);return'Gratis middag, VIP-entré och 5 000 kr för ett inhopp i en reklamfilm.'}},
+  {t:'Förklara misstaget',f:S=>{(S.spec??={})['dubbel']=1;addM('Roligt minne',6,1440);return'Folk blev besvikna, men det blev en bra historia.'}}]},
+ {id:'sp_ufo',c:S=>!S.jail,r:0.012,cd:2880000,t:S=>`★ Mitt i natten svävar konstiga ljus över hustaket. Sedan försvinner de spårlöst.`,d:1,o:[
+  {t:'Filma och posta',f:S=>{(S.spec??={})['ufo']=1;if(S.sm)S.sm.f+=3000+rnd(5000);addM('Såg något oförklarligt',10,2880);return'Klippet gick viralt världen över. Ingen kan förklara det.'}},
+  {t:'Gå och lägga sig igen',f:S=>{(S.spec??={})['ufo']=1;addM('Sov oroligt',-2,720);return'Var det en dröm? Ingen kommer någonsin veta.'}}]},
  {id:'gripen',c:S=>false,t:(S,x)=>`${S.name} har gripits av polisen${x>=3?' efter en stor kupp':''}. Nu väntar rättegång.`,d:0,o:[
   {t:'Erkänna',f:(S,x)=>{const mo=2+2*x,fine=1000*(1+x);jailFor(mo,fine);return`Domen blev ${mo} månaders fängelse och ${fine.toLocaleString('sv-SE')} kr i böter.`}},
   {t:'Neka och chansa i rätten',f:(S,x)=>{if(Math.random()<.4+.03*lvl(S.xp.charm)){addM('Frikänd!',10,1440);return'Bevisen räckte inte – frikänd!'}const mo=Math.round((2+2*x)*2.5),fine=2000*(1+x);jailFor(mo,fine);return`Rätten trodde inte på ${S.name}. ${mo} månaders fängelse och ${fine.toLocaleString('sv-SE')} kr i böter.`}}]},
@@ -2429,9 +2529,23 @@ const ACH=[
  {id:'lyckost',n:'Lyckost',d:'Vinna minst 10 000 kr på en gång',t:'s',h:1,c:()=>(S.stats.bigwin||0)>=10000},
  {id:'miljonar',n:'Miljonär',d:'Ha en förmögenhet på 1 000 000 kr',t:'g',h:1,c:()=>netWorth()>=1000000},
  {id:'uppfinnare',n:'Uppfinnare',d:'Få licensintäkter från ett patent',t:'s',h:1,c:()=>!!S.roy},
+ {id:'sp_vd',n:'Från praktikant till VD',d:'Bli erbjuden VD-posten (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['kontor'])},
+ {id:'sp_nobel',n:'Nobelpristagare',d:'Få Nobelpriset i medicin (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['vard'])},
+ {id:'sp_master',n:'Världsberömd konstnär',d:'Sälja en tavla för miljoner (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['konst'])},
+ {id:'sp_os',n:'OS-guld',d:'Vinna ett olympiskt guld (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['idrott'])},
+ {id:'sp_app',n:'Enhörningen',d:'Bygga en app som hela världen använder (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['tech'])},
+ {id:'sp_kunglig',n:'Kunglig kock',d:'Laga Nobelmiddagen (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['kock'])},
+ {id:'sp_esc',n:'Douze points',d:'Vinna Eurovision (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['musik'])},
+ {id:'sp_viking',n:'Vikingaskatten',d:'Hitta en vikingagrav full av silver (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['bygg'])},
+ {id:'sp_larare',n:'Årets lärare',d:'Utses till Årets lärare (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['skola'])},
+ {id:'sp_juvel',n:'Mästerdetektiven',d:'Hitta de stulna kronjuvelerna (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['polis'])},
+ {id:'sp_kupp',n:'Århundradets kupp',d:'Lyckas med den ultimata kuppen (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['brott'])},
+ {id:'sp_sten',n:'Stjärnfall',d:'Hitta en meteorit (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['meteor'])},
+ {id:'sp_dub',n:'Dubbelgångaren',d:'Förväxlas med en filmstjärna (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['dubbel'])},
+ {id:'sp_ljus',n:'Närkontakt',d:'Se ljusen på natthimlen (extremt ovanligt)',t:'g',h:1,c:()=>!!(S.spec&&S.spec['ufo'])},
  {id:'samlare',n:'Samlare',d:'Låsa upp 50 troféer',t:'g',c:()=>Object.keys(S.ach||{}).length>=50,p:()=>[Object.keys(S.ach||{}).length,50]},
  {id:'hundra',n:'Hundraåring',d:'Fylla 100 år',t:'g',c:()=>age()>=100,p:()=>[age(),100]}];
-const ACHCAT=[['Jobb och pengar','lon tusen spar rik halvmiljon miljonar lyckost uppfinnare skuldfri chef mellanchef foretag imperium comeback kampe kris pension omskolad mentor angel examen student'],['Kärlek och familj','karlek gift silver guldbrollop sjalsfrande onskningar nystart ungdom foralder storfam barnbarn tonar karfor'],['Vänner och grannar','vanner bastis sallskap grannvan styrelse hjalte hjalpsam kandis festprisse'],['Hem, stil och djur','flytt villa inred look stil frisyrer djur hund akvarist livskamrat utstallning'],['Fritid och hobbyer','resa resenar tavla konstnar scen minispel storfisk lax gadda bagare grona schack stormastare tavling mangsysslare mastare allround kor god_jul hogtid aret_runt'],['Hälsa och ålder','lycklig tranad halsokost frisk kontroll modern nittio hundra nattuggla regn'],['Släkt och berättelser','slakt dynasti famföretag tradition traditioner arvegods filantrop ek kapsel livsdrom samlare']];
+const ACHCAT=[['Jobb och pengar','lon tusen spar rik halvmiljon miljonar lyckost uppfinnare skuldfri chef mellanchef foretag imperium comeback kampe kris pension omskolad mentor angel examen student'],['Kärlek och familj','karlek gift silver guldbrollop sjalsfrande onskningar nystart ungdom foralder storfam barnbarn tonar karfor'],['Vänner och grannar','vanner bastis sallskap grannvan styrelse hjalte hjalpsam kandis festprisse'],['Hem, stil och djur','flytt villa inred look stil frisyrer djur hund akvarist livskamrat utstallning'],['Fritid och hobbyer','resa resenar tavla konstnar scen minispel storfisk lax gadda bagare grona schack stormastare tavling mangsysslare mastare allround kor god_jul hogtid aret_runt'],['Hälsa och ålder','lycklig tranad halsokost frisk kontroll modern nittio hundra nattuggla regn'],['Legendariska ögonblick','sp_vd sp_nobel sp_master sp_os sp_app sp_kunglig sp_esc sp_viking sp_larare sp_juvel sp_kupp sp_sten sp_dub sp_ljus'],['Släkt och berättelser','slakt dynasti famföretag tradition traditioner arvegods filantrop ek kapsel livsdrom samlare']];
 const achCat=id=>{const c=ACHCAT.find(c=>c[1].split(' ').includes(id));return c?c[0]:'Övrigt'};
 const ACHM=Object.fromEntries(ACH.map(a=>[a.id,a]));
 const ACHG=(()=>{try{return JSON.parse(localStorage.getItem('livssim-ach')||'{}')}catch(e){return{}}})();
