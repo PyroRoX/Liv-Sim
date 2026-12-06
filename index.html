@@ -98,11 +98,12 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 .torso{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}@keyframes breathe{50%{transform:scaleY(1.035)}}
 #ch.a-sleep .torso{animation-duration:5.5s}
 #eyes{transform-box:fill-box;transform-origin:center;animation:blink2 7.3s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-#ch.a-eat #p-eat,#ch.a-snack #p-eat,#ch.a-noodle #p-eat{animation:fork 1.1s ease-in-out infinite;transform-origin:50% 100%}@keyframes fork{50%{transform:translateY(-5px) rotate(-6deg)}}
+#ch.a-eat #p-eat,#ch.a-snack #p-eat,#ch.a-noodle #p-eat,
+#ch.a-w-kock #p-eat{animation:fork 1.1s ease-in-out infinite;transform-origin:50% 100%}@keyframes fork{50%{transform:translateY(-5px) rotate(-6deg)}}
 #ch.a-drink #p-drink{animation:sip 2s ease-in-out infinite;transform-origin:80% 100%}@keyframes sip{50%{transform:rotate(-14deg)}}
-#ch.a-read #book,#ch.a-kidread #book{animation:page 2.4s ease-in-out infinite;transform-origin:50% 100%}@keyframes page{0%,70%,100%{transform:none}80%{transform:scaleX(.88) skewY(-4deg)}}
+#ch.a-read #book,#ch.a-kidread #book,#ch.a-w-skola #book{animation:page 2.4s ease-in-out infinite;transform-origin:50% 100%}@keyframes page{0%,70%,100%{transform:none}80%{transform:scaleX(.88) skewY(-4deg)}}
 #ch.a-paint #p-paint,#ch.a-kidpaint #p-paint,#ch.a-w-konst #p-paint{animation:brush .9s ease-in-out infinite alternate;transform-origin:30% 100%}@keyframes brush{to{transform:rotate(10deg) translateY(-2px)}}
-#ch.a-guitar #p-guitar,#ch.a-pub #p-guitar{animation:strum .35s ease-in-out infinite alternate;transform-origin:30% 60%}@keyframes strum{to{transform:rotate(5deg)}}
+#ch.a-guitar #p-guitar,#ch.a-pub #p-guitar,#ch.a-w-musik #p-guitar{animation:strum .35s ease-in-out infinite alternate;transform-origin:30% 60%}@keyframes strum{to{transform:rotate(5deg)}}
 #ch.a-petplay #p-pet{animation:strk .55s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 0%}@keyframes strk{to{transform:rotate(-9deg) translateX(1px)}}
 #ch.a-petfeed #p-feed{animation:jig .3s steps(2) infinite}
 #ch.a-bake #p-bake{animation:jig .35s steps(2) infinite}
@@ -113,8 +114,10 @@ h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:12px}
 #ch.a-homegym:not(.walking) #chb{animation:squat 2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes squat{50%{transform:scaleY(.88)}}
 #ch.a-w-idrott:not(.walking) #chb{animation:run .45s ease-in-out infinite}@keyframes run{50%{transform:translateY(-5px)}}
 #ch.a-w-idrott #legL{animation:swing .45s ease-in-out infinite alternate}#ch.a-w-idrott #legR{animation:swing .45s ease-in-out infinite alternate-reverse}
-#ch.a-w-kontor:not(.walking) #chb,#ch.a-w-tech:not(.walking) #chb{animation:type .3s steps(2) infinite}@keyframes type{50%{transform:translateY(.8px)}}
-#ch.a-garden:not(.walking) #chb{animation:crouch 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes crouch{0%,100%{transform:none}40%,60%{transform:scaleY(.82) translateY(2px)}}
+#ch.a-w-kontor:not(.walking) #chb,#ch.a-w-tech:not(.walking) #chb,
+#ch.a-w-polis:not(.walking) #chb{animation:type .3s steps(2) infinite}@keyframes type{50%{transform:translateY(.8px)}}
+#ch.a-garden:not(.walking) #chb,
+#ch.a-w-bygg:not(.walking) #chb{animation:crouch 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes crouch{0%,100%{transform:none}40%,60%{transform:scaleY(.82) translateY(2px)}}
 #ch.a-pool #chb{animation:swim 1.6s ease-in-out infinite}@keyframes swim{50%{transform:translateX(6px) rotate(3deg)}}
 #ch.a-play:not(.walking) #chb{animation:joy 1.3s ease infinite}
 #chb.i-stretch{animation:stretch 1.6s ease-in-out;transform-box:fill-box;transform-origin:50% 100%}@keyframes stretch{40%,60%{transform:scaleY(1.08)}}
@@ -273,17 +276,20 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 @keyframes hsleep{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg) translateY(.4px)}}
 @keyframes ftap{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
 @keyframes lean{0%,100%{transform:rotate(0)}50%{transform:rotate(-2.5deg)}}
-#ch.a-guitar #head,#ch.a-pub #head,#ch.a-club #head{animation:hbob .7s ease-in-out infinite}
+#ch.a-guitar #head,#ch.a-pub #head,#ch.a-club #head,#ch.a-w-musik #head{animation:hbob .7s ease-in-out infinite}
 #ch.a-game #head{animation:hbob 1.1s ease-in-out infinite}
-#ch.a-read #head,#ch.a-kidread #head,#ch.a-study #head,#ch.a-library #head{animation:hnod 3.4s ease-in-out infinite}
-#ch.a-eat #head,#ch.a-snack #head,#ch.a-noodle #head,#ch.a-dinner #head{animation:hchew 1.1s ease-in-out infinite}
-#ch.a-eat #mouth,#ch.a-snack #mouth,#ch.a-noodle #mouth,#ch.a-dinner #mouth{transform-box:fill-box;transform-origin:center;animation:talk .55s steps(2) infinite}
+#ch.a-read #head,#ch.a-kidread #head,#ch.a-study #head,#ch.a-library #head,#ch.a-w-skola #head{animation:hnod 3.4s ease-in-out infinite}
+#ch.a-eat #head,#ch.a-snack #head,#ch.a-noodle #head,#ch.a-dinner #head,
+#ch.a-w-kock #head{animation:hchew 1.1s ease-in-out infinite}
+#ch.a-eat #mouth,#ch.a-snack #mouth,#ch.a-noodle #mouth,#ch.a-dinner #mouth,
+#ch.a-w-kock #mouth{transform-box:fill-box;transform-origin:center;animation:talk .55s steps(2) infinite}
 #ch.a-call #head,#ch.a-callpar #head,#ch.a-callkid #head{animation:htilt 2.6s ease-in-out infinite}
 #ch.a-paint #head,#ch.a-kidpaint #head,#ch.a-w-konst #head,#ch.a-bake #head{animation:hlook 2.2s ease-in-out infinite}
-#ch.a-w-kontor #head,#ch.a-w-tech #head{animation:hnod 1.6s ease-in-out infinite}
+#ch.a-w-kontor #head,#ch.a-w-tech #head,
+#ch.a-w-polis #head{animation:hnod 1.6s ease-in-out infinite}
 #ch.a-sleep #head{animation:hsleep 4s ease-in-out infinite}
 #ch.a-date #head,#ch.a-host #head,#ch.a-talkp #head{animation:hlook 3s ease-in-out infinite}
-#ch.a-guitar:not(.walking) #legR,#ch.a-pub:not(.walking) #legR{animation:ftap .35s ease-in-out infinite}
+#ch.a-guitar:not(.walking) #legR,#ch.a-pub:not(.walking) #legR,#ch.a-w-musik:not(.walking) #legR{animation:ftap .35s ease-in-out infinite}
 #ch.a-paint:not(.walking) .torso,#ch.a-w-konst:not(.walking) .torso{animation:lean 2.2s ease-in-out infinite}
 #ch.walking #head{animation:none}
 @media (prefers-reduced-motion:reduce){#head,#ch #legR{animation:none!important}}
@@ -427,6 +433,14 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 .evimg{display:block;width:calc(100% + 32px);margin:-14px -16px 10px;aspect-ratio:2/1;object-fit:cover;border-radius:14px 14px 0 0}
 .endimg{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:14px;margin:0 0 12px;box-shadow:0 2px 8px #0002}
 .ecl{display:none}.zz .ecl{display:inline}.zz .eo{display:none}
+
+.jsteam{animation:jsteam 2.4s ease-in-out infinite}@keyframes jsteam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-12px)}}
+.jbeam{transform-box:fill-box;transform-origin:50% 0;animation:jbeam 3.2s ease-in-out infinite}@keyframes jbeam{0%,100%{transform:rotate(-9deg);opacity:.12}50%{transform:rotate(9deg);opacity:.28}}
+.jhook{animation:jhook 5s ease-in-out infinite}@keyframes jhook{50%{transform:translateY(22px)}}
+.jmix{transform-box:fill-box;transform-origin:50% 50%;animation:jmix 2s linear infinite}@keyframes jmix{to{transform:rotate(360deg)}}
+.jsiren{animation:jsiren 1s steps(1) infinite}@keyframes jsiren{50%{fill:#e2553f}}
+.jbob{animation:jbob .45s ease-in-out infinite alternate}@keyframes jbob{to{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.jsteam,.jbeam,.jhook,.jmix,.jsiren,.jbob{animation:none}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#e2553f">
@@ -690,7 +704,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
    <select id="focus" aria-label="Fokus när behoven är fyllda">
     <option value="balans">Fokus: balans</option><option value="karriar">Fokus: karriär</option><option value="traning">Fokus: träning</option><option value="konst">Fokus: konst</option>
    </select>
-   <select id="career" aria-label="Karriär"><option value="kontor">Karriär: kontor</option><option value="vard">Karriär: vård</option><option value="konst">Karriär: konst</option><option value="idrott">Karriär: idrott</option><option value="tech">Karriär: teknik</option>
+   <select id="career" aria-label="Karriär"><option value="kontor">Karriär: kontor</option><option value="vard">Karriär: vård</option><option value="konst">Karriär: konst</option><option value="idrott">Karriär: idrott</option><option value="tech">Karriär: teknik</option><option value="kock">Karriär: restaurang</option><option value="musik">Karriär: musik</option><option value="bygg">Karriär: bygg</option><option value="skola">Karriär: skola</option><option value="polis">Karriär: polis</option>
    </select>
    <div class="seg" id="speed" aria-label="Spelhastighet"></div>
   </div>
@@ -752,6 +766,16 @@ const TRAITS={
  Atlet:{d:'+ Bygger muskler snabbt · − Äter mycket',xp:{styrka:1.5},rate:{hunger:1.15}},
  Kreativ:{d:'+ Målar och skapar med glöd · − Får tråkigt av rutiner',xp:{kreativitet:1.5},rate:{fun:1.15}},
  Rastlös:{d:'+ Mycket energi och tränar gärna · − Får tråkigt fort',rate:{fun:1.3,energy:.9},xp:{styrka:1.2}},
+ Musikalisk:{d:'+ Lär sig musik snabbt · − Får tråkigt fortare i tystnad',xp:{musik:1.5},rate:{fun:1.1}},
+ Romantisk:{d:'+ Charmig och kärleksfull · − Behöver mer närhet',xp:{charm:1.25},rate:{social:1.2}},
+ Ambitiös:{d:'+ 5 % högre lön och lär sig jobbet snabbt · − Tröttnar fortare',xp:{intellekt:1.2,charm:1.1},rate:{energy:1.1},x:'Lat'},
+ Lat:{d:'+ Vilar upp sig snabbt och tröttnar långsamt · − 5 % lägre lön',fx:{energy:1.3},rate:{energy:.85},xp:{intellekt:.9,styrka:.85},x:'Ambitiös'},
+ Gladlynt:{d:'+ Humöret håller i sig trots tråkiga stunder · − Blir hungrig fortare',w:{fun:.6,social:.7},rate:{hunger:1.1},x:'Grinig'},
+ Grinig:{d:'+ Envis och fokuserad · − Humöret sjunker fortare av tristess',w:{fun:1.5},xp:{intellekt:1.15},x:'Gladlynt'},
+ Hemmakär:{d:'+ Trivs hemma och lagar gärna mat · − Svårare att charma',rate:{fun:.85},xp:{matlagning:1.3,charm:.85},x:'Friluftsmänniska'},
+ Friluftsmänniska:{d:'+ Stark och mår bra ute i naturen · − Blir smutsig fortare',xp:{styrka:1.25},rate:{hygiene:1.15},x:'Hemmakär'},
+ Klantig:{d:'+ Skrattar åt sig själv och har kul · − Slarvig i köket och med hygienen',rate:{fun:.8,hygiene:1.2},xp:{matlagning:.8}},
+ Nattuggla:{d:'+ Kreativ och musikalisk sent på kvällen · − Tröttnar lite fortare',xp:{kreativitet:1.2,musik:1.2},rate:{energy:1.05}},
  Generös:{d:'Mår extra bra av att hjälpa andra',rate:{social:.9},acq:1},Girig:{d:'Pengar betyder mycket – får 5 % mer betalt',acq:1},Orolig:{d:'Stressas lätt och tröttnar fortare',rate:{energy:1.15,fun:1.1},acq:1},Äventyrlig:{d:'Älskar nya upplevelser – får tråkigt fortare hemma',rate:{fun:1.2},acq:1},Modig:{d:'Vågar mer och lär sig charm fortare',xp:{charm:1.2},acq:1},Vis:{d:'Livserfarenhet: lär sig allt lite snabbare',xp:{intellekt:1.15,charm:1.1},acq:1}};
 const MEMS=[{n:'Växte upp på en bondgård',xp:{styrka:180}},{n:'Var bokslukare som barn',xp:{intellekt:180}},{n:'Gick i teaterklubben',xp:{charm:180}},{n:'Gick kvällskurser i konst',xp:{kreativitet:180}},{n:'Hjälpte farmor i köket',xp:{matlagning:180,charm:60},furn:{kitchen:1},b:'+2 nivåer i matlagning, lite charm och en ny spis'},{n:'Växte upp i en musikalisk familj',xp:{musik:180,kreativitet:60},furn:{music:1},b:'+2 nivåer i musik, lite kreativitet och en gitarr'}];
 const NAMES_K=['Alva','Elsa','Maja','Saga','Ella','Vera','Iris','Ebba','Alice','Stella','Linnea','Hanna','Sara','Nora','Wilma','Emma','Sofia','Julia','Moa','Astrid'];
@@ -907,7 +931,12 @@ const CAREERS={kontor:{n:'Kontor',sk:['intellekt','charm'],t:['Praktikant','Assi
  vard:{n:'Vård',sk:['intellekt','styrka'],t:['Vårdbiträde','Undersköterska','Sjuksköterska','Läkare','Överläkare']},
  konst:{n:'Konst och design',sk:['kreativitet','charm'],t:['Gatukonstnär','Illustratör','Designer','Art director','Hyllad konstnär']},
  idrott:{n:'Idrott',sk:['styrka','charm'],t:['Motionär','Klubbspelare','Proffs','Landslagsspelare','Stjärna']},
- tech:{n:'Teknik',sk:['intellekt','kreativitet'],t:['Supporttekniker','Utvecklare','Senior utvecklare','Tech lead','Teknikchef']}};
+ tech:{n:'Teknik',sk:['intellekt','kreativitet'],t:['Supporttekniker','Utvecklare','Senior utvecklare','Tech lead','Teknikchef']},
+ kock:{n:'Restaurang',sk:['matlagning','kreativitet'],t:['Diskare','Kallskänka','Kock','Souschef','Kökschef']},
+ musik:{n:'Musik',sk:['musik','charm'],t:['Gatumusikant','Studiomusiker','Turnémusiker','Soloartist','Rockstjärna']},
+ bygg:{n:'Bygg och hantverk',sk:['styrka','kreativitet'],t:['Lärling','Snickare','Gesäll','Arbetsledare','Byggmästare']},
+ skola:{n:'Skola',sk:['intellekt','charm'],t:['Fritidsledare','Lärarvikarie','Lärare','Förstelärare','Rektor']},
+ polis:{n:'Polis',sk:['styrka','intellekt'],t:['Ordningsvakt','Polisaspirant','Polis','Kommissarie','Polischef']}};
 const skn=k=>SK.find(x=>x[0]===k)[1];
 const carLv=()=>{const c=CAREERS[S.career];return lvl(S.xp[c.sk[0]])+lvl(S.xp[c.sk[1]])};
 const TRAIN={intellekt:'read',charm:'call',styrka:'gym',kreativitet:'paint',matlagning:'eat',musik:'guitar'};
@@ -952,7 +981,7 @@ const hairCol=(L,ag)=>L.dye||L.h>=7?HAIRC[L.h]:ag>=65?'#d9d4cc':ag>=55?'#8f8a84'
 const TOPS={tröja:{n:'Tröja',p:0,st:'vardag'},skjorta:{n:'Skjorta',p:400,st:'formell'},kavaj:{n:'Kavaj',p:1500,st:'formell'},hoodie:{n:'Huvtröja',p:350,st:'mysig'},sport:{n:'Träningströja',p:300,st:'sportig'},randig:{n:'Randig tröja',p:300,st:'cool'},klänning:{n:'Klänning',p:900,st:'festlig'}};
 const ACCS={ingen:{n:'Inget',p:0,st:''},glas:{n:'Glasögon',p:600,st:'formell'},keps:{n:'Keps',p:200,st:'sportig'},mossa:{n:'Mössa',p:150,st:'mysig'},hatt:{n:'Hatt',p:700,st:'cool'},halsband:{n:'Halsband',p:900,st:'festlig'},halsduk:{n:'Halsduk',p:250,st:'mysig'}};
 const STN={vardag:'enkel',formell:'formell',mysig:'mysig',sportig:'sportig',cool:'cool',festlig:'festlig'};
-const CSTY={kontor:'formell',tech:'mysig',vard:'vardag',konst:'cool',idrott:'sportig'};
+const CSTY={kontor:'formell',tech:'mysig',vard:'vardag',konst:'cool',idrott:'sportig',kock:'vardag',musik:'cool',bygg:'sportig',skola:'mysig',polis:'formell'};
 const SLOTS={vardag:'Vardag',jobb:'Jobb',fest:'Fest',traning:'Träning'};
 function topDeco(t,c){const F=`style="fill:${c}"`,hem='<path d="M-12.2 -14.6H12.2" stroke="#0002" stroke-width="2.2" stroke-linecap="round"/>';
  if(t==='skjorta')return`<path d="M-5.6 -42.4L-1 -36.6L0 -38.6L1 -36.6L5.6 -42.4L2 -42.6L0 -40.4L-2 -42.6Z" fill="#fff"/><path d="M0 -38.6V-13" stroke="#0002" stroke-width=".9"/><circle cx="0" cy="-32" r=".9" fill="#0004"/><circle cx="0" cy="-26.5" r=".9" fill="#0004"/><circle cx="0" cy="-21" r=".9" fill="#0004"/><path d="M-9.5 -33.5h4" stroke="#0002" stroke-width="1"/>`;
@@ -992,7 +1021,7 @@ const UPSK={social:'charm',book:'intellekt',active:'styrka',creative:'kreativite
 const KCOL=['#e2553f','#7aa86a','#7b4fa0'];
 const KTMP={Lugn:{d:'Ett stillsamt barn som sällan bråkar.',u:'book'},Busig:{d:'Klättrar på allt och har spring i benen.',u:'active'},Nyfiken:{d:'Frågar ”varför?” hela dagarna.',u:'book'},Blyg:{d:'Gömmer sig gärna bakom en förälder.',u:'creative'},Envis:{d:'Vet exakt vad hen vill – och när.',u:'active'},Glad:{d:'Skrattar åt allt och blir vän med alla.',u:'social'}};
 const KFR={fotboll:{n:'Fotboll',c:300,u:'active'},dans:{n:'Dans',c:400,u:'creative'},musik:{n:'Musikskola',c:500,u:'creative',sk:'musik'},ridning:{n:'Ridning',c:1500,u:'active'},scout:{n:'Scouterna',c:200,u:'social'},kod:{n:'Kodklubb',c:250,u:'book'}};
-const KDREAM={social:['kontor','vard'],book:['tech','vard'],active:['idrott'],creative:['konst']};
+const KDREAM={social:['kontor','vard','skola'],book:['tech','vard','skola'],active:['idrott','bygg','polis'],creative:['konst','musik','kock']};
 const KFX={mat:['fiskpinnar','pannkakor','köttbullar','spagetti med köttfärssås','pizza','glass','tacos','korv med bröd'],farg:['blått','rosa','grönt','gult','lila','rött','svart'],gos:['nallen Bamse','en kanin som heter Lisa','en tygelefant','en dinosaurie','en uggla','en sliten hund'],
  radd:['mörkret','spindlar','åska','dammsugaren','att vara ensam','hundar','monster under sängen'],idol:['en fotbollsspelare','en youtuber','en popstjärna','farfar','mormor','en astronaut','en konstnär']};
 function initKid(k){k.hunger??=80;k.att??=80;k.care??=70;k.up??={social:0,book:0,active:0,creative:0};k.bonus??=0;if(!k.tmp){k.tmp=pick1(Object.keys(KTMP));k.up[KTMP[k.tmp].u]+=3}if(!k.fx){k.fx={};for(const q in KFX)k.fx[q]=pick1(KFX[q])}k.tal??=0}
@@ -1450,6 +1479,21 @@ const EV=[
  {id:'c_idrott',c:S=>S.career==='idrott'&&!S.retired,t:S=>`Tränaren erbjuder en plats i startelvan om ${S.name} kör extraträning hela helgen.`,d:1,o:[
   {t:'Köra extraträning',f:S=>{S.needs.energy=clamp(S.needs.energy-35);gain('styrka',80);if(Math.random()<.6){S.payMult*=1.05;addM('Startelvan!',12,1440);return'Platsen blev hens – och lönen höjdes 5 %.'}return'Det räckte inte den här gången, men formen är bättre.'}},
   {t:'Vila i stället',f:S=>'Kroppen behövde vila.'}]},
+ {id:'c_kock',c:S=>S.career==='kock'&&!S.retired,t:S=>`En matrecensent har bokat bord i kväll. Köket vill att ${S.name} lagar huvudrätten.`,d:1,o:[
+  {t:'Ta chansen',f:S=>{const ok=Math.random()<.4+.06*lvl(S.xp.matlagning);gain('matlagning',50);if(ok){S.payMult*=1.05;addM('Lysande recension',10,1440);return'Recensenten älskade maten! Lönen höjs 5 %.'}addM('Sur recension',-5,720);return'Såsen skar sig. Recensionen blev ljum.'}},
+  {t:'Låt kökschefen sköta det',f:S=>'Kvällen gick lugnt.'}]},
+ {id:'c_musik',c:S=>S.career==='musik'&&!S.retired,t:S=>`Ett band behöver en ersättare till en spelning i helgen. Gaget är 1 200 kr.`,d:1,o:[
+  {t:'Hoppa in',f:S=>{S.money+=1200;S.stats.earned+=1200;S.needs.energy=clamp(S.needs.energy-30);gain('musik',60);addM('Publiken jublade',8,1440);return'Spelningen gick strålande. +1 200 kr.'}},
+  {t:'Tacka nej',f:S=>'Någon annan fick ta platsen.'}]},
+ {id:'c_bygg',c:S=>S.career==='bygg'&&!S.retired,t:S=>`Bygget ligger efter schemat. Chefen frågar om ${S.name} kan jobba övertid på lördag.`,d:1,o:[
+  {t:'Jobba övertid',f:S=>{S.money+=600;S.stats.earned+=600;S.needs.energy=clamp(S.needs.energy-35);gain('styrka',40);return'Huset blev klart i tid. +600 kr.'}},
+  {t:'Ta ledigt',f:S=>{addM('Skön helg',4,720);return'Helgen blev vilsam.'}}]},
+ {id:'c_skola',c:S=>S.career==='skola'&&!S.retired,t:S=>`En elev har svårt med matten och frågar om ${S.name} kan stanna kvar efter lektionen.`,d:1,o:[
+  {t:'Stanna och hjälpa',f:S=>{S.needs.energy=clamp(S.needs.energy-15);gain('charm',30);gain('intellekt',20);addM('Eleven fattade till slut',8,1440);return'Eleven klarade provet veckan efter!'}},
+  {t:'Hänvisa till läxhjälpen',f:S=>'Eleven fick hjälp på annat håll.'}]},
+ {id:'c_polis',c:S=>S.career==='polis'&&!S.retired,t:S=>`Larm om inbrott i en butik precis när passet ska ta slut.`,d:1,o:[
+  {t:'Åka på larmet',f:S=>{S.needs.energy=clamp(S.needs.energy-30);gain('styrka',30);if(Math.random()<.6){S.payMult*=1.03;addM('Tog tjuven',10,1440);return'Tjuven greps på bar gärning! Chefen är imponerad.'}return'Tjuven hann smita, men butiksägaren var tacksam.'}},
+  {t:'Lämna till nästa pass',f:S=>'Kvällspasset tog hand om det.'}]},
  {id:'c_tech',c:S=>S.career==='tech'&&!S.retired&&(hour()>=22||hour()<5),t:S=>`Servern kraschade mitt i natten och jouren ringer.`,d:1,o:[
   {t:'Fixa det',f:S=>{S.money+=500;S.stats.earned+=500;S.needs.energy=clamp(S.needs.energy-35);gain('intellekt',40);return'Allt rullar igen. +500 kr i jourersättning.'}},
   {t:'Stänga av telefonen',f:S=>{addM('Dåligt samvete för jobbet',-6,720);return'Kollegan fick lösa det. Det blir nog snack på måndag.'}}]},
@@ -1961,7 +2005,12 @@ function mgInfo(k){
  if(k==='chess')return{n:'Schackträning',g:'memory',i:'pawn',c:'#5a4636',d:'Träna minnet – hitta alla par av pjäser.',chess:1};
  if(k==='fish')return{n:'Fiska',g:'fish',i:'fish',c:'#2f7f86',d:'Vänta tills flötet dyker – dra upp direkt! För tidigt skrämmer fisken.'};
  if(k==='game'||k==='play')return{n:k==='play'?'Leka med barnen':'TV-spelet',g:'catch',i:k==='play'?'star':'game',c:k==='play'?'#e0a33a':'#7b4fa0',d:'Fånga stjärnorna och undvik de grå molnen. Dra eller använd pilarna.'};
- if(k==='work'){if(S.career==='idrott')return{n:'Träningsmatch',g:'timing',i:'bolt',c:'#2f7f86',d:'Skjut när markören är i det gröna – tre skott mot mål.',L:['Skott 1','Skott 2','Skott 3']};
+ if(k==='work'){if(S.career==='kock')return{n:'Middagsrusningen',g:'timing',i:'chef',c:'#e2553f',d:'Pricka det gröna fältet – hacka, stek och lägg upp.',L:['Hacka','Stek','Lägg upp']};
+  if(S.career==='musik')return{n:'Repetitionen',g:'rhythm',i:'note',c:'#7b4fa0',d:'Spela rätt ton när den når den streckade linjen.'};
+  if(S.career==='bygg')return{n:'Bygget',g:'timing',i:'bolt',c:'#c98a2a',d:'Tryck i rätt läge – mät, såga och spika.',L:['Mät','Såga','Spika']};
+  if(S.career==='polis')return{n:'Spaningen',g:'memory',i:'star',c:'#1f2a44',d:'Para ihop ledtrådarna innan tiden tar slut.'};
+  if(S.career==='skola')return{n:'Rätta proven',g:'quiz',i:'book',c:'#2f5a46',v:'kontor',d:'Räkna ut så många som möjligt på 20 sekunder.'};
+  if(S.career==='idrott')return{n:'Träningsmatch',g:'timing',i:'bolt',c:'#2f7f86',d:'Skjut när markören är i det gröna – tre skott mot mål.',L:['Skott 1','Skott 2','Skott 3']};
   return{n:{kontor:'Kontorsdagen',vard:'Ronden på sjukhuset',tech:'Buggjakt',konst:'Färgblandning'}[S.career],g:'quiz',i:'brain',c:{kontor:'#3d4f7a',vard:'#e2553f',tech:'#2f7f86',konst:'#c98a2a'}[S.career],v:S.career,d:{kontor:'Räkna ut så många som möjligt på 20 sekunder.',vard:'Ge rätt tablett till varje patient – snabbt!',tech:'Hitta raden med buggen innan tiden tar slut.',konst:'Vilken färg blir det när man blandar?'}[S.career]}}
  return null}
 let mgLoop=null;const mgStop=()=>{if(mgLoop){cancelAnimationFrame(mgLoop);mgLoop=null}clearInterval(mgStop.i);clearTimeout(mgStop.t);clearTimeout(mgStop.t2)};
@@ -2105,8 +2154,8 @@ function edMove(dir){const k=edSel;if(!ITEMS[k])return;let o=off(k);for(let st=4
 function svgX(e){const sc=$('#sc'),pt=sc.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(sc.getScreenCTM().inverse()).x}
 
 /* ===== skola och utbildning ===== */
-const GYM={natur:{n:'Naturvetenskap',sk:['intellekt','intellekt'],car:'vard',up:'book'},samhall:{n:'Samhällsvetenskap',sk:['charm','intellekt'],car:'kontor',up:'social'},estet:{n:'Estetiska',sk:['kreativitet','musik'],car:'konst',up:'creative'},teknik:{n:'Teknik',sk:['intellekt','kreativitet'],car:'tech',up:'book'},idrott:{n:'Idrott och hälsa',sk:['styrka','charm'],car:'idrott',up:'active'},rest:{n:'Restaurang',sk:['matlagning','charm'],car:'kontor',up:'social'}};
-const UNI={ekonomi:{n:'Ekonomi',car:'kontor',d:'Leder till kontorskarriären'},lakare:{n:'Läkarprogrammet',car:'vard',d:'Leder till vården'},konst:{n:'Konsthögskolan',car:'konst',d:'Leder till konst och design'},idrott:{n:'Idrottshögskolan',car:'idrott',d:'Leder till idrott'},data:{n:'Datateknik',car:'tech',d:'Leder till teknik'}};
+const GYM={natur:{n:'Naturvetenskap',sk:['intellekt','intellekt'],car:'vard',up:'book'},samhall:{n:'Samhällsvetenskap',sk:['charm','intellekt'],car:'kontor',up:'social'},estet:{n:'Estetiska',sk:['kreativitet','musik'],car:'konst',up:'creative'},teknik:{n:'Teknik',sk:['intellekt','kreativitet'],car:'tech',up:'book'},idrott:{n:'Idrott och hälsa',sk:['styrka','charm'],car:'idrott',up:'active'},rest:{n:'Restaurang',sk:['matlagning','charm'],car:'kock',up:'social'},bygg:{n:'Bygg och anläggning',sk:['styrka','kreativitet'],car:'bygg',up:'active'},musik:{n:'Musik',sk:['musik','charm'],car:'musik',up:'creative'}};
+const UNI={ekonomi:{n:'Ekonomi',car:'kontor',d:'Leder till kontorskarriären'},lakare:{n:'Läkarprogrammet',car:'vard',d:'Leder till vården'},konst:{n:'Konsthögskolan',car:'konst',d:'Leder till konst och design'},idrott:{n:'Idrottshögskolan',car:'idrott',d:'Leder till idrott'},data:{n:'Datateknik',car:'tech',d:'Leder till teknik'},larare:{n:'Lärarprogrammet',car:'skola',d:'Leder till skolan'},polis:{n:'Polisutbildningen',car:'polis',d:'Leder till polisen'},musikhog:{n:'Musikhögskolan',car:'musik',d:'Leder till musik'}};
 function gymSug(k){const up=k.up||{};const order=Object.keys(GYM).sort((a,b)=>(up[GYM[b].up]||0)-(up[GYM[a].up]||0)+(Math.random()-.5)*4);return order.slice(0,3)}
 const GRADE=g=>g>=85?'A':g>=75?'B':g>=60?'C':g>=50?'D':g>=35?'E':'F';
 function schoolDay(){for(const k of homeKids()){const a=kAge(k);if(a<6)continue;k.grade??=60;
@@ -2492,7 +2541,7 @@ function renderGraph(){const el=$('#lgraf');if(!el)return;const H0=S.hist,live=S
 const TP={Glupsk:{l:['bake','cafe','eat','dinner'],h:['noodle']},Sömnig:{l:['read','guitar'],h:['club','gym']},Pigg:{l:['park','swim','gym','homegym']},Social:{l:['call','visitnb','cafe','club','host','talkp'],h:['library']},
  Enstöring:{l:['read','paint','fish','chess','garden'],h:['club','host','visitnb','date']},Pedant:{l:['shower','tank'],h:['koloni','garden']},Bokmal:{l:['read','library','chess','study','kidread'],h:['gym','homegym','club']},
  Atlet:{l:['gym','homegym','park','swim'],h:['game']},Kreativ:{l:['paint','guitar','bake','kidpaint'],h:['jobsearch']},Rastlös:{l:['park','swim','fish','club','gym'],h:['read','study','library','chess']},
- Generös:{l:['visitnb','host','call']},Girig:{l:['biz'],h:['host']},Orolig:{l:['read','game','petplay'],h:['club']},Äventyrlig:{l:['club','swim','fish','park']},Modig:{l:['club','date']},Vis:{l:['chess','read','kidread']}};
+ Musikalisk:{l:['guitar','gig','club'],h:['library']},Romantisk:{l:['date','hugp','talkp','dinner'],h:['jobsearch']},Ambitiös:{l:['work','study','library','jobsearch'],h:['game']},Lat:{l:['tv','game','sleep','noodle'],h:['gym','homegym','study']},Gladlynt:{l:['play','park','cafe','host']},Grinig:{l:['read','chess'],h:['club','host']},Hemmakär:{l:['eat','bake','garden','dinner'],h:['club','mall']},Friluftsmänniska:{l:['park','fish','koloni','swim','walk'],h:['game','mall']},Klantig:{l:['game','play'],h:['chess']},Nattuggla:{l:['paint','guitar','game'],h:['park']},Generös:{l:['visitnb','host','call']},Girig:{l:['biz'],h:['host']},Orolig:{l:['read','game','petplay'],h:['club']},Äventyrlig:{l:['club','swim','fish','park']},Modig:{l:['club','date']},Vis:{l:['chess','read','kidread']}};
 function likes(id){let v=0;for(const t of S.traits||[]){const p=TP[t];if(!p)continue;if(p.l&&p.l.includes(id))v++;if(p.h&&p.h.includes(id))v--}return v}
 function wpick(o){if(!o.length)return null;const w=o.map(id=>{const l=likes(id);return l>0?1+2.5*l:l<0?.25:1}),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<o.length;i++)if((r-=w[i])<0)return o[i];return o.at(-1)}
 const wxBad=()=>S.wx&&['regn','åska','snö'].includes(S.wx.k);
@@ -2638,6 +2687,62 @@ const jDesk=(x,scr='#7fc3e6',w=92)=>`<rect x="${x-w/2}" y="148" width="${w}" hei
  ${[-15,15].map(o=>`<rect x="${x+o-14}" y="120" width="28" height="19" rx="2" fill="#2a2f33"/><rect x="${x+o-12}" y="122" width="24" height="15" fill="${scr}"/><path d="M${x+o-10} 126h12M${x+o-10} 130h18M${x+o-10} 134h8" stroke="#fff" stroke-width="1.2" opacity=".55"/><rect x="${x+o-1.6}" y="139" width="3.2" height="7" fill="#2a2f33"/><rect x="${x+o-6}" y="146" width="12" height="2" rx="1" fill="#2a2f33"/>`).join('')}
  <rect x="${x-12}" y="145" width="24" height="3" rx="1" fill="#e9e6e1"/><circle cx="${x+30}" cy="145.4" r="2.6" fill="#fff" stroke="#c9d1d4"/>`;
 function jobScene(k,c){
+ if(k==='w-kock')return WF('#eef2f1','#b9c3c4','#8f9aa3')+`<rect y="168" width="480" height="72" fill="url(#jtile)"/>
+  <g opacity=".5">${Array.from({length:12},(_,i)=>`<path d="M${i*40} 60V140" stroke="#d6dfdf"/>`).join('')}${[70,90,110,130].map(y=>`<path d="M0 ${y}H480" stroke="#d6dfdf"/>`).join('')}</g>
+  <rect x="150" y="10" width="180" height="34" rx="3" fill="#cfd6d9" ${JO}/><path d="M160 44L130 70H350L320 44Z" fill="#b9c3c6" ${JO}/><rect x="130" y="68" width="220" height="4" fill="#9aa6ab"/>
+  ${[180,240,300].map(x=>`<g class="jsteam" style="animation-delay:${(x/60%3*.6).toFixed(1)}s"><path d="M${x} 120q-6 -10 0 -18q6 -8 0 -16" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></g>`).join('')}
+  <rect x="130" y="138" width="220" height="34" fill="#c6ced1" ${JO}/><rect x="130" y="134" width="220" height="6" rx="1.5" fill="#e3e8ea" ${JO}/>${[160,215,270,325].map(x=>`<circle cx="${x}" cy="152" r="8" fill="#5b636b" ${JO}/><circle cx="${x}" cy="152" r="4" fill="#2a2f33"/>`).join('')}
+  <path d="M166 134v-12h28v12" fill="#4a5258" ${JO}/><rect x="164" y="118" width="32" height="5" rx="2" fill="#5b636b"/><path d="M196 120h14" stroke="#2a2f33" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="240" cy="132" rx="20" ry="3" fill="#2a2f33"/><path d="M220 132h40l-4 -12h-32z" fill="#3a4045" ${JO}/><path d="M260 128h18" stroke="#6b4a3a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M286 134v-16h28v16" fill="#b9784a" ${JO}/><rect x="284" y="116" width="32" height="4" rx="2" fill="#a0603a"/>
+  <rect x="20" y="40" width="96" height="4" fill="#9aa6ab"/>${[26,42,58,74,90].map((x,i)=>`<rect x="${x}" y="${18+i%2*4}" width="12" height="${22-i%2*4}" rx="2" fill="${['#e2553f','#e0a33a','#5e9a58','#f2efe9','#c98a3a'][i]}" ${JO}/>`).join('')}
+  <rect x="20" y="78" width="96" height="4" fill="#9aa6ab"/>${[0,1,2,3,4,5].map(i=>`<ellipse cx="${30+i*15}" cy="76" rx="7" ry="2.4" fill="#fff" ${JO}/>`).join('')}
+  <path d="M370 30H470" stroke="#7a8a99" stroke-width="2"/>${[380,404,428,452].map((x,i)=>`<rect x="${x}" y="31" width="18" height="${22+i%2*6}" fill="#fffbe8" ${JO}/><path d="M${x+3} 38h12M${x+3} 43h9M${x+3} 48h11" stroke="#9aa6ab" stroke-width="1"/>`).join('')}
+  <rect x="370" y="70" width="104" height="60" rx="3" fill="#dfe4e6" ${JO}/><rect x="378" y="78" width="88" height="44" fill="#2a2f33" opacity=".85"/>${[392,420,448].map(x=>`<path d="M${x-8} 78l-6 -6h28l-6 6" fill="#e2553f" opacity=".7"/><path d="M${x-10} 82L${x-16} 122H${x+16}L${x+10} 82Z" fill="#ffcf5a" opacity=".12"/>`).join('')}<rect x="370" y="120" width="104" height="6" fill="#c6ced1"/>
+  <rect x="380" y="114" width="20" height="6" rx="3" fill="#fff"/><circle cx="390" cy="113" r="4" fill="#e0a33a"/><rect x="420" y="114" width="20" height="6" rx="3" fill="#fff"/><circle cx="430" cy="113" r="4" fill="#7aa86a"/>
+  <rect x="12" y="130" width="98" height="42" fill="#c6ced1" ${JO}/><rect x="10" y="126" width="102" height="6" rx="1.5" fill="#e3e8ea" ${JO}/><rect x="30" y="120" width="40" height="6" rx="2" fill="#c98a4a"/><path d="M40 120l3 -3h4l3 3M56 120l3 -3h4l3 3" fill="#e2553f"/><path d="M80 126l16 -10" stroke="#9aa6ab" stroke-width="2.4" stroke-linecap="round"/>
+  `+`<g class="cwt">${FIG({...c[0],c:8},70,216,1,'<path d="M-12 -68h24l1 -6c5 -1 7 -8 2 -11c-1 -6 -8 -7 -11 -3c-3 -5 -11 -4 -12 1c-6 0 -8 8 -3 12z" fill="#fff" stroke="#1d140f" stroke-opacity=".3"/><rect x="-12" y="-71" width="24" height="4" fill="#eee"/>')}</g>`;
+ if(k==='w-musik')return WF('#2b2438','#3a3048','#1f1a29')+`<rect y="168" width="480" height="72" fill="#3a3048"/><rect y="168" width="480" height="72" fill="url(#jwood)" opacity=".5"/>
+  <g opacity=".9">${Array.from({length:6},(_,r)=>Array.from({length:12},(_,i)=>`<path d="M${i*40} ${18+r*22}l20 -8l20 8v14l-20 8l-20 -8z" fill="${(i+r)%2?'#3b3150':'#342b47'}"/>`).join('')).join('')}</g>
+  <path d="M0 6H480" stroke="#1a1522" stroke-width="5"/>${[60,150,240,330,420].map((x,i)=>`<g><rect x="${x-7}" y="6" width="14" height="10" rx="2" fill="#15111c"/><path class="jbeam" style="animation-delay:${(i*-.5).toFixed(1)}s" d="M${x-5} 16L${x-40} 172H${x+40}L${x+5} 16Z" fill="${['#e2553f','#3d6fa8','#e0a33a','#c2418a','#2f9ac8'][i]}" opacity=".18"/></g>`).join('')}
+  <rect x="20" y="164" width="440" height="12" rx="2" fill="#241d30"/><rect x="20" y="164" width="440" height="2" fill="#5a4a72"/>
+  <g transform="translate(330 0)"><ellipse cx="40" cy="160" rx="22" ry="12" fill="#e2553f" ${JO}/><ellipse cx="40" cy="160" rx="16" ry="8" fill="#f2efe9" opacity=".85"/><rect x="0" y="138" width="20" height="16" rx="3" fill="#c94535" ${JO}/><rect x="62" y="134" width="18" height="18" rx="3" fill="#c94535" ${JO}/><path d="M6 126h20M64 120h24" stroke="#e0a33a" stroke-width="3" stroke-linecap="round"/><path d="M16 126v40M76 120v46" stroke="#9aa6ab" stroke-width="1.6"/><ellipse cx="10" cy="138" rx="12" ry="3" fill="#cfd6d9" ${JO}/><ellipse cx="71" cy="134" rx="12" ry="3" fill="#cfd6d9" ${JO}/></g>
+  <rect x="24" y="118" width="48" height="50" rx="3" fill="#1d1a21" ${JO}/><rect x="28" y="122" width="40" height="8" fill="#3a3f44"/>${[34,42,50,58].map(x=>`<circle cx="${x}" cy="126" r="1.6" fill="#e0a33a"/>`).join('')}<circle cx="48" cy="150" r="13" fill="#2a2f33" stroke="#3a3f44" stroke-width="2"/><circle cx="48" cy="150" r="4" fill="#3a3f44"/>
+  <rect x="96" y="134" width="70" height="10" rx="2" fill="#1d1a21" ${JO}/><rect x="99" y="136" width="64" height="6" fill="#f2efe9"/>${Array.from({length:9},(_,i)=>`<rect x="${101+i*7}" y="136" width="3" height="4" fill="#1d1a21"/>`).join('')}<path d="M104 144l-6 22M158 144l6 22M110 144l-4 22M152 144l4 22" stroke="#5b636b" stroke-width="2"/>
+  <path d="M286 166V104" stroke="#9aa6ab" stroke-width="2"/><path d="M278 166h16" stroke="#9aa6ab" stroke-width="2"/><path d="M286 104l-12 6" stroke="#9aa6ab" stroke-width="2"/><rect x="268" y="106" width="8" height="5" rx="2.5" fill="#2a2f33"/>
+  <g class="adl"><text x="240" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#ffcf5a" font-family="Nunito,sans-serif" opacity=".9">ON AIR</text></g>
+  `+`<g transform="translate(130 220)"><g class="jbob">${figure({...c[1],c:7},30)}<g transform="rotate(-25)"><rect x="-22" y="-34" width="40" height="7" rx="3" fill="#7b4fa0"/><ellipse cx="-24" cy="-30" rx="9" ry="7" fill="#7b4fa0"/></g></g></g>`;
+ if(k==='w-bygg')return`<rect width="480" height="172" class="skyc" fill="#9fd6ef"/><rect y="150" width="480" height="90" fill="#b89a72"/><rect y="150" width="480" height="4" fill="#9a7d58"/><g opacity=".35" fill="#7a6044">${Array.from({length:30},(_,i)=>`<circle cx="${(i*67)%480}" cy="${170+(i*29)%60}" r="${1+i%3}"/>`).join('')}</g>
+  <g><path d="M70 150V20" stroke="#e0a33a" stroke-width="7"/><path d="M66 150L74 20M74 150L66 20" stroke="#c98a2a" stroke-width="1.4"/><path d="M40 24H230" stroke="#e0a33a" stroke-width="6"/><path d="M40 24L70 8L230 24" stroke="#c98a2a" stroke-width="1.6" fill="none"/><rect x="34" y="22" width="20" height="14" fill="#5b636b"/></g><g class="jhook"><path d="M190 27V70" stroke="#3a3f44" stroke-width="1.2"/><rect x="176" y="70" width="28" height="8" fill="#a0603a" ${JO}/></g>
+  <g><rect x="250" y="40" width="190" height="112" fill="none"/>${[250,310,370,430].map(x=>`<rect x="${x}" y="40" width="8" height="112" fill="#9aa6ab" ${JO}/>`).join('')}${[40,78,116].map(y=>`<rect x="250" y="${y}" width="188" height="7" fill="#9aa6ab" ${JO}/>`).join('')}
+   <rect x="262" y="86" width="40" height="30" fill="#d9a77e" opacity=".9" ${JO}/><rect x="322" y="86" width="40" height="30" fill="#d9a77e" opacity=".9" ${JO}/><rect x="262" y="124" width="40" height="28" fill="#d9a77e" ${JO}/><rect x="380" y="124" width="46" height="28" fill="#d9a77e" ${JO}/>
+   ${[60,98,136].map(y=>`<path d="M246 ${y}H444" stroke="#e2553f" stroke-width="1.2" stroke-dasharray="6 4"/>`).join('')}<path d="M246 40V152M444 40V152" stroke="#c9d1d4" stroke-width="2"/></g>
+  <g transform="translate(120 150)"><rect x="-30" y="-6" width="64" height="6" fill="#c98a4a" ${JO}/><rect x="-26" y="-12" width="60" height="6" fill="#d9a05a" ${JO}/><rect x="-32" y="-18" width="62" height="6" fill="#c98a4a" ${JO}/></g>
+  <g transform="translate(215 150)"><ellipse cx="0" cy="-16" rx="16" ry="14" fill="#e2553f" ${JO} class="jmix"/><path d="M-12 -24l24 16M-12 -8l24 -16" stroke="#c94535" stroke-width="2"/><path d="M-8 0l4 -4h8l4 4" stroke="#3a3f44" stroke-width="3" fill="none"/></g>
+  <g><path d="M456 172l6 -22h6l6 22z" fill="#f28a3a" ${JO}/><path d="M459 162h12" stroke="#fff" stroke-width="3"/></g><g><path d="M20 196l6 -22h6l6 22z" fill="#f28a3a" ${JO}/><path d="M23 186h12" stroke="#fff" stroke-width="3"/></g>
+  <g transform="translate(340 200)"><rect x="-26" y="-14" width="52" height="5" fill="#c98a4a" ${JO}/><path d="M-22 -9l-4 18M22 -9l4 18M-16 -9l-2 18M16 -9l2 18" stroke="#8a5a3b" stroke-width="3"/><path d="M-6 -14l10 -10" stroke="#9aa6ab" stroke-width="2"/></g>
+  `+`<g class="cwt">${FIG({...c[1],c:0},400,214,1,'<path d="M-15 -66Q-15 -82 0 -82Q15 -82 15 -66Z" fill="#f2c230" stroke="#1d140f" stroke-opacity=".3"/><rect x="-18" y="-68" width="36" height="4" rx="2" fill="#e0a820"/><path d="M-10 -36h20M-10 -26h20" stroke="#cfe8ff" stroke-width="2.4"/>')}</g>`;
+ if(k==='w-skola')return WF('#f4ecd8','#c9a77a','#8a6a4a')+`<rect y="168" width="480" height="72" fill="url(#jwood)"/>
+  <rect x="120" y="22" width="240" height="96" rx="3" fill="#8a5a3b" ${JO}/><rect x="126" y="28" width="228" height="84" fill="#2f5a46"/><rect x="126" y="28" width="228" height="84" fill="#fff" opacity=".04"/>
+  <g stroke="#f4f4ec" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"><text x="140" y="54" font-size="14" font-family="Nunito,sans-serif" fill="#f4f4ec" stroke="none">2 + 3 = 5</text><text x="140" y="80" font-size="12" font-family="Nunito,sans-serif" fill="#f4f4ec" stroke="none">A B C D E F</text><circle cx="300" cy="56" r="9"/><path d="M300 40v-5M300 72v5M284 56h-5M316 56h5M289 45l-4 -4M311 45l4 -4M289 67l-4 4M311 67l4 4"/><path d="M270 100v-12l14 -10l14 10v12z M280 100v-8h8v8"/></g>
+  <rect x="140" y="112" width="200" height="4" fill="#8a5a3b"/><rect x="200" y="109" width="14" height="3" fill="#fff"/><rect x="220" y="109" width="10" height="3" fill="#e0a33a"/>
+  <g>${['A','B','C','D','E','F','G'].map((l,i)=>`<rect x="${12+i*14}" y="10" width="12" height="14" rx="2" fill="${['#e2553f','#e0a33a','#5e9a58','#3d6fa8','#7b4fa0','#d97aa6','#2f7f86'][i]}"/><text x="${18+i*14}" y="21" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="Nunito,sans-serif">${l}</text>`).join('')}</g>
+  ${jWin(14,40,84,70,'#efe6d2')}<path d="M56 40V110M14 75H98" stroke="#efe6d2" stroke-width="3"/>${jClock(400,26)}
+  <g transform="translate(420 150)"><circle cy="-30" r="13" fill="#3d9ad6" ${JO}/><path d="M-8 -36q6 -4 10 2q4 6 -2 10q-6 2 -8 -4z M4 -22q4 -2 6 2" fill="#5e9a58"/><path d="M-14 -30a14 14 0 0 0 28 0" stroke="#8a5a3b" stroke-width="2" fill="none"/><path d="M0 -16v12M-8 -2h16" stroke="#8a5a3b" stroke-width="3"/></g>
+  <rect x="360" y="124" width="100" height="6" rx="1.5" fill="#b9784a" ${JO}/><rect x="364" y="130" width="92" height="42" fill="#a0603a" ${JO}/><circle cx="380" cy="120" r="5" fill="#e2553f"/><path d="M380 115q2 -4 5 -3" stroke="#5e9a58" stroke-width="1.6" fill="none"/><rect x="396" y="117" width="18" height="7" rx="1" fill="#f2efe9" ${JO}/>
+  ${[[70,200],[190,206],[310,200]].map(([x,y],i)=>`<g><rect x="${x-26}" y="${y-30}" width="52" height="5" rx="1.5" fill="#d9b98a" ${JO}/><path d="M${x-22} ${y-25}v28M${x+22} ${y-25}v28" stroke="#7a8a99" stroke-width="2.4"/></g><g transform="translate(${x} ${y+4}) scale(.62)">${figure({...c[i%c.length],c:(i*3+2)%12},8)}</g><rect x="${x+6}" y="${y-33}" width="14" height="3" rx="1" fill="#fff" ${JO}/>`).join('')}
+  `;
+ if(k==='w-polis')return WF('#dfe5ea','#8f9aa3','#6b747d')+`<rect y="168" width="480" height="72" fill="url(#jcarpet)"/>
+  <rect x="20" y="24" width="150" height="96" rx="3" fill="#c9a77a" ${JO}/><rect x="25" y="29" width="140" height="86" fill="#d9bf95"/>
+  ${[[36,36,'#fff'],[80,40,'#fffbe8'],[124,34,'#fff'],[44,76,'#fffbe8'],[96,78,'#fff'],[134,70,'#ffe8e8']].map(([x,y,f])=>`<rect x="${x}" y="${y}" width="24" height="26" fill="${f}" ${JO}/><circle cx="${x+12}" cy="${y+10}" r="5" fill="#9aa6ab"/><path d="M${x+5} ${y+20}h14" stroke="#9aa6ab"/><circle cx="${x+12}" cy="${y}" r="2" fill="#e2553f"/>`).join('')}
+  <path d="M48 36L92 40L136 34M48 36L56 76L108 78L146 70L136 34M92 40L108 78" stroke="#c0392b" stroke-width="1.2" fill="none"/>
+  <rect x="196" y="22" width="120" height="80" rx="3" fill="#f4f6f7" ${JO}/><path d="M204 30h104v64h-104z" fill="#cfe6d4"/><path d="M204 60q20 -16 40 -4t40 -8t24 6v40h-104z" fill="#a9d1b4"/><path d="M220 30v64M260 30v64M300 30v64M204 52h104M204 76h104" stroke="#fff" stroke-width="1" opacity=".6"/><circle cx="238" cy="58" r="3" fill="#e2553f"/><circle cx="280" cy="72" r="3" fill="#3d6fa8"/><circle cx="262" cy="44" r="3" fill="#e0a33a"/>
+  <g transform="translate(380 50)"><path d="M0 -22l18 6v14c0 14 -10 22 -18 26c-8 -4 -18 -12 -18 -26v-14z" fill="#1f2a44" ${JO}/><path d="M0 -16l12 4v10c0 10 -7 15 -12 18c-5 -3 -12 -8 -12 -18v-10z" fill="#e0a33a"/><path d="M0 -8l2.4 5h5l-4 3.4 1.6 5 -5 -3 -5 3 1.6 -5 -4 -3.4h5z" fill="#1f2a44"/></g>
+  <g transform="translate(450 20)"><rect x="-10" y="0" width="20" height="10" rx="5" fill="#2a2f33"/><circle class="jsiren" cx="0" cy="5" r="4" fill="#3d6fa8"/></g>
+  ${jChair(270,'#1f2a44')}${jDesk(270,'#9ad6c8')}
+  <g><rect x="420" y="118" width="28" height="54" rx="3" fill="#cfd6d9" ${JO}/><path d="M424 118v-20h20v20" fill="#bfe4f2" opacity=".8" ${JO}/><circle cx="434" cy="140" r="2" fill="#3d6fa8"/><circle cx="434" cy="148" r="2" fill="#e2553f"/></g>
+  <rect x="20" y="136" width="60" height="36" fill="#7a8a99" ${JO}/><path d="M24 148h52M24 160h52" stroke="#5b636b"/><circle cx="50" cy="143" r="1.6" fill="#2a2f33"/><circle cx="50" cy="155" r="1.6" fill="#2a2f33"/><circle cx="50" cy="167" r="1.6" fill="#2a2f33"/>${jPlant(110,172,.6)}
+  `+`<g class="cwt">${FIG({...c[0],c:5},150,216,1,'<path d="M-15 -68h30l-2 -9h-26z" fill="#1f2a44" stroke="#1d140f" stroke-opacity=".3"/><path d="M-16 -68h26l7 3h-34z" fill="#111"/><circle cx="0" cy="-73" r="2.2" fill="#e0a33a"/>')}</g>`;
  if(k==='w-kontor')return WF('#e6ebee','#8f9aa3','#6b747d')+`<rect y="168" width="480" height="72" fill="url(#jcarpet)"/>
   ${[24,184,344].map(x=>jWin(x,26,112,78,'#f4f6f7')+jSky(x,26,112,78)+`<path d="M${x+56} 26V104M${x} 64H${x+112}" stroke="#f4f6f7" stroke-width="3"/><path d="M${x+8} 30h16l-20 34v-16z" fill="#fff" opacity=".18"/>`).join('')}
   <rect y="112" width="480" height="4" fill="#d4dbe0"/>${jLamp(120,'#3a3f44')}${jLamp(360,'#3a3f44')}${jClock(240,14)}
@@ -2739,9 +2844,9 @@ const CLOOK=[{g:'k',s:2,h:0,st:'knut',e:1,c:2},{g:'m',s:0,h:3,st:'kort',e:0,c:5}
 const colLooks=()=>{const f=S.friends.filter(f=>f.k==='kollega').map(f=>f.look);return[...f,...CLOOK].slice(0,4)};
 const FIG=(L,x,y,sc=1,extra='')=>`<g transform="translate(${x} ${y}) scale(${sc})">${figure(L,30)}${extra}</g>`;
 const desk=x=>`<rect x="${x-40}" y="150" width="80" height="6" fill="#c9b79c"/><rect x="${x-36}" y="156" width="4" height="16" fill="#8a7a63"/><rect x="${x+32}" y="156" width="4" height="16" fill="#8a7a63"/><rect x="${x-14}" y="124" width="28" height="20" rx="2" fill="#2a2f33"/><rect x="${x-12}" y="126" width="24" height="16" fill="#7fc3e6"/><rect x="${x-2}" y="144" width="4" height="6" fill="#2a2f33"/>`;
-const PPOS={'c-doc':[214,216],'c-uni':[250,216],'c-park':[230,220],'c-fish':[262,192],'c-koloni':[240,218],'c-salon':[250,216],'c-walk':[214,220],'c-cafe':[200,216],'c-library':[250,216],'c-swim':[240,226],'c-mall':[240,216],'c-club':[240,214],'biz-cafe':[190,216],'biz-snickeri':[250,216],'biz-webb':[240,216],'w-kontor':[240,216],'w-vard':[230,216],'w-konst':[230,216],'w-idrott':[240,220],'w-tech':[240,216],gym:[240,216],pub:[240,194],date:[176,214]};
-const PPROP={'c-fish':'p-rod','c-koloni':'p-feed','c-uni':'book','c-cafe':'p-mug','c-library':'book','c-mall':'p-bag','biz-cafe':'p-mug','biz-webb':'p-mug','w-vard':'p-clip','w-konst':'p-paint','w-kontor':'p-mug','w-tech':'p-mug',gym:'p-gym',pub:'p-guitar'};
-const PNAME={'c-doc':'är hos doktorn på vårdcentralen','c-uni':'pluggar på universitetet','c-park':'promenerar i parken','c-fish':'fiskar vid sjön','c-koloni':'odlar på kolonilotten','c-salon':'sitter i frisörstolen','c-walk':'är ute med hunden i parken','c-cafe':'fikar på caféet','c-library':'pluggar på biblioteket','c-swim':'simmar i simhallen','c-mall':'shoppar i köpcentrum','c-club':'dansar på nattklubben','biz-cafe':'jobbar i sitt café','biz-snickeri':'jobbar i sitt snickeri','biz-webb':'jobbar med sin webbshop','w-kontor':'jobbar på kontoret','w-vard':'jobbar på sjukhuset','w-konst':'jobbar i ateljén','w-idrott':'tränar med laget','w-tech':'jobbar på techbolaget',gym:'tränar på gymmet',pub:'uppträder på puben',date:'är på dejt på restaurang'};
+const PPOS={'c-doc':[214,216],'c-uni':[250,216],'c-park':[230,220],'c-fish':[262,192],'c-koloni':[240,218],'c-salon':[250,216],'c-walk':[214,220],'c-cafe':[200,216],'c-library':[250,216],'c-swim':[240,226],'c-mall':[240,216],'c-club':[240,214],'biz-cafe':[190,216],'biz-snickeri':[250,216],'biz-webb':[240,216],'w-kontor':[240,216],'w-vard':[230,216],'w-konst':[230,216],'w-idrott':[240,220],'w-tech':[240,216],'w-kock':[240,216],'w-musik':[230,214],'w-bygg':[150,214],'w-skola':[250,216],'w-polis':[300,216],gym:[240,216],pub:[240,194],date:[176,214]};
+const PPROP={'c-fish':'p-rod','c-koloni':'p-feed','c-uni':'book','c-cafe':'p-mug','c-library':'book','c-mall':'p-bag','biz-cafe':'p-mug','biz-webb':'p-mug','w-vard':'p-clip','w-konst':'p-paint','w-kontor':'p-mug','w-tech':'p-mug','w-kock':'p-eat','w-musik':'p-guitar','w-skola':'book','w-polis':'p-clip',gym:'p-gym',pub:'p-guitar'};
+const PNAME={'c-doc':'är hos doktorn på vårdcentralen','c-uni':'pluggar på universitetet','c-park':'promenerar i parken','c-fish':'fiskar vid sjön','c-koloni':'odlar på kolonilotten','c-salon':'sitter i frisörstolen','c-walk':'är ute med hunden i parken','c-cafe':'fikar på caféet','c-library':'pluggar på biblioteket','c-swim':'simmar i simhallen','c-mall':'shoppar i köpcentrum','c-club':'dansar på nattklubben','biz-cafe':'jobbar i sitt café','biz-snickeri':'jobbar i sitt snickeri','biz-webb':'jobbar med sin webbshop','w-kontor':'jobbar på kontoret','w-vard':'jobbar på sjukhuset','w-konst':'jobbar i ateljén','w-idrott':'tränar med laget','w-tech':'jobbar på techbolaget','w-kock':'jobbar i restaurangköket','w-musik':'repar i studion','w-bygg':'jobbar på bygget','w-skola':'undervisar i klassrummet','w-polis':'jobbar på polisstationen',gym:'tränar på gymmet',pub:'uppträder på puben',date:'är på dejt på restaurang'};
 function placeSVG(k){return placeSVG0(k)+placeFX(k)}
 function placeSVG0(k){const c=colLooks();{const j=jobScene(k,c);if(j)return j}
  if(k==='w-kontor')return WF('#dfe6ec','#8f99a3','#6b747d')+[30,190,350].map(x=>`<rect x="${x}" y="26" width="100" height="72" rx="3" fill="#6b747d"/><rect x="${x+4}" y="30" width="92" height="64" class="skyc" fill="#8fd0f0"/><path d="M${x+4} 94V70h14v-14h12v38h10V62h16v32h12V74h14v20h14" fill="#5b6b82"/>`).join('')+desk(110)+desk(240)+desk(370)+`<path d="M452 172h16l-2-18h-12z" fill="#c0603d"/><path d="M460 154c-10-10-14-16-14-26 8 4 12 12 14 26zm0 0c2-14 8-22 16-26-1 10-8 18-16 26z" fill="#5e9a58"/><rect x="10" y="120" width="26" height="52" rx="3" fill="#3a3f44"/><rect x="14" y="126" width="18" height="10" fill="#7fd3e6"/><rect x="18" y="150" width="10" height="10" fill="#fff"/>`+FIG(c[0],110,216)+FIG(c[1],370,216);
@@ -2814,7 +2919,7 @@ function placeSVG0(k){const c=colLooks();{const j=jobScene(k,c);if(j)return j}
 
 /* ---- målade platser (akvarell) ---- */
 const PIMG={'w-kontor':[[0,110,216],[1,370,216]],'w-vard':[[0,110,216]],'w-konst':[[2,400,216]],'w-idrott':[[1,110,220],[3,360,220]],'w-tech':[[0,120,216]],gym:[[3,420,212,.95]],pub:[],'c-fish':[],'c-koloni':[[0,380,224,.9]],'c-salon':[[0,300,216],[1,110,216]],'c-walk':[],'c-park':[[0,90,218,.9],[1,385,216,.85]],'c-cafe':[[0,80,216,.9],[2,405,216,.9]],'c-uni':[[1,120,216,.9],[2,390,216,.9]],'c-library':[[0,120,216,.9]],'c-swim':[[3,400,216,.9]],'c-mall':[[0,120,216,.9],[1,375,216,.9]],'c-club':[[0,100,216,.9],[1,170,216,.9],[2,330,216,.9]],'biz-cafe':[[2,420,216]],'biz-snickeri':[],'biz-webb':[],date:[],'c-doc':[]};
-const POUT=['c-park','c-walk','c-fish','c-koloni','w-idrott'];
+const POUT=['c-park','c-walk','c-fish','c-koloni','w-idrott','w-bygg'];
 const GLY={gora:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 12h2.5l1.5-2.5 2 4 1.5-1.5h1.5"/>',
 dagbok:'<path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h10"/><path d="M10 8h5M10 11h3"/>',
 mal:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="#fff"/>',
@@ -3065,7 +3170,7 @@ function step(){
  for(const N of NEEDS){let f=a&&a.fx[N.k]||0;if(a&&f>0)f*=fmult(S.act.id,'need',N.k);if(a&&S.act.id==='eat'&&N.k==='hunger')f*=1+.06*lvl(S.xp.matlagning);if(a&&S.act.id==='sleep'&&f>0)f*=tr('fx',N.k);if(a&&a.work&&N.k==='energy'&&S.car>0)f*=.6;S.needs[N.k]=clamp(S.needs[N.k]-N.r/60*tr('rate',N.k)+f)}
  if(a){
   if(a.xp)for(const k in a.xp)gain(k,.35*a.xp[k]*tr('xp',k)*moodMult()*fmult(S.act.id,'xp',k)*((k==='musik'&&hlHas('gitarr'))||(k==='styrka'&&hlHas('medalj'))||(k==='matlagning'&&hlHas('receptbok'))?1.2:1));
-  if(a.work){const p=(2.6+.13*carLv())*moodMult()*S.payMult*ecoPay()*(hlHas('klocka')?1.03:1)*(S.traits.includes('Girig')?1.05:1)*(S.dressOK?1.05:1)*(S.otm||1);S.money+=p;S.pay+=p;S.stats.earned+=p}
+  if(a.work){const p=(2.6+.13*carLv())*moodMult()*S.payMult*ecoPay()*(hlHas('klocka')?1.03:1)*(S.traits.includes('Girig')?1.05:1)*(S.traits.includes('Ambitiös')?1.05:1)*(S.traits.includes('Lat')?.95:1)*(S.dressOK?1.05:1)*(S.otm||1);S.money+=p;S.pay+=p;S.stats.earned+=p}
   S.act.left--;
   if(S.act.left<=0||(a.full&&S.needs[a.full]>=99.5))stopAct(false);
  }
