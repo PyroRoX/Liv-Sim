@@ -832,7 +832,7 @@ const envScore=()=>{let e=HOMES[S.home].env;if(S.pk==='fisk')e+=3;if(S.heir&&hlH
 const envBonus=()=>Math.min(16,Math.round(envScore()*.32));
 const KIDRENT=40;
 const CARS=[{n:'Ingen bil',p:0},{n:'Begagnad kombi',p:8000,d:'Mindre trött efter jobbet'},{n:'Ny elbil',p:25000,d:'Bekväm och tyst, lite statushumör'},{n:'Sportbil',p:60000,d:'Ren lyx och mycket statushumör'}];
-const TIMG=new Set(['fjall','gotland']);
+const TIMG=new Set(['fjall','gotland','kopenhamn']);
 const TRIPS=[{k:'fjall',n:'Fjällen',p:2500,h:12,dom:1,pc:'Vi åkte skidor hela dagarna och drack varm choklad i stugan.'},{k:'gotland',n:'Gotland',p:3000,h:14,dom:1,pc:'Ringmuren i Visby, saffranspannkaka och långa cykelturer.'},{k:'kopenhamn',n:'Köpenhamn',p:4000,h:12,pc:'Tivoli, smørrebrød och en båttur i kanalerna.'},{k:'paris',n:'Paris',p:8000,h:18,pc:'Eiffeltornet i solnedgången och croissanter varje morgon.'},{k:'rom',n:'Rom',p:9000,h:18,pc:'Colosseum, glass vid Fontana di Trevi och alldeles för mycket pasta.'},{k:'thailand',n:'Thailand',p:15000,h:24,pc:'Vita stränder, varmt hav och kryddig mat på nattmarknaden.'},{k:'newyork',n:'New York',p:18000,h:24,pc:'Skyskrapor, Central Park och en musikal på Broadway.'}];
 const tripCost=t=>Math.round(t.p*(1+(S.partner?1:0)+homeKids().length*.5)*(t.dom&&S.car>0?.7:1));
 
