@@ -833,7 +833,7 @@ const envScore=()=>{let e=HOMES[S.home].env;if(S.pk==='fisk')e+=3;if(S.heir&&hlH
 const envBonus=()=>Math.min(16,Math.round(envScore()*.32));
 const KIDRENT=40;
 const CARS=[{n:'Ingen bil',p:0},{n:'Begagnad kombi',p:8000,d:'Mindre trött efter jobbet'},{n:'Ny elbil',p:25000,d:'Bekväm och tyst, lite statushumör'},{n:'Sportbil',p:60000,d:'Ren lyx och mycket statushumör'}];
-const EVIMG=new Set(['brollop','bebis','examen','befordran','nyhem','pension']);
+const EVIMG=new Set(['brollop','bebis','examen','befordran','nyhem','pension','lotto']);
 function evCard(title,t,img,ch){if(bulk||!EVIMG.has(img))return;lastRes={title,t,ch:ch||[],good:true,bad:false,auto:false,key:Math.random(),img,plain:1,until:Date.now()+20000}}
 function evImgFor(p){const k=!p.m&&S.married?'brollop':S.kids.length>p.k?'bebis':S.home>p.h?'nyhem':!p.r&&S.retired?'pension':carLv()>p.c?'befordran':S.money-p.$>=100000?'lotto':null;return k&&EVIMG.has(k)?k:null}
 const TIMG=new Set(['fjall','gotland','kopenhamn','paris','rom','thailand','newyork']);
@@ -2535,7 +2535,7 @@ function renderCal(){const el=$('#cal');if(!el)return;const now=rnow(),mo=render
 
 /* ---- spel om pengar och tur ---- */
 const TRISS=[[1000000,1/500000],[100000,1/50000],[10000,1/2500],[1000,1/250],[100,1/20],[30,1/8]];
-function bigWin(v,how){S.stats.bigwin=Math.max(S.stats.bigwin||0,v);addMem(`vann ${v.toLocaleString('sv-SE')} kr ${how}`,v>=100000?14:8);addM(v>=1e6?'Miljonvinst!':'Storvinst!',v>=1e6?30:v>=100000?22:12,4320);log(`${S.name} vann ${v.toLocaleString('sv-SE')} kr ${how}!`);if(!bulk){react('good',[['+'+v.toLocaleString('sv-SE')+' kr',true]],{icon:'coin',big:true});notify(`${S.name} vann ${v.toLocaleString('sv-SE')} kr ${how}!`)}}
+function bigWin(v,how){S.stats.bigwin=Math.max(S.stats.bigwin||0,v);addMem(`vann ${v.toLocaleString('sv-SE')} kr ${how}`,v>=100000?14:8);addM(v>=1e6?'Miljonvinst!':'Storvinst!',v>=1e6?30:v>=100000?22:12,4320);log(`${S.name} vann ${v.toLocaleString('sv-SE')} kr ${how}!`);if(!bulk){react('good',[['+'+v.toLocaleString('sv-SE')+' kr',true]],{icon:'coin',big:true});notify(`${S.name} vann ${v.toLocaleString('sv-SE')} kr ${how}!`);evCard(v>=1e6?'Miljonvinst!':'Storvinst!',`${S.name} vann ${v.toLocaleString('sv-SE')} kr ${how}!`,'lotto',[['+'+v.toLocaleString('sv-SE')+' kr',true]])}}
 function triss(quiet){if(S.money<30)return null;S.money-=30;S.stats.lott=(S.stats.lott||0)+1;S.stats.spent=(S.stats.spent||0)+30;let r=Math.random(),w=0;for(const[v,p]of TRISS){if(r<p){w=v;break}r-=p}if(w){S.money+=w;S.stats.won=(S.stats.won||0)+w}if(w>=10000)bigWin(w,'på en trisslott');else if(w>=1000&&quiet)log(`${S.name} vann ${w.toLocaleString('sv-SE')} kr på en trisslott.`);return w}
 function lottoDraw(){const n=S.lotto||0;S.jp??=2000000;if(!n){S.jp=Math.min(20000000,S.jp+250000);return}S.lotto=0;let tot=0,jack=false;for(let i=0;i<n;i++){const r=Math.random();if(r<1/300000){tot+=S.jp;jack=true}else if(r<1/300000+1/50000)tot+=100000;else if(r<1/6000)tot+=15000;else if(r<1/500)tot+=1000;else if(r<1/40)tot+=60}
  if(jack){const v=S.jp;S.jp=2000000;S.money+=tot;S.stats.won=(S.stats.won||0)+tot;bigWin(tot,'på Lotto – JACKPOTT');return}S.jp=Math.min(20000000,S.jp+250000);if(tot){S.money+=tot;S.stats.won=(S.stats.won||0)+tot;if(tot>=10000)bigWin(tot,'på Lotto');else log(`Lottodragningen: ${S.name} vann ${tot.toLocaleString('sv-SE')} kr på ${n} ${n>1?'rader':'rad'}.`)}else log(`Lottodragningen: ingen vinst på ${n} ${n>1?'rader':'rad'} den här gången.`)}
