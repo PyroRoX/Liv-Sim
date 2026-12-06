@@ -882,7 +882,13 @@ function evCard(title,t,img,ch){if(bulk||!EVIMG.has(img))return;lastRes={title,t
 function evImgFor(p){const k=!p.m&&S.married?'brollop':S.kids.length>p.k?'bebis':S.home>p.h?'nyhem':!p.r&&S.retired?'pension':carLv()>p.c?'befordran':S.money-p.$>=100000?'lotto':null;return k&&EVIMG.has(k)?k:null}
 const TIMG=new Set(['fjall','gotland','kopenhamn','paris','rom','thailand','newyork']);
 const TRIPS=[{k:'fjall',n:'Fjällen',p:2500,h:12,dom:1,pc:'Vi åkte skidor hela dagarna och drack varm choklad i stugan.'},{k:'gotland',n:'Gotland',p:3000,h:14,dom:1,pc:'Ringmuren i Visby, saffranspannkaka och långa cykelturer.'},{k:'kopenhamn',n:'Köpenhamn',p:4000,h:12,pc:'Tivoli, smørrebrød och en båttur i kanalerna.'},{k:'paris',n:'Paris',p:8000,h:18,pc:'Eiffeltornet i solnedgången och croissanter varje morgon.'},{k:'rom',n:'Rom',p:9000,h:18,pc:'Colosseum, glass vid Fontana di Trevi och alldeles för mycket pasta.'},{k:'thailand',n:'Thailand',p:15000,h:24,pc:'Vita stränder, varmt hav och kryddig mat på nattmarknaden.'},{k:'newyork',n:'New York',p:18000,h:24,pc:'Skyskrapor, Central Park och en musikal på Broadway.'}];
-const tripCost=t=>Math.round(t.p*(1+(S.partner?1:0)+homeKids().length*.5)*(t.dom&&S.car>0?.7:1));
+const tripAll=()=>({p:!!S.partner,k:homeKids().map(k=>k.name)});
+const tripW=()=>S.trip?(S.tripW||tripAll()):null;
+const paTrip=()=>{const w=tripW();return!!(w&&w.p&&S.partner)};
+const kTrip=k=>{const w=tripW();return!!(w&&w.k.includes(k.name))};
+const tripSel=()=>{const sel=render.tw||(render.tw={p:true,x:[]});return{p:sel.p&&!!S.partner,k:homeKids().map(k=>k.name).filter(n=>!sel.x.includes(n))}};
+const tripAlone=w=>homeKids().filter(k=>!w.k.includes(k.name)&&kAge(k)<12&&(w.p||!S.partner));
+const tripCost=(t,w)=>{w=w||tripAll();return Math.round(t.p*(1+(w.p&&S.partner?1:0)+w.k.length*.5)*(t.dom&&S.car>0?.7:1))};
 
 /* ---- vänner ---- */
 const FRL=r=>r>=85?'Bästa vän':r>=60?'God vän':r>=30?'Vän':'Bekant';
@@ -1053,7 +1059,7 @@ function kidYear(){for(const k of S.kids){if(k.out||k.dead)continue;initKid(k);c
 /* ---- levande hushåll ---- */
 const PACT={tv:'tittar på TV',read:'läser en bok',phone:'scrollar på mobilen',tidy:'städar',cook:'lagar middag',dinner:'äter middag',sleep:'sover',work:'är på jobbet',garden:'odlar i trädgården',gym:'tränar',playk:'leker med barnen',hug:'kramas',talk:'pratar med dig'};
 const KACT={crawl:'kryper runt',nap:'sover middag',toy:'leker med bollen',play:'leker',draw:'ritar',tv:'tittar på barnprogram',run:'springer runt',cry:'gråter',fight:'bråkar',phone:'sitter med mobilen',music:'lyssnar på musik',room:'är på sitt rum',sleep:'sover'};
-const paHome=()=>S.partner&&S.pa&&S.pa.id!=='work';
+const paHome=()=>S.partner&&S.pa&&S.pa.id!=='work'&&S.pa.id!=='trip';
 const paAwake=()=>paHome()&&S.pa.id!=='sleep';
 const charHome=()=>!(S.act&&A[S.act.id]&&A[S.act.id].p==='out')&&!S.trip;
 const leisure=()=>!S.act||['tv','game','read','paint','guitar','call','idle'].includes(S.act.id);
@@ -1144,7 +1150,7 @@ function paLove(d){if(!S.pa)return;S.pa.love=clamp((S.pa.love??70)+d*(d>0&&paTr(
 function paTog(){if(S.pa)S.pa.togD=day()}
 function wishOk(k){if(k==='barn')return age()<46&&S.kids.length<4&&!S.babyDue;if(k==='gifta')return!S.married;if(k==='flytta')return S.home<3;if(k==='husdjur')return!S.pk;if(k==='spara')return(S.sav||0)<5000;if(k==='fest')return S.friends.length>0;return true}
 function paWishDone(id){const P=S.pa;if(!P||!P.wish)return;const w=P.wish,k=w.k;let ok=false;
- if(k==='dejt'&&id==='date')ok=true;else if(k==='resa'&&id==='trip')ok=true;else if(k==='middag'&&(id==='dinner'||id==='eat'))ok=true;else if(k==='fest'&&id==='host')ok=true;else if(k==='stan'&&id&&A[id]&&A[id].city)ok=true;
+ if(k==='dejt'&&id==='date')ok=true;else if(k==='resa'&&id==='trip'&&paTrip())ok=true;else if(k==='middag'&&(id==='dinner'||id==='eat'))ok=true;else if(k==='fest'&&id==='host')ok=true;else if(k==='stan'&&id&&A[id]&&A[id].city)ok=true;
  else if(k==='tid'&&(id==='hugp'||id==='talkp')){w.n=(w.n||0)+1;ok=w.n>=3}
  else if(k==='barn'&&(id==='kid'||S.babyDue))ok=true;else if(k==='gifta'&&S.married)ok=true;else if(k==='flytta'&&S.home>w.h0)ok=true;else if(k==='husdjur'&&S.pk)ok=true;else if(k==='spara'&&(S.sav||0)>=5000)ok=true;
  if(!ok)return;P.wish=null;S.stats.wish=(S.stats.wish||0)+1;P.mood=clamp(P.mood+20);paLove(10);addM(`${S.partner}s önskan uppfylld`,6,1440);log(`${S.partner} blev jätteglad: önskan gick i uppfyllelse!`);if(!bulk)react('good',[[S.partner+' glad',true]],{icon:'heart'})}
@@ -1178,7 +1184,7 @@ function paPick(){const P=S.pa,h=hour();
  if(h>=17&&h<20&&P.cooked!==day()){P.id='cook';P.left=45;P.cooked=day();return}
  const o=['tv','tv','read','phone','tidy'];if(S.furn.garden>0)o.push('garden');if(S.furn.gym>0)o.push('gym');if(homeKids().length)o.push('playk','playk');
  P.id=pick1(o);P.left=P.id==='phone'?30:P.id==='tidy'?25:45+rnd(30)}
-function paTick(){if(!S.partner)return;S.pa??={id:'tv',left:30,mood:70,cooked:0,worked:0};const P=paInit(S.pa);
+function paTick(){if(!S.partner)return;S.pa??={id:'tv',left:30,mood:70,cooked:0,worked:0};const P=paInit(S.pa);if(paTrip()){P.id='trip';P.left=1;P.mood=clamp(P.mood+.01);return}
  P.mood=clamp(P.mood+(60-P.mood)*.0006-(mood()<30?.01:0)-((S.strain||0)*.004));
  if(--P.left>0)return;
  const was=P.id;
@@ -1202,12 +1208,12 @@ function kaTick(k){k.ka??={id:'play',left:10};const st=kStage(k);
 function kidTick(){
  const a=S.act?S.act.id:null;
  for(const k of homeKids()){
-  const st=kStage(k),help=S.partner?.5:1;
+  const st=kStage(k),help=S.partner&&!paTrip()?.5:1;
   const hr=(st==='Bebis'?12:st==='Barn'?8:2.5)*help/60, ar=(st==='Bebis'?8:st==='Barn'?6:3)*help/60;
   k.hunger=clamp(k.hunger-hr);k.att=clamp(k.att-ar);
   kaTick(k);
   if(a==='comfort'){k.att=clamp(k.att+2.2);if(k.ka&&k.ka.id==='cry'&&k.att>45)kaPick(k)}
-  if(a==='trip'){k.hunger=clamp(k.hunger+.2);k.att=clamp(k.att+.2)}
+  if(a==='trip'&&kTrip(k)){k.hunger=Math.max(k.hunger,70);k.att=Math.max(k.att,70)}else if(a==='trip'&&paTrip()&&st==='Tonåring'){k.hunger=Math.max(k.hunger,35)}
   if(a==='care'){k.hunger=clamp(k.hunger+3.2);k.att=clamp(k.att+1.5)}
   if(a==='play'){k.att=clamp(k.att+2.5);k.up.social+=.02;k.up.active+=.02}
   if(a==='kidread'&&kAge(k)>=6){k.att=clamp(k.att+1.5);k.up.book+=.04;k.grade=clamp((k.grade??60)+.04)}
@@ -3476,7 +3482,7 @@ function stopAct(early){if(!S.act)return;actDone(S.act.id,early);if(early&&S.act
  const id=S.act.id;
  if(id==='work'&&!early&&S.career==='brott'&&!S.events.some(e=>e.id==='gripen')){const risk=Math.max(.04,.08+.03*CT()+.02*Math.min(3,S.rec||0)-.01*lvl(S.xp.intellekt));if(Math.random()<risk)arrest(CT())}
   if(id==='work'&&!early){S.shifts++;if(S.friends.length<8&&Math.random()<.12){const f=newFriend('kollega');if(f)log(`${S.name} lärde känna kollegan ${f.n}.`)}}
- if(id==='trip'&&early){log(`${S.name} kom hem tidigt från semestern.`);S.trip=null}
+ if(id==='trip'&&early){log(`${S.name} kom hem tidigt från semestern.`);S.trip=null;S.tripW=null}
  if(id==='work'&&!early)react('good',[['+'+Math.round(S.pay).toLocaleString('sv-SE')+' kr',true]],{money:true});
  if(id==='work')log(early?`Gick hem tidigt från jobbet (+${Math.round(S.pay)} kr).`:`Jobbade ett pass som ${job().toLowerCase()} och tjänade ${Math.round(S.pay)} kr.`);
  if(!early){
@@ -3494,7 +3500,7 @@ function stopAct(early){if(!S.act)return;actDone(S.act.id,early);if(early&&S.act
   bodyAct(id);petDone(id);hobDone(id);
   if(id==='host')repAdd('fest',4);if(id==='club')repAdd('fest',2);if(id==='gig')repAdd('kand',3);if(id==='visitnb'){const n=pick1((S.nb||[]).filter(x=>!x.gone));if(n){nbGain(n.n,10);log(`${S.name} knackade på hos ${n.n} och blev bjuden på kaffe.`)}}
   if(id==='callkid'){for(const k of S.kids)if(k.out)k.att=clamp((k.att??50)+7);addM('Pratade med barnen',5,720)}
-  if(S.partner&&S.pa){if(['hugp','talkp','dinner','date','trip','together','host'].includes(id))paTog();if(id==='hugp'||id==='talkp')paLove(2);if(id==='date')paLove(5);if(id==='trip')paLove(8);paWishDone(id)}
+  if(S.partner&&S.pa){if(['hugp','talkp','dinner','date','trip','together','host'].includes(id)&&(id!=='trip'||paTrip()))paTog();if(id==='hugp'||id==='talkp')paLove(2);if(id==='date')paLove(5);if(id==='trip'){if(paTrip())paLove(8);else if(!early){paLove(-2);log(`${S.partner} fick stanna hemma och saknade ${S.name}.`)}}paWishDone(id)}
   if(id==='jobsearch'&&S.unemp){const ph=EC().ph,ch=(.1+.025*lvl(S.xp.charm)+.015*lvl(S.xp.intellekt)+((S.edu&&S.edu.deg.some(d=>!d.startsWith('gy:')))?.06:0))*(ph==='hog'?1.5:ph==='lag'?.6:ph==='kris'?.4:1);if(Math.random()<ch)hired();else{S.unemp.apps++;react('meh',[['Inget svar än',false]]);if(S.unemp.apps%4===0)addM('Nedslagen',-4,720)}}
   if(['gym','homegym','swim'].includes(id)&&styleOK(WD().sl.traning,'sportig'))addM('Peppad i träningskläderna',3,240);
   if(id==='salon'&&S.salon){S.stats.salon=(S.stats.salon||0)+1;const q=S.salon;S.salon=null;const L=S.look;L.st=q.st;L.h=q.h;L.b=q.b;if(q.dye)L.dye=1;S.styleT=S.t;if(Math.random()<.1){addM('Misslyckad frisyr',-6,1440);log(`Frisören tog i lite för mycket. ${S.name} är inte nöjd med resultatet.`);react('meh',[['Hmm…',false]])}else{addM('Ny frisyr',7,1440);log(`${S.name} har varit hos frisören och fått en ny frisyr.`);react('good',[['Snygg!',true]],{icon:'spark'})}}
@@ -3511,7 +3517,7 @@ function stopAct(early){if(!S.act)return;actDone(S.act.id,early);if(early&&S.act
   if(id==='gig'){S.stats.gigs=(S.stats.gigs||0)+1;const gm=S.gigM||1;S.gigM=1;const pay=Math.round((60+35*lvl(S.xp.musik))*moodMult()*(S.gigBonus||1)*gm);if(gm<1&&!bulk)log(`Publiken har redan hört ${S.name} i kväll – gaget blev lägre.`);S.gigBonus=1;S.money+=pay;S.stats.earned+=pay;addM('Applåder på puben',10,480);log(`${S.name} spelade på puben och fick ${pay} kr.`);react('good',[['+'+pay+' kr',true],['Applåder!',true]],{icon:'note'})}
   if((id==='garden'||id==='pool')&&S.wx&&['regn','åska'].includes(S.wx.k))addM('Blev dyblöt',-4,240);
   if(id==='garden'&&S.furn.garden>0){if(S.ghD!==day()){S.ghD=day();S.ghN=0}S.ghN++;const v=S.ghN<=2?30*S.furn.garden:0;S.money+=v;S.stats.earned+=v;if(!v){if(!bulk)log(`Trädgården är redan skördad för i år – ${S.name} njöt av att pyssla ändå.`)}else if(Math.random()<.3)log(`${S.name} sålde grönsaker från trädgården för ${v} kr.`)}
-  if(id==='trip'&&S.trip){const t=TRIPS.find(x=>x.k===S.trip);S.souv.unshift({n:t.n,a:age()});if(!S.souv.slice(1).some(x=>x.n===t.n))addMem(`reste till ${t.n}`,7);addM('Semesterminne från '+t.n,15,2880);log(`Vykort från ${t.n}: "${t.pc}"`);S.trip=null}
+  if(id==='trip'&&S.trip){const t=TRIPS.find(x=>x.k===S.trip);S.souv.unshift({n:t.n,a:age()});if(!S.souv.slice(1).some(x=>x.n===t.n))addMem(`reste till ${t.n}`,7);addM('Semesterminne från '+t.n,15,2880);log(`Vykort från ${t.n}: "${t.pc}"`);homeKids().forEach(k=>{if(kTrip(k))k.att=clamp(k.att+30)});S.trip=null;S.tripW=null}
   if(id==='paint'&&S.perks.konst&&Math.random()<.25){S.money+=300;S.stats.sold++;repAdd('kand',2);S.stats.earned+=300;log(`${S.name} sålde en tavla för 300 kr.`)}
   if(id==='sleep'&&S.needs.energy>90)log(`${S.name} vaknade utvilad.`);
   if(id==='gym')addM('Endorfiner',6,120);
@@ -3729,7 +3735,7 @@ function kidCard(k){
 const KPOS=[[300,212],[205,214],[118,210],[372,214],[280,216],[440,212],[520,214],[600,216],[690,214],[760,218],[830,230],[930,232]];
 function mvTo(el,x,y){const t=x+','+y;if(el.dataset.tp===t)return;if(el.dataset.tp){el.classList.add('mv');clearTimeout(el._mt);el._mt=setTimeout(()=>el.classList.remove('mv'),1400)}el.dataset.tp=t;el.style.transform=`translate(${x}px,${y}px)`}
 function renderKids(id,p){
- const hk=homeKids(),g=$('#kids');
+ const hk=homeKids().filter(k=>!kTrip(k)),g=$('#kids');
  if(g.childElementCount!==hk.length||g.dataset.k!==hk.map(k=>k.name).join()){
   g.dataset.k=hk.map(k=>k.name).join();
   g.innerHTML=hk.map((k,i)=>`<g class="kd" style="transform:translate(300px,212px)"><g class="ks">${figure(k.look,kAge(k))}<g class="kp"></g></g><g class="kem"></g></g>`).join('')}
@@ -3753,7 +3759,7 @@ function renderKids(id,p){
   const kpe=el.querySelector('.kp'),kk=ka+(lie?'L':'');if(kpe.dataset.a!==kk){kpe.dataset.a=kk;kpe.innerHTML=prop}
   const ke=el.querySelector('.kem');const ek=em+'|'+sc;if(ke.dataset.e!==ek){ke.dataset.e=ek;ke.innerHTML=em?`<g transform="translate(0 ${-90*sc-8}) scale(.7)">${EMB+EMO[em]}</g>`:''}
   const c=ka==='cry'||ka==='fight'?-4:((k.hunger+k.att)/2-50)/8;el.querySelector('.km').setAttribute('d',st==='Bebis'?`M-2.8 -31.6Q0 ${-31.6+c*.6} 2.8 -31.6`:`M-5 -49Q0 ${-49+c} 5 -49`);el.classList.toggle('zz',lie)})}
-function renderPartner(id,pk){const g=$('#pt');if(!S.partner||!S.pa||pk){g.style.display='none';return}
+function renderPartner(id,pk){const g=$('#pt');if(!S.partner||!S.pa||pk||paTrip()){g.style.display='none';return}
  if(!S.plook)S.plook=randLook(S.look.g==='k'?'m':'k');
  const P=S.pa,lk=JSON.stringify(S.plook)+(age()>=55?age()>=65?2:1:0);if(g.dataset.l!==lk){g.dataset.l=lk;g.querySelector('.ps').innerHTML=figure(S.plook,age())}
  let pos=[300,212],mode='stand',prop='';const W=[480,640,800,960][S.home];
@@ -3848,14 +3854,17 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
   {const ar=Object.keys(ARC()).map(k=>[k,arcHint(k)]).filter(x=>x[1]);if(ar.length)h+=`<p class="sec">Berättelser som pågår</p>`+ar.map(([k,t])=>`<div class="trait"><b>${ARCN[k]}</b>${esc(t)}</div>`).join('')}
   if(S.tree.length)h+=`<p class="sec">Släktträdet</p>`+S.tree.map(t=>`<div class="trait"><b>Gen ${t.g}</b>${esc(t.n)}, ${t.a} år · ${esc(t.j)}${t.asp?' · '+t.asp+(t.ok?' ✓':''):''}${t.k?' · '+t.k+' barn':''}${t.story?`<details style="margin-top:4px"><summary style="cursor:pointer;font-size:14px;color:var(--teal);font-weight:700">Läs livsberättelsen</summary><p style="font-size:14px;margin:6px 0">${esc(t.story)}</p></details>`:''}</div>`).join('');
   $('#goals').innerHTML=h}}
- {const tk=JSON.stringify([S.car,S.lic,S.lessons,S.stuga,S.act&&S.act.id,S.car,S.trip,Math.floor(S.money/500),S.souv.length,!!S.partner,homeKids().length,S.dead]);
+ {const tk=JSON.stringify([S.car,S.lic,S.lessons,S.stuga,S.act&&S.act.id,S.car,S.trip,Math.floor(S.money/500),S.souv.length,!!S.partner,homeKids().length,S.dead,render.tw]);
  if(tk!==render.tk){render.tk=tk;const C=CARS[S.car],N=CARS[S.car+1];
   let h='';if(!S.lic)h+=`<div class="homebox"><div><b>Körkort saknas</b><span>Ta tre körlektioner och klara uppkörningen för att få köra bil.</span><span>${S.lessons||0} av 3 lektioner</span></div><button data-lesson="1"${S.money<800||S.dead||(S.act&&S.act.id==='korskola')||S.events.some(e=>e.id==='uppkor')?' disabled':''}>${S.events.some(e=>e.id==='uppkor')?'Uppkörning väntar':'Körlektion · 800 kr'}</button></div>`;
   h+=`<div class="homebox"><div><b>${C.n}</b><span>${S.car?C.d+' · drivmedel 30 kr/dygn':'Utan bil åker '+esc(S.name)+' kollektivt'}</span></div>${N?`<button data-car2="1"${S.money<N.p||S.dead||!S.lic?' disabled':''}>Köp ${N.n.toLowerCase()} · ${N.p.toLocaleString('sv-SE')} kr<span style="display:block;font-size:12px;font-weight:600;opacity:.75">${S.lic?N.d:'Kräver körkort'}</span></button>`:'<span>Drömbilen står på uppfarten</span>'}</div>`;
   if(S.car&&S.lic)h+=`<div class="row" style="margin:-2px 0 8px"><button data-drive="1"${S.money<80||S.dead||(S.act&&S.act.id==='drive')?' disabled':''}>Bilutflykt · 80 kr</button></div>`;
   h+=`<p class="sec">Sommarstuga</p>`+(S.stuga?`<div class="homebox"><div><b>Röd stuga vid sjön</b><span>Brygga, bastu och flaggstång · 60 kr/dygn i drift</span><span>Ärvs av nästa generation</span></div><button data-stuga2="1"${S.money<150||S.dead||(S.act&&S.act.id==='stuga')?' disabled':''}>Åk dit · 150 kr</button></div><div class="row" style="margin:-2px 0 8px"><button data-stuga3="1"${S.dead?' disabled':''}>Sälj stugan · 70 000 kr</button></div>`:`<div class="homebox"><div><b>Röd stuga vid sjön</b><span>Ett eget sommarparadis för helger och semestrar. Bad, grill och fiske – och den går i arv.</span></div><button data-stuga1="1"${S.money<90000||S.dead?' disabled':''}>Köp · 90 000 kr</button></div>`);
-  h+=`<p class="sec">Semesterresor${S.partner||homeKids().length?' · hela familjen följer med':''}${S.car?' · bilen ger 30 % rabatt inom Sverige':''}</p>`;
-  h+=TRIPS.map(t=>{const c=tripCost(t);return`${TIMG.has(t.k)?`<img class="trimg" src="img/trip-${t.k}.webp" alt="${t.n}" loading="lazy" onerror="this.remove()">`:''}<div class="fr${TIMG.has(t.k)?' trfr':''}"><div><div class="nm">${t.n}</div><div class="cur">${fmtDur(t.h*60)} borta${t.dom?' · inom Sverige':''}</div></div><button data-trip="${t.k}"${S.money<c||S.trip||S.dead?' disabled':''}>${S.trip===t.k?'På resa nu':'Åk · '+c.toLocaleString('sv-SE')+' kr'}</button></div>`}).join('');
+  h+=`<p class="sec">Semesterresor${S.car?' · bilen ger 30 % rabatt inom Sverige':''}</p>`;
+  const tw=tripSel(),alone=tripAlone(tw),sel=render.tw;
+  if(S.partner||homeKids().length){h+=`<p class="sub" style="font-size:14px;margin:0 0 4px">Vem följer med?</p><div class="optg">`+(S.partner?`<button data-tw="p" class="${tw.p?'on':''}"${S.trip?' disabled':''}>${esc(S.partner)}</button>`:'')+homeKids().map(k=>`<button data-tw="${esc(k.name)}" class="${tw.k.includes(k.name)?'on':''}"${S.trip?' disabled':''}>${esc(k.name)} · ${kAge(k)} år</button>`).join('')+`</div>`;
+   h+=`<p class="sub" style="font-size:13px;margin:-4px 0 8px">${alone.length?`<span style="color:#b8441f">${alone.map(k=>esc(k.name)).join(' och ')} är för ${alone.length>1?'små':'liten'} för att stanna hemma utan en vuxen.</span>`:tw.p||tw.k.length?'Med: '+[tw.p?S.partner:null,...tw.k].filter(Boolean).map(esc).join(', ')+'. Varje person kostar extra.':S.name+' reser ensam.'}</p>`}
+  h+=TRIPS.map(t=>{const c=tripCost(t,tw);return`${TIMG.has(t.k)?`<img class="trimg" src="img/trip-${t.k}.webp" alt="${t.n}" loading="lazy" onerror="this.remove()">`:''}<div class="fr${TIMG.has(t.k)?' trfr':''}"><div><div class="nm">${t.n}</div><div class="cur">${fmtDur(t.h*60)} borta${t.dom?' · inom Sverige':''}</div></div><button data-trip="${t.k}"${S.money<c||S.trip||S.dead||alone.length?' disabled':''}>${S.trip===t.k?'På resa nu':'Åk · '+c.toLocaleString('sv-SE')+' kr'}</button></div>`}).join('');
   if(S.souv.length)h+=`<p class="sec">Resminnen</p><div class="chips" style="margin-top:0">${S.souv.slice(0,12).map(v=>`<span class="chip">${esc(v.n)} · ${v.a} år</span>`).join('')}</div>`;
   $('#travel').innerHTML=h}}
 
@@ -4087,7 +4096,7 @@ $('#city').addEventListener('click',e=>{const pin=e.target.closest('[data-cp]');
  if(k==='gym'){if(start('gym',false)!==false){S.money-=travel;mgOffer('gym')}}else if(start(k,false)!==false){S.money-=travel;mgOffer(k);log(`${S.name} tog ${S.car>0?'bilen':'bussen'} till ${CITY[k].n.toLowerCase()}.`)}
  setApp(null);save();render()});
 $('#city').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-cp]')){e.preventDefault();e.target.closest('[data-cp]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-$('#travel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;if(b.dataset.lesson){start('korskola')}else if(b.dataset.drive){start('drive')}else if(b.dataset.stuga1){if(S.money<90000||S.stuga)return;S.money-=90000;S.stuga=1;log(`${S.name} köpte en röd sommarstuga vid sjön!`);addM('Egen sommarstuga',14,2880);addMem('köpte en sommarstuga',8)}else if(b.dataset.stuga2){start('stuga')}else if(b.dataset.stuga3){if(!S.stuga)return;if(S.act&&S.act.id==='stuga')stopAct(true);S.stuga=0;S.money+=70000;log(`${S.name} sålde sommarstugan för 70 000 kr.`);addM('Sålde stugan',-4,1440)}else if(b.dataset.car2){const N=CARS[S.car+1];if(!N||S.money<N.p||!S.lic)return;S.money-=N.p;S.car++;log(`${S.name} köpte en ${N.n.toLowerCase()}!`);addM('Ny bil',10,1440)}else if(b.dataset.trip){const t=TRIPS.find(x=>x.k===b.dataset.trip),c=tripCost(t);if(S.money<c||S.trip)return;if(S.act)stopAct(true);S.money-=c;S.trip=t.k;S.act={id:'trip',left:t.h*60};log(`${S.name} åkte på semester till ${t.n}${S.partner?' med '+S.partner:''}.`)}save();render()});
+$('#travel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;if(b.dataset.lesson){start('korskola')}else if(b.dataset.drive){start('drive')}else if(b.dataset.stuga1){if(S.money<90000||S.stuga)return;S.money-=90000;S.stuga=1;log(`${S.name} köpte en röd sommarstuga vid sjön!`);addM('Egen sommarstuga',14,2880);addMem('köpte en sommarstuga',8)}else if(b.dataset.stuga2){start('stuga')}else if(b.dataset.stuga3){if(!S.stuga)return;if(S.act&&S.act.id==='stuga')stopAct(true);S.stuga=0;S.money+=70000;log(`${S.name} sålde sommarstugan för 70 000 kr.`);addM('Sålde stugan',-4,1440)}else if(b.dataset.car2){const N=CARS[S.car+1];if(!N||S.money<N.p||!S.lic)return;S.money-=N.p;S.car++;log(`${S.name} köpte en ${N.n.toLowerCase()}!`);addM('Ny bil',10,1440)}else if(b.dataset.tw){const sel=render.tw||(render.tw={p:true,x:[]}),v=b.dataset.tw;if(v==='p')sel.p=!sel.p;else{const i=sel.x.indexOf(v);if(i>=0)sel.x.splice(i,1);else sel.x.push(v)}render.tw={...sel,x:[...sel.x]}}else if(b.dataset.trip){const t=TRIPS.find(x=>x.k===b.dataset.trip),w=tripSel(),c=tripCost(t,w);if(S.money<c||S.trip||tripAlone(w).length)return;if(S.act)stopAct(true);S.money-=c;S.trip=t.k;S.tripW=w;S.act={id:'trip',left:t.h*60};const who=[w.p?S.partner:null,...w.k].filter(Boolean);log(`${S.name} åkte på semester till ${t.n}${who.length?' med '+who.join(', ').replace(/, ([^,]*)$/,' och $1'):' på egen hand'}.`)}save();render()});
 
 $('#social').addEventListener('click',e=>{const b=e.target.closest('button[data-post]');if(!b||!S)return;sfx('tap');smPost(b.dataset.post)});
 $('#party').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;sfx('tap');if(b.dataset.pp){const pp=render.pp,k=b.dataset.pp;pp[k]=k==='k'?b.dataset.v:+b.dataset.v;render()}else if(b.dataset.party)partyStart(render.pp)});
