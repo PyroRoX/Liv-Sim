@@ -423,6 +423,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 @keyframes ripple{0%{transform:scale(.3);opacity:.9}100%{transform:scale(2.4);opacity:0}}.ripple{transform-box:fill-box;transform-origin:center;animation:ripple 3.2s ease-out infinite}
 @media (prefers-reduced-motion:reduce){.jcl,.paper,.bubl circle,#place .cwt .fig>g,#place .cwpaint .fig>g,.csway,.pbreath,.hr1,.hr2,.drip,.codescroll,.gdraw,.motes circle,.cr,.colon,.jball,.jballr,#place .runr .fig,#place .runr .lgL,#place .runr .lgR,.walker,#place .walker .fig,#place .walker .lgL,#place .walker .lgR,.lswing,.sawb,.dust circle,.pkpop,.birds,.birds path,.wav,.ripple{animation:none!important}.walker{display:none}.hr2{opacity:0}}
 @keyframes duck{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-.6px)}50%{transform:translate(8px,0)}75%{transform:translate(4px,.6px)}}.duck{animation:duck 6s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.duck{animation:none!important}}
+.trimg{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:14px;margin-top:12px;box-shadow:0 2px 8px #0002}.trfr{border-bottom:0;padding-top:6px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#e2553f">
@@ -831,6 +832,7 @@ const envScore=()=>{let e=HOMES[S.home].env;if(S.pk==='fisk')e+=3;if(S.heir&&hlH
 const envBonus=()=>Math.min(16,Math.round(envScore()*.32));
 const KIDRENT=40;
 const CARS=[{n:'Ingen bil',p:0},{n:'Begagnad kombi',p:8000,d:'Mindre trött efter jobbet'},{n:'Ny elbil',p:25000,d:'Bekväm och tyst, lite statushumör'},{n:'Sportbil',p:60000,d:'Ren lyx och mycket statushumör'}];
+const TIMG=new Set(['fjall']);
 const TRIPS=[{k:'fjall',n:'Fjällen',p:2500,h:12,dom:1,pc:'Vi åkte skidor hela dagarna och drack varm choklad i stugan.'},{k:'gotland',n:'Gotland',p:3000,h:14,dom:1,pc:'Ringmuren i Visby, saffranspannkaka och långa cykelturer.'},{k:'kopenhamn',n:'Köpenhamn',p:4000,h:12,pc:'Tivoli, smørrebrød och en båttur i kanalerna.'},{k:'paris',n:'Paris',p:8000,h:18,pc:'Eiffeltornet i solnedgången och croissanter varje morgon.'},{k:'rom',n:'Rom',p:9000,h:18,pc:'Colosseum, glass vid Fontana di Trevi och alldeles för mycket pasta.'},{k:'thailand',n:'Thailand',p:15000,h:24,pc:'Vita stränder, varmt hav och kryddig mat på nattmarknaden.'},{k:'newyork',n:'New York',p:18000,h:24,pc:'Skyskrapor, Central Park och en musikal på Broadway.'}];
 const tripCost=t=>Math.round(t.p*(1+(S.partner?1:0)+homeKids().length*.5)*(t.dom&&S.car>0?.7:1));
 
@@ -3348,7 +3350,7 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  if(tk!==render.tk){render.tk=tk;const C=CARS[S.car],N=CARS[S.car+1];
   let h=`<div class="homebox"><div><b>${C.n}</b><span>${S.car?C.d+' · drivmedel 30 kr/dygn':'Utan bil åker '+esc(S.name)+' kollektivt'}</span></div>${N?`<button data-car2="1"${S.money<N.p||S.dead?' disabled':''}>Köp ${N.n.toLowerCase()} · ${N.p.toLocaleString('sv-SE')} kr<span style="display:block;font-size:12px;font-weight:600;opacity:.75">${N.d}</span></button>`:'<span>Drömbilen står på uppfarten</span>'}</div>`;
   h+=`<p class="sec">Semesterresor${S.partner||homeKids().length?' · hela familjen följer med':''}${S.car?' · bilen ger 30 % rabatt inom Sverige':''}</p>`;
-  h+=TRIPS.map(t=>{const c=tripCost(t);return`<div class="fr"><div><div class="nm">${t.n}</div><div class="cur">${fmtDur(t.h*60)} borta${t.dom?' · inom Sverige':''}</div></div><button data-trip="${t.k}"${S.money<c||S.trip||S.dead?' disabled':''}>${S.trip===t.k?'På resa nu':'Åk · '+c.toLocaleString('sv-SE')+' kr'}</button></div>`}).join('');
+  h+=TRIPS.map(t=>{const c=tripCost(t);return`${TIMG.has(t.k)?`<img class="trimg" src="img/trip-${t.k}.webp" alt="${t.n}" loading="lazy" onerror="this.remove()">`:''}<div class="fr${TIMG.has(t.k)?' trfr':''}"><div><div class="nm">${t.n}</div><div class="cur">${fmtDur(t.h*60)} borta${t.dom?' · inom Sverige':''}</div></div><button data-trip="${t.k}"${S.money<c||S.trip||S.dead?' disabled':''}>${S.trip===t.k?'På resa nu':'Åk · '+c.toLocaleString('sv-SE')+' kr'}</button></div>`}).join('');
   if(S.souv.length)h+=`<p class="sec">Resminnen</p><div class="chips" style="margin-top:0">${S.souv.slice(0,12).map(v=>`<span class="chip">${esc(v.n)} · ${v.a} år</span>`).join('')}</div>`;
   $('#travel').innerHTML=h}}
  {const xk=JSON.stringify([Math.floor(S.money/100),S.lotto,S.jp,S.stats.spent,S.roy,S.sav,S.fund,S.loan,S.biz,S.dead,(S.fundHist||[]).length,S.eco,S.unemp,S.rentX]);
