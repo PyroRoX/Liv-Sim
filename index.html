@@ -833,7 +833,8 @@ const envScore=()=>{let e=HOMES[S.home].env;if(S.pk==='fisk')e+=3;if(S.heir&&hlH
 const envBonus=()=>Math.min(16,Math.round(envScore()*.32));
 const KIDRENT=40;
 const CARS=[{n:'Ingen bil',p:0},{n:'Begagnad kombi',p:8000,d:'Mindre trött efter jobbet'},{n:'Ny elbil',p:25000,d:'Bekväm och tyst, lite statushumör'},{n:'Sportbil',p:60000,d:'Ren lyx och mycket statushumör'}];
-const EVIMG=new Set(['brollop','bebis']);
+const EVIMG=new Set(['brollop','bebis','examen']);
+function evCard(title,t,img,ch){if(bulk||!EVIMG.has(img))return;lastRes={title,t,ch:ch||[],good:true,bad:false,auto:false,key:Math.random(),img,plain:1,until:Date.now()+20000}}
 function evImgFor(p){const k=!p.m&&S.married?'brollop':S.kids.length>p.k?'bebis':S.home>p.h?'nyhem':!p.r&&S.retired?'pension':carLv()>p.c?'befordran':S.money-p.$>=100000?'lotto':null;return k&&EVIMG.has(k)?k:null}
 const TIMG=new Set(['fjall','gotland','kopenhamn','paris','rom','thailand','newyork']);
 const TRIPS=[{k:'fjall',n:'Fjällen',p:2500,h:12,dom:1,pc:'Vi åkte skidor hela dagarna och drack varm choklad i stugan.'},{k:'gotland',n:'Gotland',p:3000,h:14,dom:1,pc:'Ringmuren i Visby, saffranspannkaka och långa cykelturer.'},{k:'kopenhamn',n:'Köpenhamn',p:4000,h:12,pc:'Tivoli, smørrebrød och en båttur i kanalerna.'},{k:'paris',n:'Paris',p:8000,h:18,pc:'Eiffeltornet i solnedgången och croissanter varje morgon.'},{k:'rom',n:'Rom',p:9000,h:18,pc:'Colosseum, glass vid Fontana di Trevi och alldeles för mycket pasta.'},{k:'thailand',n:'Thailand',p:15000,h:24,pc:'Vita stränder, varmt hav och kryddig mat på nattmarknaden.'},{k:'newyork',n:'New York',p:18000,h:24,pc:'Skyskrapor, Central Park och en musikal på Broadway.'}];
@@ -2112,7 +2113,7 @@ function schoolDay(){for(const k of homeKids()){const a=kAge(k);if(a<6)continue;
   if(a>=10&&k.grade>=88&&Math.random()<.15){addM('Stolt över betygen',6,1440);log(`${k.name} fick toppbetyg i skolan!`)}}
  const E=S.edu;if(E&&E.csn>0&&!E.cur){const pay=Math.min(E.csn,Math.max(300,Math.round(E.csn*.08)));S.money-=pay;E.csn-=pay;if(E.csn<=0){E.csn=0;log(`${S.name} har betalat av hela studielånet!`)}}}
 function studyDone(){const E=S.edu,U=UNI[E.cur.k];E.deg.push(E.cur.k);E.cur=null;const match=U.car===S.career;S.payMult*=match?1.15:1.05;const c=CAREERS[U.car].sk;gain(c[0],200);gain(c[1],200);S.lp+=300;
- addMem(`tog examen i ${U.n.toLowerCase()}`,10);addM('Nyexaminerad!',15,2880);log(`${S.name} tog examen i ${U.n.toLowerCase()}! Lönen höjs ${match?'15':'5'} %${match?'':' – byt till '+CAREERS[U.car].n.toLowerCase()+' för full effekt'}.`);react('good',[['Examen!',true],['+300 lyckopoäng',true]],{icon:'spark',big:true})}
+ addMem(`tog examen i ${U.n.toLowerCase()}`,10);addM('Nyexaminerad!',15,2880);log(`${S.name} tog examen i ${U.n.toLowerCase()}! Lönen höjs ${match?'15':'5'} %${match?'':' – byt till '+CAREERS[U.car].n.toLowerCase()+' för full effekt'}.`);react('good',[['Examen!',true],['+300 lyckopoäng',true]],{icon:'spark',big:true});evCard('Examen!',`${S.name} tog examen i ${U.n.toLowerCase()}! Lönen höjs ${match?'15':'5'} %.`,'examen',[['Nyexaminerad!',true],['+300 lyckopoäng',true]])}
 
 /* ===== hälsa och kropp ===== */
 const COND={blodtryck:{n:'Högt blodtryck',m:-3,y:2},diabetes:{n:'Diabetes typ 2',m:-4,y:3},rygg:{n:'Ryggont',m:-4,y:1},kna:{n:'Knäproblem',m:-3,y:1}};
