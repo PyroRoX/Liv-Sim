@@ -1,6 +1,6 @@
 {
- "name": "Liv i lägenheten",
- "short_name": "Livet",
+ "name": "Liv_Sim",
+ "short_name": "Liv_Sim",
  "description": "En modern Tamagotchi – ta hand om din människa genom ett helt liv och flera generationer.",
  "lang": "sv",
  "start_url": "./",

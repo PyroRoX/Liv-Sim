@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Liv i lägenheten</title>
+<title>Liv_Sim</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -436,7 +436,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 </head>
 <body>
 <header class="top">
-  <div><h1 id="nm">Liv i lägenheten</h1><div id="clock" class="sub"></div></div>
+  <div><h1 id="nm">Liv_Sim</h1><div id="clock" class="sub"></div></div>
   <div class="pills"><span class="pill" id="money"></span><span class="pill" id="moodp"></span><span class="pill" id="hp"></span></div>
 </header>
 
@@ -3608,7 +3608,7 @@ function slotModal(){if(S)save();const rows=[1,2,3].map(n=>{const i=slotInfo(n),
   try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:fn,data:txt});$('#fmsg').textContent='Sparfilen sparades. Lägg den på ett säkert ställe.';return}}catch(err){$('#fmsg').textContent='Sparfilen sparades inte.';return}
   const blob=new Blob([txt],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('#fmsg').textContent='Sparfilen laddades ner. Spara den på ett säkert ställe.'};
  $('#fimp').onclick=()=>$('#ffile').click();
- $('#ffile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const t=String(r.result).trim();let o;if(t.startsWith('LIV1:'))o=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));else{const j=JSON.parse(t);o=j&&j.app==='livssim'?j.data:j}if(!o||o.v!==1||!o.name)throw 0;localStorage.setItem(K,JSON.stringify(o));closeModal();reloadGame()}catch(err){$('#fmsg').textContent='Filen kunde inte läsas. Välj en sparfil från Liv i lägenheten.'}};r.readAsText(f)};
+ $('#ffile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const t=String(r.result).trim();let o;if(t.startsWith('LIV1:'))o=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));else{const j=JSON.parse(t);o=j&&j.app==='livssim'?j.data:j}if(!o||o.v!==1||!o.name)throw 0;localStorage.setItem(K,JSON.stringify(o));closeModal();reloadGame()}catch(err){$('#fmsg').textContent='Filen kunde inte läsas. Välj en sparfil från Liv_Sim.'}};r.readAsText(f)};
  $('#fbak').onclick=()=>{let b=null;try{b=localStorage.getItem(K+'-bak')}catch(e){}if(!b){$('#fmsg').textContent='Det finns ingen automatisk kopia för den här platsen ännu.';return}const o=JSON.parse(b);if($('#fbak').dataset.c!=='1'){$('#fbak').dataset.c='1';$('#fbak').textContent='Ersätt med kopian?';$('#fmsg').textContent=`Kopian är från ${new Date(o.savedAt||0).toLocaleString('sv-SE')} (${o.name}). Tryck igen för att återställa.`;return}localStorage.setItem(K,b);closeModal();reloadGame()}}
 $('#xfer').onclick=()=>{if(!S)return;save();
  let code='';try{const c={...S,log:S.log.slice(0,40)};code='LIV1:'+btoa(unescape(encodeURIComponent(JSON.stringify(c))))}catch(e){}
