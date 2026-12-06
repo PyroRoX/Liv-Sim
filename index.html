@@ -264,6 +264,29 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 #ch .pup{animation:glance 9s ease-in-out infinite}
 #ch.walking .pup,#ch.sleeping .pup{animation:none}
 @media (prefers-reduced-motion:reduce){#ch .pup,#ch #armL,#ch #armR{animation:none!important}}
+#head{transform-box:fill-box;transform-origin:50% 100%}
+@keyframes hbob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(.6px)}}
+@keyframes hnod{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg) translateY(.5px)}}
+@keyframes hchew{0%,100%{transform:translateY(0)}50%{transform:translateY(.8px) rotate(-1.5deg)}}
+@keyframes htilt{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(-3deg)}}
+@keyframes hlook{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes hsleep{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg) translateY(.4px)}}
+@keyframes ftap{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
+@keyframes lean{0%,100%{transform:rotate(0)}50%{transform:rotate(-2.5deg)}}
+#ch.a-guitar #head,#ch.a-pub #head,#ch.a-club #head{animation:hbob .7s ease-in-out infinite}
+#ch.a-game #head{animation:hbob 1.1s ease-in-out infinite}
+#ch.a-read #head,#ch.a-kidread #head,#ch.a-study #head,#ch.a-library #head{animation:hnod 3.4s ease-in-out infinite}
+#ch.a-eat #head,#ch.a-snack #head,#ch.a-noodle #head,#ch.a-dinner #head{animation:hchew 1.1s ease-in-out infinite}
+#ch.a-eat #mouth,#ch.a-snack #mouth,#ch.a-noodle #mouth,#ch.a-dinner #mouth{transform-box:fill-box;transform-origin:center;animation:talk .55s steps(2) infinite}
+#ch.a-call #head,#ch.a-callpar #head,#ch.a-callkid #head{animation:htilt 2.6s ease-in-out infinite}
+#ch.a-paint #head,#ch.a-kidpaint #head,#ch.a-w-konst #head,#ch.a-bake #head{animation:hlook 2.2s ease-in-out infinite}
+#ch.a-w-kontor #head,#ch.a-w-tech #head{animation:hnod 1.6s ease-in-out infinite}
+#ch.a-sleep #head{animation:hsleep 4s ease-in-out infinite}
+#ch.a-date #head,#ch.a-host #head,#ch.a-talkp #head{animation:hlook 3s ease-in-out infinite}
+#ch.a-guitar:not(.walking) #legR,#ch.a-pub:not(.walking) #legR{animation:ftap .35s ease-in-out infinite}
+#ch.a-paint:not(.walking) .torso,#ch.a-w-konst:not(.walking) .torso{animation:lean 2.2s ease-in-out infinite}
+#ch.walking #head{animation:none}
+@media (prefers-reduced-motion:reduce){#head,#ch #legR{animation:none!important}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#e2553f">
@@ -461,7 +484,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
      <path id="skirt" d="M-13 -19H13L16 -4.5Q0 -1.5 -16 -4.5Z" style="fill:var(--shirt);display:none"/>
      <g id="armL"><path d="M-12.6 -40Q-17.6 -39.6 -17.8 -34L-18 -22Q-18 -20.2 -16 -20.2H-13.4Q-11.6 -20.2 -11.6 -22L-11 -36Z" style="fill:var(--shirt)" stroke="#1d140f" stroke-opacity=".35" stroke-width=".7"/><path d="M-12.6 -40Q-17.6 -39.6 -17.8 -34L-18 -22Q-18 -20.2 -16 -20.2H-13.4Z" fill="#000" opacity=".1"/><path d="M-17.9 -22.6H-11.6" stroke="#000" stroke-opacity=".18" stroke-width="1.1"/><path class="hand" d="M-18 -20.4Q-18.4 -15.6 -14.8 -15.4Q-11.4 -15.4 -11.6 -19.6Q-11.8 -21 -14.8 -21Q-17.8 -21 -18 -20.4Z" style="fill:var(--skin)" stroke="#1d140f" stroke-opacity=".35" stroke-width=".6"/></g><g id="armR"><path d="M12.6 -40Q17.6 -39.6 17.8 -34L18 -22Q18 -20.2 16 -20.2H13.4Q11.6 -20.2 11.6 -22L11 -36Z" style="fill:var(--shirt)" stroke="#1d140f" stroke-opacity=".35" stroke-width=".7"/><path d="M17.8 -34L18 -22Q18 -20.2 16 -20.2H14.6L14.4 -36Z" fill="#000" opacity=".12"/><path d="M17.9 -22.6H11.6" stroke="#000" stroke-opacity=".18" stroke-width="1.1"/><path class="hand" d="M18 -20.4Q18.4 -15.6 14.8 -15.4Q11.4 -15.4 11.6 -19.6Q11.8 -21 14.8 -21Q17.8 -21 18 -20.4Z" style="fill:var(--skin)" stroke="#1d140f" stroke-opacity=".35" stroke-width=".6"/></g>
      <g class="torso"><path d="M-12.8 -36Q-13 -42.6 -6 -42.6H6Q13 -42.6 12.8 -36L12.2 -17Q12 -12 7 -12H-7Q-12 -12 -12.2 -17Z" style="fill:var(--shirt)" stroke="#1d140f" stroke-opacity=".35" stroke-width=".7"/><path d="M-12.8 -36Q-13 -42.6 -6 -42.6H6Q13 -42.6 12.8 -36L12.2 -17Q12 -12 7 -12H-7Q-12 -12 -12.2 -17Z" fill="url(#tshade)"/></g><path d="M-5.2 -42.5Q0 -36.4 5.2 -42.5" style="fill:var(--skin)"/><path d="M-5.6 -42.4Q0 -35.4 5.6 -42.4" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/><g id="cdeco"></g>
-     <g style="fill:var(--skin)" stroke="#1d140f" stroke-opacity=".35" stroke-width=".6"><ellipse cx="-14.4" cy="-55" rx="3" ry="3.6"/><ellipse cx="14.4" cy="-55" rx="3" ry="3.6"/></g><path d="M-15 -56.4q1.4 -.6 1.4 1.6M15 -56.4q-1.4 -.6 -1.4 1.6" stroke="#000" stroke-opacity=".22" stroke-width=".8" fill="none" stroke-linecap="round"/>
+     <g id="head"><g style="fill:var(--skin)" stroke="#1d140f" stroke-opacity=".35" stroke-width=".6"><ellipse cx="-14.4" cy="-55" rx="3" ry="3.6"/><ellipse cx="14.4" cy="-55" rx="3" ry="3.6"/></g><path d="M-15 -56.4q1.4 -.6 1.4 1.6M15 -56.4q-1.4 -.6 -1.4 1.6" stroke="#000" stroke-opacity=".22" stroke-width=".8" fill="none" stroke-linecap="round"/>
      <path d="M0 -71Q14.6 -71 14.6 -57Q14.6 -46.6 8.6 -43.4Q4.4 -41.4 0 -41.4Q-4.4 -41.4 -8.6 -43.4Q-14.6 -46.6 -14.6 -57Q-14.6 -71 0 -71Z" style="fill:var(--skin)" stroke="#1d140f" stroke-opacity=".35" stroke-width=".7"/><path d="M0 -71Q14.6 -71 14.6 -57Q14.6 -46.6 8.6 -43.4Q4.4 -41.4 0 -41.4Q-4.4 -41.4 -8.6 -43.4Q-14.6 -46.6 -14.6 -57Q-14.6 -71 0 -71Z" fill="url(#nhead)"/><g fill="#f28b8b" opacity=".3"><ellipse cx="-8.6" cy="-50" rx="2.9" ry="1.8"/><ellipse cx="8.6" cy="-50" rx="2.9" ry="1.8"/></g><path d="M-.4 -53Q1.2 -51.4 -.6 -50.6" stroke="#1d140f" stroke-width=".9" fill="none" opacity=".35" stroke-linecap="round"/><g id="wrink" fill="none" stroke="#3a2418" stroke-width=".8" stroke-linecap="round" opacity="0"><path d="M-10.6 -57.2l-2.2 -1.2M-10.8 -55.4l-2.4 .1M10.6 -57.2l2.2 -1.2M10.8 -55.4l2.4 .1"/><path d="M-7.5 -52.6q2 1.1 4 0M3.5 -52.6q2 1.1 4 0" opacity=".8"/><path d="M-8 -50.5q-1.2 2 .4 3.8M8 -50.5q1.2 2 -.4 3.8"/></g><g id="cbeard"></g>
      <path id="hair" d="M-15 -58Q-14 -74 0 -73Q15 -74 15 -58Q8 -66 -2 -64Q-10 -63 -15 -58Z" style="fill:var(--hair)" stroke="#1d140f" stroke-opacity=".4" stroke-width=".7"/><path id="hairH" d="" stroke="#fff" stroke-width="1.3" fill="none" opacity=".25" stroke-linecap="round"/>
      <g id="eyes"><g id="eyesIn"><ellipse cx="-5.2" cy="-55.6" rx="3" ry="3.5" fill="#fff" stroke="#1d140f" stroke-opacity=".3" stroke-width=".5"/><ellipse cx="5.2" cy="-55.6" rx="3" ry="3.5" fill="#fff" stroke="#1d140f" stroke-opacity=".3" stroke-width=".5"/><g class="pup"><circle cx="-4.9" cy="-55.2" r="2.3" style="fill:var(--eye)"/><circle cx="5.5" cy="-55.2" r="2.3" style="fill:var(--eye)"/><circle cx="-4.9" cy="-55.2" r="1.2" fill="#140d09"/><circle cx="5.5" cy="-55.2" r="1.2" fill="#140d09"/><circle cx="-4" cy="-56.4" r=".9" fill="#fff"/><circle cx="6.4" cy="-56.4" r=".9" fill="#fff"/><circle cx="-5.6" cy="-54.2" r=".45" fill="#fff" opacity=".8"/><circle cx="4.8" cy="-54.2" r=".45" fill="#fff" opacity=".8"/></g><path d="M-8.2 -57.4Q-5.2 -60.2 -2.2 -57.6M2.2 -57.6Q5.2 -60.2 8.2 -57.4" stroke="#1d140f" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".7"/></g></g>
@@ -471,7 +494,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
      <path id="eyesC" style="display:none" d="M-7 -56q2 1.6 4 0M3 -56q2 1.6 4 0" stroke="#2b2118" stroke-width="1.4" fill="none" stroke-linecap="round"/>
      <path id="lash" style="display:none" d="M-7.6 -57.6l-2 -1.4M7.6 -57.6l2 -1.4" stroke="#2b2118" stroke-width="1.2" stroke-linecap="round"/>
      <path id="brows" d="M-8 -63L-3 -63M3 -63L8 -63" stroke="#2b2118" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>
-     <path id="mouth" d="M-5 -49Q0 -45 5 -49" stroke="#2b2118" stroke-width="1.8" fill="none" stroke-linecap="round"/><g id="cacc"></g>
+     <path id="mouth" d="M-5 -49Q0 -45 5 -49" stroke="#2b2118" stroke-width="1.8" fill="none" stroke-linecap="round"/><g id="cacc"></g></g>
      <g id="p-paint" style="display:none"><ellipse cx="-17" cy="-23" rx="8" ry="5" fill="#e9d6b0"/><circle cx="-20" cy="-24" r="1.6" fill="#e2553f"/><circle cx="-16" cy="-26" r="1.6" fill="#2f7f86"/><circle cx="-13" cy="-23" r="1.6" fill="#e0a33a"/><path d="M15 -20L25 -42" stroke="#7b5236" stroke-width="2" stroke-linecap="round"/><circle cx="25.5" cy="-43" r="2.2" fill="#e2553f"/><circle cx="15" cy="-21" r="3.2" style="fill:var(--skin)"/></g>
      <g id="p-call" style="display:none"><path d="M14 -37L17 -50" style="stroke:var(--shirt)" stroke-width="7" stroke-linecap="round"/><rect x="14.5" y="-67" width="4.5" height="14" rx="1.6" fill="#2a2f33"/><rect x="15.4" y="-65.5" width="1" height="9" rx=".5" fill="#5d6870"/><circle cx="17" cy="-53" r="3.4" style="fill:var(--skin)"/></g>
      <g id="p-drink" style="display:none"><path d="M14 -37L12 -46" style="stroke:var(--shirt)" stroke-width="7" stroke-linecap="round"/><path d="M4 -56L11 -56L10 -44L5 -44Z" fill="#cfeaf5" stroke="#8fb9c9" stroke-width=".8"/><rect x="5" y="-51" width="5" height="6" fill="#7fc3e6"/><circle cx="11" cy="-46" r="3.2" style="fill:var(--skin)"/></g>
