@@ -835,7 +835,7 @@ const envBonus=()=>Math.min(16,Math.round(envScore()*.32));
 const KIDRENT=40;
 const CARS=[{n:'Ingen bil',p:0},{n:'Begagnad kombi',p:8000,d:'Mindre trött efter jobbet'},{n:'Ny elbil',p:25000,d:'Bekväm och tyst, lite statushumör'},{n:'Sportbil',p:60000,d:'Ren lyx och mycket statushumör'}];
 const EVIMG=new Set(['brollop','bebis','examen','befordran','nyhem','pension','lotto','avsked','hol-nationaldagen','hol-midsommar']);
-const HIMG={adv:'advent',lucia:'lucia',xmas:'jul',julafton:'jul',jul_fam:'jul',nyar:'nyar',vday:'allahjartans',semla:'semla',pask:'pask',valb:'valborg',mids:'midsommar',kraft:'kraftskiva',kanel:'kanelbulle',hallo:'halloween'};
+const HIMG={adv:'advent',lucia:'lucia',xmas:'jul',julafton:'jul',jul_fam:'jul',nyar:'nyar',vday:'allahjartans',semla:'semla',pask:'pask',valb:'valborg',mids:'midsommar',kraft:'kraftskiva',kanel:'kanelbulle',hallo:'halloween',morsdag:'morsdag',farsdag:'farsdag'};
 function evCard(title,t,img,ch){if(bulk||!EVIMG.has(img))return;lastRes={title,t,ch:ch||[],good:img!=='avsked',bad:false,auto:false,key:Math.random(),img,plain:1,until:Date.now()+20000}}
 function evImgFor(p){const k=!p.m&&S.married?'brollop':S.kids.length>p.k?'bebis':S.home>p.h?'nyhem':!p.r&&S.retired?'pension':carLv()>p.c?'befordran':S.money-p.$>=100000?'lotto':null;return k&&EVIMG.has(k)?k:null}
 const TIMG=new Set(['fjall','gotland','kopenhamn','paris','rom','thailand','newyork']);
@@ -3154,7 +3154,7 @@ function showIntro(){let i=0;const T=[['Välkommen hem!',`Det här är ${esc(S.n
  ['Appar under rummet',`Apparna är samlade i mappar: Jag, Relationer, Hemmet, Fritid och Jobb och pengar. Behov ligger först. Röda märken visar när något behöver dig.`],
  ['Val och önskningar',`Ibland dyker ett val upp under rummet. Svara när du vill. Önskningar och livsmål ger lyckopoäng som du köper förmåner för i appen <b>Mål</b>.`],
  ['Ett helt liv',`Ett spel-dygn är ett levnadsår. Hitta kärlek, skaffa barn och låt dem ta över när ${esc(S.name)} blir gammal. Lycka till!`]];
- const d=()=>{modal(`${i===0?'<img class="hero" src="img/start.webp" alt="" onerror="this.remove()">':''}<p class="sub" style="margin:0">${i+1} av ${T.length}</p><h2>${T[i][0]}</h2><p>${T[i][1]}</p><div class="row">${i?'<button id="ib">Tillbaka</button>':'<button id="is">Hoppa över</button>'}<button class="primary" id="in">${i<T.length-1?'Nästa':'Börja spela'}</button></div>`);
+ const d=()=>{modal(`<img class="hero" src="img/${['start','intro-auto','intro-appar','intro-val','intro-liv'][i]}.webp" alt="" onerror="this.remove()"><p class="sub" style="margin:0">${i+1} av ${T.length}</p><h2>${T[i][0]}</h2><p>${T[i][1]}</p><div class="row">${i?'<button id="ib">Tillbaka</button>':'<button id="is">Hoppa över</button>'}<button class="primary" id="in">${i<T.length-1?'Nästa':'Börja spela'}</button></div>`);
   const done=()=>{try{localStorage.setItem('livssim-intro','1')}catch(e){}closeModal()};
   $('#in').onclick=()=>{if(i<T.length-1){i++;d()}else done()};if($('#ib'))$('#ib').onclick=()=>{i--;d()};if($('#is'))$('#is').onclick=done};d()}
 const introSeen=()=>{try{return localStorage.getItem('livssim-intro')==='1'}catch(e){return true}};
