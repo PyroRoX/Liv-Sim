@@ -1512,6 +1512,103 @@ const EV=[
  {id:'c_polis',c:S=>S.career==='polis'&&!S.retired,t:S=>`Larm om inbrott i en butik precis när passet ska ta slut.`,d:1,o:[
   {t:'Åka på larmet',f:S=>{S.needs.energy=clamp(S.needs.energy-30);gain('styrka',30);if(Math.random()<.6){S.payMult*=1.03;addM('Tog tjuven',10,1440);return'Tjuven greps på bar gärning! Chefen är imponerad.'}return'Tjuven hann smita, men butiksägaren var tacksam.'}},
   {t:'Lämna till nästa pass',f:S=>'Kvällspasset tog hand om det.'}]},
+ {id:'j_kon1',c:S=>S.career==='kontor'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`Brandlarmet går mitt i kvartalsmötet och chefens presentation försvinner. Alla tittar på ${S.name}.`,d:1,o:[
+  {t:'Improvisera presentationen',f:S=>{if(Math.random()<.4+.06*lvl(S.xp.charm)){S.payMult*=1.06;addM('Räddade mötet',10,1440);addMem('räddade kvartalsmötet',5);return'Ledningen applåderade – lönen höjs 6 %!'}addM('Stammade inför ledningen',-6,720);return'Det blev mest hummande. Pinsamt.'}},
+  {t:'Sitta tyst',f:S=>{return'Mötet sköts upp till nästa vecka.'}}]},
+ {id:'j_kon2',c:S=>S.career==='kontor'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`${S.name} råkade skicka ett privat mejl till hela företaget!`,d:1,o:[
+  {t:'Skämta bort det',f:S=>{gain('charm',20);if(Math.random()<.55+.05*lvl(S.xp.charm)){addM('Kontorets komiker',6,1440);return'Alla skrattade – nu är det en klassiker i fikarummet.'}addM('Rodnade i en vecka',-8,1440);return'Skämtet föll platt.'}},
+  {t:'Be om ursäkt till alla',f:S=>{addM('Pinsamt',-4,720);return'De flesta förstod. Det händer den bästa.'}}]},
+ {id:'j_kon3',c:S=>S.career==='kontor'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`VD:n kliver in i hissen och frågar ${S.name} vad hen jobbar med just nu.`,d:1,o:[
+  {t:'Pitcha en egen idé',f:S=>{gain('intellekt',20);if(Math.random()<.25+.05*lvl(S.xp.intellekt)){S.payMult*=1.12;addM('VD:n gillade idén',12,2880);addMem('pitchade en idé för VD:n i hissen',6);return'VD:n vill genomföra idén – lönen höjs 12 %!'}return'VD:n nickade artigt och klev av på femte våningen.'}},
+  {t:'Prata om vädret',f:S=>{return'Det var verkligen ovanligt mycket regn i år.'}}]},
+ {id:'j_vard1',c:S=>S.career==='vard'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`Förlossningen är full och ett barn är på väg i korridoren – ${S.name} måste hjälpa till!`,d:1,o:[
+  {t:'Ta hand om förlossningen',f:S=>{gain('intellekt',40);if(Math.random()<.7+.03*lvl(S.xp.intellekt)){addM('Hjälpte ett barn till världen',14,2880);addMem('förlöste ett barn i en sjukhuskorridor',9);return'En frisk flicka! Föräldrarna vill döpa henne efter '+S.name+'.'}addM('Skakig dag',-6,720);return'Det gick bra till slut, men det var nära ögat.'}},
+  {t:'Springa efter barnmorskan',f:S=>{return'Barnmorskan hann fram i sista sekund.'}}]},
+ {id:'j_vard2',c:S=>S.career==='vard'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`En känd artist läggs in på avdelningen. En journalist erbjuder ${S.name} 5 000 kr för information.`,d:1,o:[
+  {t:'Vägra',f:S=>{addM('Har integritet',6,1440);return'Tystnadsplikten är helig.'}},
+  {t:'Ta pengarna',f:S=>{S.money+=5000;if(Math.random()<.4){layoff();addM('Avslöjad',-15,2880);return'Läckan spårades till '+S.name+'. Uppsagd på stående fot.'}addM('Dåligt samvete',-6,1440);return'+5 000 kr. Men magen känns konstig.'}}]},
+ {id:'j_vard3',c:S=>S.career==='vard'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`En tidigare patient kommer tillbaka med blommor och ett handskrivet tack till ${S.name}.`,d:0,o:[
+  {t:'Ta emot tacket',f:S=>{addM('Gjorde skillnad',12,2880);addMem('fick ett tackbrev från en patient',6);return'Det är för sådana dagar man jobbar i vården.'}}]},
+ {id:'j_konst1',c:S=>S.career==='konst'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`En galleriägare har sett ${S.name}s skisser och erbjuder en egen utställning. Ramar och tryck kostar 2 000 kr.`,d:1,o:[
+  {t:'Ställa ut',f:S=>{S.money-=2000;gain('kreativitet',40);if(Math.random()<.45+.05*lvl(S.xp.kreativitet)){const v=8000+rnd(8000);S.money+=v;S.stats.earned+=v;addM('Lyckad vernissage',12,2880);addMem('hade en egen konstutställning',8);return'Nästan allt såldes! +'+v.toLocaleString('sv-SE')+' kr.'}addM('Ingen köpte något',-6,1440);return'Fint vernissage, men tavlorna står kvar.'}},
+  {t:'Inte redo än',f:S=>{return'Galleriet sparar numret.'}}]},
+ {id:'j_konst2',c:S=>S.career==='konst'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`En mystisk köpare vill att ${S.name} målar en kopia av en känd tavla – för 20 000 kr. Inga frågor.`,d:1,o:[
+  {t:'Tacka nej',f:S=>{addM('Ärlig konstnär',4,720);return'Det kändes som en fälla.'}},
+  {t:'Måla kopian',f:S=>{if(Math.random()<.65){S.money+=20000;S.stats.earned+=20000;return'Kuvertet med pengar låg i brevlådan dagen efter.'}arrest(1);return'Köparen var civilklädd polis...'}}]},
+ {id:'j_konst3',c:S=>S.career==='konst'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`En färgburk välter över ${S.name}s nästan färdiga målning!`,d:1,o:[
+  {t:'Göra fläcken till en del av verket',f:S=>{if(Math.random()<.4+.05*lvl(S.xp.kreativitet)){S.money+=6000;S.stats.earned+=6000;addM('Lyckad olycka',12,1440);return'Kritikerna kallar det genialt. Såld för 6 000 kr!'}addM('Förstörd tavla',-6,720);return'Det blev mest grått och kladdigt.'}},
+  {t:'Börja om',f:S=>{S.needs.energy=clamp(S.needs.energy-20);gain('kreativitet',20);return'Den nya versionen blev faktiskt bättre.'}}]},
+ {id:'j_idr1',c:S=>S.career==='idrott'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`En scout från ett utländskt lag har sett ${S.name} spela och vill se en provträning.`,d:1,o:[
+  {t:'Provspela',f:S=>{S.needs.energy=clamp(S.needs.energy-30);if(Math.random()<.3+.05*lvl(S.xp.styrka)){S.payMult*=1.2;addM('Utlandskontrakt!',14,2880);addMem('fick kontrakt med ett utländskt lag',9);return'Kontrakt klart – lönen höjs 20 %!'}return'Scouten tackade för sig. Nästa gång kanske.'}},
+  {t:'Stanna i laget',f:S=>{addM('Lojal lagspelare',6,1440);return'Lagkamraterna uppskattar det.'}}]},
+ {id:'j_idr2',c:S=>S.career==='idrott'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`${S.name} vrider foten på träningen inför den stora matchen.`,d:1,o:[
+  {t:'Vila ordentligt',f:S=>{addM('Skadad',-6,1440);return'Matchen fick ses från bänken, men foten läkte.'}},
+  {t:'Spela ändå',f:S=>{if(Math.random()<.5){S.payMult*=1.05;addM('Matchhjälte',12,1440);addMem('gjorde matchvinnande mål trots skada',7);return'Matchvinnande mål! Fansen jublar.'}S.health=Math.max(5,S.health-15);addM('Förvärrad skada',-12,2880);return'Foten höll inte. Lång rehab väntar.'}}]},
+ {id:'j_idr3',c:S=>S.career==='idrott'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`En lagkamrat viskar om ”vitaminer” som ska ge extra kraft.`,d:1,o:[
+  {t:'Säga nej',f:S=>{addM('Ren idrott',4,720);return'Talang ska räcka.'}},
+  {t:'Testa',f:S=>{gain('styrka',100);if(Math.random()<.35){S.payMult*=.8;addM('Avstängd för doping',-15,4320);addMem('stängdes av för doping',-8);return'Dopingtestet var positivt. Avstängd och lönen sänks.'}return'Formen är plötsligt fantastisk...'}}]},
+ {id:'j_tech1',c:S=>S.career==='tech'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`${S.name} hittar en allvarlig säkerhetslucka i en stor app.`,d:1,o:[
+  {t:'Rapportera till företaget',f:S=>{const v=5000+rnd(15000);S.money+=v;S.stats.earned+=v;gain('intellekt',40);addM('Belönad hacker',10,1440);return'Företaget betalade '+v.toLocaleString('sv-SE')+' kr i belöning.'}},
+  {t:'Strunta i det',f:S=>{return'Någon annan hittar den säkert.'}}]},
+ {id:'j_tech2',c:S=>S.career==='tech'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`En kollega vill att ${S.name} satsar 20 000 kr och startar en app-startup tillsammans.`,d:1,o:[
+  {t:'Satsa',f:S=>{S.money-=20000;if(Math.random()<.35+.03*lvl(S.xp.intellekt)){S.money+=90000;S.stats.earned+=90000;addM('Lyckad exit',16,2880);addMem('sålde sin startup',9);return'Appen köptes upp! +90 000 kr.'}addM('Startupen gick i konkurs',-10,2880);return'Pengarna tog slut efter ett halvår.'}},
+  {t:'Stanna på jobbet',f:S=>{return'Trygg lön är också något.'}}]},
+ {id:'j_tech3',c:S=>S.career==='tech'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`Ett nytt AI-verktyg gör halva ${S.name}s jobb på en förmiddag.`,d:1,o:[
+  {t:'Lära sig verktyget',f:S=>{gain('intellekt',60);S.payMult*=1.05;addM('Före sin tid',6,1440);return'Nu är '+S.name+' teamets AI-expert. Lönen höjs 5 %.'}},
+  {t:'Oroa sig',f:S=>{addM('Orolig för jobbet',-6,1440);return'Kanske dags att uppdatera CV:t ändå.'}}]},
+ {id:'j_kock1',c:S=>S.career==='kock'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`Flamberingen går överstyr och det brinner i stekpannan!`,d:1,o:[
+  {t:'Kväva elden med ett lock',f:S=>{if(Math.random()<.6+.04*lvl(S.xp.matlagning)){addM('Lugn i stormen',8,720);return'Lock på – elden dog och gästerna märkte inget.'}S.health=Math.max(5,S.health-8);addM('Brände sig',-8,1440);return'En liten brännskada, men elden slocknade.'}},
+  {t:'Ta brandsläckaren',f:S=>{addM('Pulver överallt',-4,720);return'Köket fick stänga för kvällen.'}}]},
+ {id:'j_kock2',c:S=>S.career==='kock'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`En diskret gäst beställer avsmakningsmenyn och antecknar flitigt...`,d:1,o:[
+  {t:'Ge allt',f:S=>{gain('matlagning',60);if(Math.random()<.3+.05*lvl(S.xp.matlagning)){S.payMult*=1.15;addM('Michelinstjärna!',16,4320);addMem('fick en Michelinstjärna',10);return'Det var en Michelininspektör – restaurangen fick en stjärna!'}return'Gästen lämnade utan ett ord. Mystiskt.'}},
+  {t:'Laga som vanligt',f:S=>{return'En helt vanlig kväll.'}}]},
+ {id:'j_kock3',c:S=>S.career==='kock'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`${S.name} ser en råtta springa över köksgolvet – och miljöinspektionen kommer i morgon.`,d:1,o:[
+  {t:'Säga till chefen',f:S=>{addM('Ärlig',4,720);return'Saneraren kom samma kväll. Inspektionen gick bra.'}},
+  {t:'Låtsas inget',f:S=>{if(Math.random()<.45){S.money-=2000;addM('Köket stängdes',-10,1440);return'Inspektören hittade spår. Köket stängdes och lönen uteblev.'}return'Råttan höll sig gömd. Puh.'}}]},
+ {id:'j_mus1',c:S=>S.career==='musik'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`Ett klipp där ${S.name} spelar på gatan har fått en miljon visningar!`,d:1,o:[
+  {t:'Släppa en egen låt',f:S=>{gain('musik',40);const v=3000+lvl(S.xp.musik)*1500;S.money+=v;S.stats.earned+=v;if(S.sm)S.sm.f+=500+rnd(1500);addM('Viral musiker',12,2880);addMem('fick en viral hit',8);return'Låten hamnade på topplistan! +'+v.toLocaleString('sv-SE')+' kr.'}},
+  {t:'Hålla låg profil',f:S=>{return'Ryktet lever vidare i kommentarsfälten.'}}]},
+ {id:'j_mus2',c:S=>S.career==='musik'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`Ett band erbjuder ${S.name} att följa med på en turné i tre veckor.`,d:1,o:[
+  {t:'Åka på turné',f:S=>{S.money+=6000;S.stats.earned+=6000;gain('musik',60);S.needs.energy=clamp(S.needs.energy-30);if(S.partner)paLove(-6);addMem('åkte på turné',7);return'Utsålda klubbar och lite för lite sömn. +6 000 kr.'}},
+  {t:'Stanna hemma',f:S=>{if(S.partner)paLove(4);return'Familjen blev glad.'}}]},
+ {id:'j_mus3',c:S=>S.career==='musik'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`En sträng går av mitt under spelningen!`,d:1,o:[
+  {t:'Fortsätta a cappella',f:S=>{if(Math.random()<.5+.05*lvl(S.xp.charm)){addM('Publiken sjöng med',10,1440);return'Hela publiken sjöng med – kvällens höjdpunkt!'}addM('Pinsam tystnad',-6,720);return'Det blev lite för tyst.'}},
+  {t:'Avbryta och byta sträng',f:S=>{return'Fem minuters paus och sedan fortsatte det.'}}]},
+ {id:'j_bygg1',c:S=>S.career==='bygg'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`Under rivningen hittar ${S.name} en gammal plåtlåda i väggen – full med silvermynt!`,d:1,o:[
+  {t:'Lämna till museet',f:S=>{S.money+=2000;addM('Hittelön',8,1440);addMem('hittade en skatt i en vägg',7);return'Museet betalade 2 000 kr i hittelön och skrev om fyndet i tidningen.'}},
+  {t:'Behålla dem',f:S=>{S.money+=6000;if(Math.random()<.25){S.money-=6000;addM('Avslöjad',-10,1440);return'Arbetsledaren såg allt. Mynten fick lämnas tillbaka.'}return'+6 000 kr i en myntaffär. Ingen frågade.'}}]},
+ {id:'j_bygg2',c:S=>S.career==='bygg'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`Chefen vill spara tid och hoppa över säkerhetskontrollen av ställningen.`,d:1,o:[
+  {t:'Vägra',f:S=>{addM('Stod på sig',6,720);return'Kontrollen gjordes – och en lös bult hittades.'}},
+  {t:'Göra som chefen säger',f:S=>{S.money+=1000;if(Math.random()<.25){S.health=Math.max(5,S.health-20);addM('Arbetsolycka',-15,2880);return'Ställningen gav vika. Sjukhus och gips.'}return'+1 000 kr i bonus. Det gick bra den här gången.'}}]},
+ {id:'j_bygg3',c:S=>S.career==='bygg'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`En äldre dam bredvid bygget ber ${S.name} laga hennes trasiga trappräcke.`,d:1,o:[
+  {t:'Hjälpa gratis',f:S=>{gain('kreativitet',20);addM('God gärning',8,1440);const f=newFriend('granne');return f?'Hon bjöd på kaffe och nybakade bullar. '+f.n+' blev en ny vän.':'Hon bjöd på kaffe och bullar.'}},
+  {t:'Ta 500 kr',f:S=>{S.money+=500;return'Hon betalade glatt.'}}]},
+ {id:'j_sko1',c:S=>S.career==='skola'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`Eleverna har fyllt klassrummet med ballonger för att fira ${S.name}s födelsedag!`,d:1,o:[
+  {t:'Skratta och fira med dem',f:S=>{gain('charm',30);addM('Älskad lärare',12,1440);addMem('överraskades av sina elever',6);return'Tårta, sång och ingen läxa den dagen.'}},
+  {t:'Ge kvarsittning',f:S=>{addM('Sur dag',-4,720);return'Ballongerna åkte ut. Stämningen också.'}}]},
+ {id:'j_sko2',c:S=>S.career==='skola'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`En arg förälder kräver att ${S.name} höjer barnets betyg.`,d:1,o:[
+  {t:'Stå på sig',f:S=>{addM('Rättvis',6,1440);return'Rektorn backade upp '+S.name+' fullt ut.'}},
+  {t:'Ge med sig',f:S=>{addM('Dåligt samvete',-6,1440);if(Math.random()<.3){S.payMult*=.9;return'Det uppdagades vid en granskning. Lönen sänks.'}return'Föräldern blev nöjd. Men det känns fel.'}}]},
+ {id:'j_sko3',c:S=>S.career==='skola'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`En före detta elev hälsar på och berättar att hen blivit läkare tack vare ${S.name}.`,d:0,o:[
+  {t:'Bli rörd',f:S=>{addM('Gjorde skillnad',14,2880);addMem('fick besök av en tacksam före detta elev',7);return'Det är därför man blir lärare.'}}]},
+ {id:'j_pol1',c:S=>S.career==='polis'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`Larm: en katt sitter fast högt upp i en tall och ägaren är förtvivlad.`,d:1,o:[
+  {t:'Klättra upp själv',f:S=>{if(Math.random()<.5+.05*lvl(S.xp.styrka)){addM('Kattens hjälte',10,1440);if(S.sm)S.sm.f+=rnd(300);return'Katten räddad! Bilden spreds i lokaltidningen.'}addM('Fastnade själv',-6,720);return'Räddningstjänsten fick hämta både katten och '+S.name+'.'}},
+  {t:'Ringa räddningstjänsten',f:S=>{return'Stegbilen löste det på fem minuter.'}}]},
+ {id:'j_pol2',c:S=>S.career==='polis'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`En misstänkt erbjuder ${S.name} 10 000 kr för att ”glömma” saken.`,d:1,o:[
+  {t:'Gripa hen för mutförsök',f:S=>{S.payMult*=1.05;addM('Omutbar',8,1440);return'Chefen hörde om det. Lönen höjs 5 %.'}},
+  {t:'Ta emot pengarna',f:S=>{S.money+=10000;if(Math.random()<.4){S.rec=(S.rec||0)+1;layoff();addM('Avskedad',-15,4320);return'Internutredningen avslöjade allt. Avskedad och anmäld.'}addM('Dåligt samvete',-8,1440);return'+10 000 kr. Ingen märkte något – än.'}}]},
+ {id:'j_pol3',c:S=>S.career==='polis'&&!S.retired&&!S.unemp&&!S.jail&&S.act&&S.act.id==='work',r:.22,cd:5760,t:S=>`Biljakt genom stan! En stulen bil kör mot rött.`,d:1,o:[
+  {t:'Köra efter',f:S=>{if(Math.random()<.45+.04*lvl(S.xp.intellekt)){S.payMult*=1.05;addM('Grep biltjuven',10,1440);addMem('grep en biltjuv efter en biljakt',7);return'Tjuven greps. Medalj och 5 % högre lön!'}addM('Tappade bort bilen',-4,720);return'Bilen försvann i en rondell.'}},
+  {t:'Avbryta för säkerheten',f:S=>{return'Helikoptern tog över jakten.'}}]},
+ {id:'j_brott1',c:S=>S.career==='brott'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`Någon i ligan har tjallat. Polisen vill förhöra ${S.name}.`,d:1,o:[
+  {t:'Tiga',f:S=>{if(Math.random()<.4){arrest(CT());return'Polisen hade bevis nog.'}addM('Klarade förhöret',6,720);return'Utan bevis fick '+S.name+' gå.'}},
+  {t:'Berätta allt och hoppa av',f:S=>{S.career='kontor';S.payMult=1;S.shifts=0;syncCtrl();addM('Hotad av ligan',-10,2880);addMem('hoppade av brottsligheten',8);return'Polisen hjälpte '+S.name+' till ett vanligt jobb. Ligan är inte glad.'}}]},
+ {id:'j_brott2',c:S=>S.career==='brott'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`Ett tips om en juvelerare med trasigt larm i natt.`,d:1,o:[
+  {t:'Slå till',f:S=>{if(Math.random()<.5+.04*lvl(S.xp.intellekt)){const v=12000+rnd(10000);S.money+=v;S.stats.earned+=v;addM('Lyckad stöt',10,1440);return'Fickorna fulla av guld. +'+v.toLocaleString('sv-SE')+' kr.'}arrest(CT()+1);return'Larmet var lagat sedan i går...'}},
+  {t:'Avstå',f:S=>{return'Det kändes för bra för att vara sant.'}}]},
+ {id:'j_brott3',c:S=>S.career==='brott'&&!S.retired&&!S.unemp&&!S.jail,r:.22,cd:5760,t:S=>`Ett rivaliserande gäng vill ta över ${S.name}s område.`,d:1,o:[
+  {t:'Förhandla',f:S=>{if(Math.random()<.45+.05*lvl(S.xp.charm)){S.payMult*=1.08;addM('Respekterad',8,1440);return'Ni delade upp stan. Inkomsterna ökar.'}S.money-=3000;addM('Hotad',-10,1440);return'Förhandlingen gick illa. 3 000 kr i ”skadestånd”.'}},
+  {t:'Dra sig undan',f:S=>{S.payMult*=.95;return'Lugnare, men mindre pengar.'}}]},
  {id:'gripen',c:S=>false,t:(S,x)=>`${S.name} har gripits av polisen${x>=3?' efter en stor kupp':''}. Nu väntar rättegång.`,d:0,o:[
   {t:'Erkänna',f:(S,x)=>{const mo=2+2*x,fine=1000*(1+x);jailFor(mo,fine);return`Domen blev ${mo} månaders fängelse och ${fine.toLocaleString('sv-SE')} kr i böter.`}},
   {t:'Neka och chansa i rätten',f:(S,x)=>{if(Math.random()<.4+.03*lvl(S.xp.charm)){addM('Frikänd!',10,1440);return'Bevisen räckte inte – frikänd!'}const mo=Math.round((2+2*x)*2.5),fine=2000*(1+x);jailFor(mo,fine);return`Rätten trodde inte på ${S.name}. ${mo} månaders fängelse och ${fine.toLocaleString('sv-SE')} kr i böter.`}}]},
@@ -2712,7 +2809,7 @@ function evTick(){
  for(let i=S.events.length-1;i>=0;i--)if(S.t-S.events[i].t>=1440){const q=S.events[i],e=EVM[q.id];let c=e?e.d:0;if(e&&!affordable(e,c,q.x)){const k=e.o.findIndex((_,j)=>affordable(e,j,q.x));if(k>=0)c=k}resolve(i,c,true)}
  if(Math.random()<.04){const m=pick1(MICRO),b=snap();m[0](S);log(`${S.name} ${m[1]}.`);const d=(S.money-b.money)/100+(mood()-b.mood)+Object.keys(b.n).reduce((a,k)=>a+(S.needs[k]-b.n[k])/10,0);react(d>0?'good':d<0?'bad':'meh',diffChips(b))}
  if(S.events.length<3&&Math.random()<.17){
-  const pool=EV.filter(e=>e.c(S)&&!S.events.some(q=>q.id===e.id)&&(S.evLast[e.id]??-1e9)<S.t-4320);
+  const pool=EV.filter(e=>e.c(S)&&!S.events.some(q=>q.id===e.id)&&(S.evLast[e.id]??-1e9)<S.t-(e.cd||4320)&&(!e.r||Math.random()<e.r));
   if(pool.length){const e=pick1(pool);S.events.push({id:e.id,t:S.t,x:e.x?e.x(S):null});sfx('event');notify('Ett val väntar på dig: '+e.t(S,S.events[S.events.length-1].x));S.evLast[e.id]=S.t}}}
 
 let lastRes=null;
