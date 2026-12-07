@@ -896,7 +896,7 @@ function newFriend(kind){const used=[S.name,S.partner,...S.kids.map(k=>k.name),.
 const pickFriend=()=>S.friends.length?S.friends.slice().sort((a,b)=>a.rel-b.rel)[Math.random()<.6?0:rnd(S.friends.length)]:null;
 function friendGain(f,v){if(!f)return;const was=FRL(f.rel);f.rel=Math.min(100,f.rel+v);const now=FRL(f.rel);if(now!==was){log(`${f.n} är nu ${now.toLowerCase()} med ${S.name}.`);if(now==='Bästa vän'){addMem(`${f.n} blev bästa vän`,7);addM('Har en bästa vän',8,2880)}}}
 function friendDay(){for(const f of S.friends){const was=FRL(f.rel);f.rel=Math.max(0,f.rel-(f.rel>=85?3:f.rel>=50?5:8));if(was!=='Bekant'&&FRL(f.rel)==='Bekant')log(`${S.name} och ${f.n} har glidit isär lite.`);if(f.rel<=0){f.zero=(f.zero||0)+1}else f.zero=0}
- const lost=S.friends.filter(f=>f.zero>=3);for(const f of lost)log(`${S.name} har tappat kontakten med ${f.n}.`);if(lost.length)S.friends=S.friends.filter(f=>f.zero<3)}
+ const lost=S.friends.filter(f=>f.zero>=3);for(const f of lost){log(`${S.name} har tappat kontakten med ${f.n}.`);S.lostF=[...(S.lostF||[]),{n:f.n,k:f.k,look:f.look,t:S.t}].slice(-6)}if(lost.length)S.friends=S.friends.filter(f=>f.zero<3)}
 /* ---- sjukdom ---- */
 const ILL={forkyld:{n:'förkyld',d:1440,e:1.4,m:-8},influensa:{n:'sjuk i influensa',d:2880,e:1.8,m:-15,h:.01},mage:{n:'magsjuk',d:720,e:1.3,m:-12,hu:1.5}};
 function illCheck(){if(S.sick)return;const n=S.needs;let ch=.04*(B().fit>70?.7:B().fit<30?1.3:1);if(n.hygiene<30)ch+=.06;if(n.energy<25)ch+=.05;if(age()>=60)ch+=.05;if(S.perks.idrott)ch*=.5;if(season()==='vinter')ch+=.04;
@@ -1134,7 +1134,7 @@ function nbDay(){if(!S.nb||S.nbHome!==S.home){const had=!!S.nb;nbInit();if(had)l
  for(const k in R)R[k]=Math.max(0,R[k]*.97-.2);
  for(const n of S.nb){n.rel=Math.max(0,n.rel-1);const T2=NBT[n.t];if(n.st<T2.ev.length&&S.t>=n.nx&&Math.random()<.35&&!S.events.some(q=>q.x===n.n)){S.events.push({id:T2.ev[n.st],t:S.t,x:n.n});n.nx=S.t+1440*3}
   if(n.st>=T2.ev.length&&n.st<99&&!n.gone&&S.t>n.nx+1440*8&&Math.random()<.15){n.gone=S.t+1440;log(`${n.n} (${T2.fam}) har sålt sin lägenhet och flyttar.`)}
-  if(n.gone&&S.t>n.gone){const used=[S.name,...S.nb.map(x=>x.n)];const nn=nbMake(pick1(Object.keys(NBT)),used);Object.assign(n,nn);n.gone=0;log(`${n.n} har flyttat in i huset.`)}}
+  if(n.gone&&S.t>n.gone){if(n.t==='old'&&n.rel>=55)chain('nb_arv',1440*(1+rnd(3)),n.n);const used=[S.name,...S.nb.map(x=>x.n)];const nn=nbMake(pick1(Object.keys(NBT)),used);Object.assign(n,nn);n.gone=0;log(`${n.n} har flyttat in i huset.`)}}
  if(repIs('hjalp')&&(S.needs.hunger<50||S.sick)&&Math.random()<.12){const n=pick1(S.nb.filter(x=>x.rel>=30&&!x.gone));if(n){S.needs.hunger=clamp(S.needs.hunger+40);addM('Omtänksamma grannar',5,720);log(`${n.n} knackade på med en matlåda.`)}}
  if(repIs('kand')&&Math.random()<.1){addM('Igenkänd på stan',4,720);log(`Någon på bussen kände igen ${S.name} och ville ta en selfie.`)}}
 
@@ -1714,6 +1714,54 @@ const EV=[
  {id:'sp_ufo',c:S=>!S.jail,r:0.012,cd:2880000,t:S=>`★ Mitt i natten svävar konstiga ljus över hustaket. Sedan försvinner de spårlöst.`,d:1,o:[
   {t:'Filma och posta',f:S=>{(S.spec??={})['ufo']=1;if(S.sm)S.sm.f+=3000+rnd(5000);addM('Såg något oförklarligt',10,2880);return'Klippet gick viralt världen över. Ingen kan förklara det.'}},
   {t:'Gå och lägga sig igen',f:S=>{(S.spec??={})['ufo']=1;addM('Sov oroligt',-2,720);return'Var det en dröm? Ingen kommer någonsin veta.'}}]},
+
+ {id:'dna1',c:S=>age()>=22&&S.money>=900&&!S.dnaDone&&!!S.fam,r:.35,cd:8640,t:S=>`Ett släktforskningsföretag har rea på DNA-test: 900 kr för att se var släkten kommer ifrån.`,d:1,o:[
+  {t:'Skicka in ett salivprov',f:S=>{S.money-=900;S.dnaDone=1;if(Math.random()<.35){chain('dna2',1440*(2+rnd(4)));return'Provet är skickat. Resultatet kommer om några veckor.'}return pick1(['Resultatet: mest svensk, lite finsk och en gnutta norsk. Inga överraskningar.','Släkten verkar ha bott i samma socken i 300 år.','En avlägsen kusin i Amerika dök upp i listan.'])}},
+  {t:'Strunta i det',f:S=>'Ibland är det skönt att inte veta allt.'}]},
+ {id:'dna2',c:S=>false,v:S=>!!S.fam,t:S=>`DNA-tjänsten har hittat en nära match: ${S.name} har ett halvsyskon som hen aldrig vetat om!`,d:0,o:[
+  {t:'Skriva ett meddelande',f:S=>{const g=Math.random()<.5?'k':'m',n=nameFor(g,[S.name,...S.fam.sibs.map(x=>x.n)]);S.fam.sibs.push({n,g,diff:rnd(15)-7,rel:25,alive:true,sp:null,gk:0,half:1});chain('dna3',1440*(2+rnd(5)),n);addM('Ett okänt syskon',6,1440);return`Halvsyskonet heter ${n} och svarade direkt. Det finns mycket att prata om.`}},
+  {t:'Låta det vara',f:S=>{addM('Tankfull',-3,1440);return'Meddelandet förblev oskrivet. Men tanken finns kvar.'}}]},
+ {id:'dna3',c:S=>false,v:(S,x)=>!!(S.fam&&S.fam.sibs.some(b=>b.n===x&&b.alive)),t:(S,x)=>`${x}, det nyfunna halvsyskonet, föreslår att ni ses på ett café.`,d:0,o:[
+  {t:'Träffas',f:(S,x)=>{const b=S.fam.sibs.find(b=>b.n===x);if(b)b.rel=clamp(b.rel+30);S.needs.social=clamp(S.needs.social+30);addMem(`träffade halvsyskonet ${x} för första gången`,9);addM('Ny familj',10,2880);return`Ni har samma skratt. Det blev fyra timmar och ett löfte om att ses snart igen.`}},
+  {t:'Inte än',f:(S,x)=>`${x} förstår. Dörren står öppen.`}]},
+ {id:'oldticket',c:S=>(S.lottoN||0)>=2,r:.25,cd:7200,t:S=>`I fickan på en gammal jacka hittar ${S.name} ett lottkvitto som aldrig kontrollerades.`,d:0,o:[
+  {t:'Kolla raden',f:S=>{const r=Math.random();if(r<.04){S.money+=25000;S.stats.won=(S.stats.won||0)+25000;addM('Glömd vinst!',12,1440);return'Fem rätt! 25 000 kr som legat i en jacka i flera år.'}if(r<.3){S.money+=500;S.stats.won=(S.stats.won||0)+500;return'Tre rätt – 500 kr. Bättre än inget!'}return'Inte en enda rätt. Kvittot åkte i återvinningen.'}}]},
+ {id:'nb_arv',c:S=>false,t:(S,x)=>`En advokat ringer: ${x}, den gamla grannen som gick bort, har nämnt ${S.name} i sitt testamente.`,d:0,o:[
+  {t:'Ta emot arvet',f:(S,x)=>{const v=10000+rnd(30000);S.money+=v;addMem(`ärvde grannen ${x}`,8);addM('Rörd',10,2880);return`${x} skrev att ${S.name} var den enda som brydde sig. Arvet: ${v.toLocaleString('sv-SE')} kr och ett gammalt fotoalbum.`}}]},
+ {id:'lostfriend',c:S=>!!(S.lostF&&S.lostF.length)&&S.friends.length<10,r:.35,cd:5760,x:S=>pick1(S.lostF).n,t:(S,x)=>`${x}, som ${S.name} tappade kontakten med för länge sedan, skickar plötsligt ett meddelande.`,d:0,o:[
+  {t:'Föreslå att ses',f:(S,x)=>{const L=S.lostF.find(f=>f.n===x);S.lostF=S.lostF.filter(f=>f.n!==x);if(L&&!S.friends.some(f=>f.n===x))S.friends.push({n:x,k:L.k||'vän',rel:45,look:L.look,best:false});S.needs.social=clamp(S.needs.social+25);addM('Gammal vänskap',8,1440);return`Det kändes som att ingen tid alls hade gått. ${x} är tillbaka i livet.`}},
+  {t:'Svara kort och artigt',f:(S,x)=>{S.lostF=S.lostF.filter(f=>f.n!==x);return'Vissa vänskaper hör till en annan tid.'}}]},
+ {id:'exmeet',c:S=>!!S.ex&&S.t-S.ex.t>1440*3,r:.3,cd:7200,t:S=>`${S.name} stöter ihop med sitt ex ${S.ex.n} i mataffären.${S.ex.np?` ${S.ex.np} står en bit bort.`:''}`,d:1,o:[
+  {t:'Ta en fika och prata',f:S=>{const x=S.ex.n;if(S.partner){if(Math.random()<.3){paLove(-8);return`Det var trevligt – men ${S.partner} blev svartsjuk när hen fick höra om det.`}return'Ni pratade gamla minnen. Det kändes avslutat på ett bra sätt.'}if(!S.ex.np&&Math.random()<.3){chain('exmeet2',1440*(1+rnd(3)));return`Det sprakade lite igen. ${x} sa att hen skulle höra av sig.`}addM('Gamla minnen',3,720);return'Det var lite pinsamt, men ändå skönt att ses.'}},
+  {t:'Låtsas inte se',f:S=>'Mjölkhyllan blev plötsligt väldigt intressant.'}]},
+ {id:'exmeet2',c:S=>false,v:S=>!!S.ex&&!S.partner&&!S.ex.np,t:S=>`${S.ex.n} ringer och undrar om ni ska ge det en ny chans.`,d:1,o:[
+  {t:'Ge det en chans till',f:S=>{const x=S.ex.n,L=S.ex.look;S.partner=x;S.plook=L||randLook(guessG(x));S.rel=100;S.pa=paInit({id:'tv',left:30,mood:80,cooked:0,worked:0});S.pa.since=S.t;S.pa.love=70;S.ex=null;addMem(`blev tillsammans med ${x} igen`,9);addM('Andra chansen',12,2880);return`${x} flyttar in igen. Den här gången ska det hålla.`}},
+  {t:'Nej, det är över',f:S=>{S.ex.np=S.ex.np||'någon annan';return'Det var rätt beslut. Livet går vidare.'}}]},
+ {id:'inbrott',c:S=>!S.alarm&&S.money>2000&&!S.jail,r:.3,cd:8640,t:S=>`Inbrott! Någon har brutit sig in hemma och tagit elektronik och smycken.`,d:0,o:[
+  {t:'Anmäla till försäkringen',f:S=>{S.money-=1500;addM('Inbrott hemma',-10,2880);return'Försäkringen ersatte det mesta. Självrisken: 1 500 kr. Men känslan av att någon varit där sitter kvar.'}},
+  {t:'Installera larm också (4 500 kr)',f:S=>{S.money-=4500;S.alarm=1;addM('Inbrott hemma',-6,1440);return'Självrisk och larm på en gång. Nu känns hemmet tryggt igen.'}}]},
+ {id:'vattenlacka',c:S=>!S.jail,r:.25,cd:8640,t:S=>S.home<=1?`Det droppar från taket! Grannen ovanför har fått en vattenläcka.`:`Ett rör har sprungit i källaren och vattnet står en decimeter högt.`,d:0,o:[
+  {t:'Ringa en rörmokare',f:S=>{if(S.home<=1){addM('Vattenskada',-5,1440);return'Grannens försäkring betalade allt. Men det luktar fukt i en vecka.'}S.money-=3500;addM('Vattenskada',-6,1440);return'Rörmokaren kom samma kväll. Självrisken blev 3 500 kr.'}},
+  {t:'Försöka fixa det själv',f:S=>{gain('styrka',20);if(Math.random()<.5){addM('Fixade det själv',6,720);return'Med en hink, en skiftnyckel och mycket svordomar blev det tätt.'}S.money-=6000;addM('Det blev värre',-10,1440);return'Det blev en översvämning. Notan landade på 6 000 kr.'}}]},
+ {id:'skatt',c:S=>age()>=20&&!S.jail,r:.25,cd:8640,t:S=>`Ett brev från Skatteverket: ${S.name} ska betala 4 000 kr i restskatt. Det verkar vara något fel.`,d:0,o:[
+  {t:'Betala direkt',f:S=>{S.money-=4000;return'Pengarna drogs. Tråkigt, men nu är det gjort.'}},
+  {t:'Överklaga',f:S=>{gain('intellekt',20);if(Math.random()<.6){S.money+=800;addM('Vann mot Skatteverket',8,1440);return'Skatteverket medgav felet – och betalade 800 kr i ränta som ursäkt!'}S.money-=4500;return'Överklagandet avslogs. Plus 500 kr i avgift.'}}]},
+ {id:'skattpos',c:S=>age()>=20,r:.2,cd:10080,t:S=>`Oväntat: Skatteverket har räknat om deklarationen och ${S.name} får tillbaka 2 300 kr!`,d:0,o:[
+  {t:'Unna sig något',f:S=>{S.money+=2300;addM('Oväntade pengar',6,720);return'+2 300 kr. En god middag blev det.'}},
+  {t:'Spara pengarna',f:S=>{S.money+=2300;return'+2 300 kr till sparkontot.'}}]},
+ {id:'snostorm',c:S=>!!S.wx&&S.wx.k==='snö'&&!S.jail,r:.5,cd:2880,t:S=>`Snöstorm! Bussarna står still${S.car?', bilen är helt insnöad':''} och halva stan är lamslagen.`,d:0,o:[
+  {t:'Mysa inomhus',f:S=>{S.needs.fun=clamp(S.needs.fun+15);if(S.partner)paLove(3);addM('Snöstormsmys',6,720);return'Varm choklad, filtar och en film. Inte så dumt ändå.'}},
+  {t:'Skotta åt grannarna',f:S=>{gain('styrka',30);S.needs.energy=clamp(S.needs.energy-20);if(S.nb)S.nb.forEach(n=>nbGain(n.n,6));addM('Snöhjälte',8,1440);return'Hela trappuppgången tackade. Någon bjöd på glögg.'}}]},
+ {id:'blixt',c:S=>!!S.wx&&S.wx.k==='åska'&&!S.jail,r:.5,cd:4320,t:S=>`KRASCH! Ett blixtnedslag i närheten slår ut strömmen i hela huset.`,d:0,o:[
+  {t:'Tända levande ljus',f:S=>{if(S.partner)paLove(4);S.needs.fun=clamp(S.needs.fun+10);addM('Mys i mörkret',5,720);return'Spel vid stearinljus. Strömmen kom tillbaka efter tre timmar.'}},
+  {t:'Ringa en elektriker (800 kr)',f:S=>{S.money-=800;return'Elektrikern bytte en säkring och allt fungerade igen.'}}]},
+ {id:'bilbuckla',c:S=>S.car>0&&!!S.lic,r:.25,cd:8640,t:S=>`Någon har backat in i ${S.name}s bil på parkeringen och smitit från platsen.`,d:0,o:[
+  {t:'Laga på verkstan (3 000 kr)',f:S=>{S.money-=3000;return'Bilen ser ny ut igen.'}},
+  {t:'Leva med bucklan',f:S=>{addM('Sur över bucklan',-3,1440);return'Bucklan blev en del av bilens personlighet.'}},
+  {t:'Leta efter vittnen',f:S=>{if(Math.random()<.35){return'En granne hade filmat allt! Den skyldiges försäkring betalade.'}S.money-=3000;return'Ingen hade sett något. Verkstaden kostade 3 000 kr.'}}]},
+ {id:'stugstorm',c:S=>!!S.stuga,r:.2,cd:8640,t:S=>`Höststormen har fällt en stor björk rakt över bryggan vid sommarstugan.`,d:0,o:[
+  {t:'Åka dit och såga själv',f:S=>{gain('styrka',40);S.needs.energy=clamp(S.needs.energy-30);addM('Vedförråd för vintern',6,1440);return'Två dagars slit – och ved för hela vintern.'}},
+  {t:'Anlita en trädfällare (5 000 kr)',f:S=>{S.money-=5000;return'Bryggan är fri igen. Trädfällaren lagade till och med ett räcke.'}}]},
  {id:'gripen',c:S=>false,t:(S,x)=>`${S.name} har gripits av polisen${x>=3?' efter en stor kupp':''}. Nu väntar rättegång.`,d:0,o:[
   {t:'Erkänna',f:(S,x)=>{const mo=2+2*x,fine=1000*(1+x);jailFor(mo,fine);return`Domen blev ${mo} månaders fängelse och ${fine.toLocaleString('sv-SE')} kr i böter.`}},
   {t:'Neka och chansa i rätten',f:(S,x)=>{if(Math.random()<.4+.03*lvl(S.xp.charm)){addM('Frikänd!',10,1440);return'Bevisen räckte inte – frikänd!'}const mo=Math.round((2+2*x)*2.5),fine=2000*(1+x);jailFor(mo,fine);return`Rätten trodde inte på ${S.name}. ${mo} månaders fängelse och ${fine.toLocaleString('sv-SE')} kr i böter.`}}]},
@@ -4032,7 +4080,7 @@ $('#econ').addEventListener('click',e=>{const b=e.target.closest('button[data-ec
  if(c.startsWith('sav+')){const v=+c.slice(4);if(S.money<v)return;S.money-=v;S.sav=(S.sav||0)+v}else if(c==='sav-'){S.money+=S.sav;S.sav=0}
  else if(c.startsWith('fund+')){const v=+c.slice(5);if(S.money<v)return;S.money-=v;S.fund=(S.fund||0)+v}else if(c==='fund-'){S.money+=S.fund;log(`${S.name} sålde fonderna för ${Math.round(S.fund).toLocaleString('sv-SE')} kr.`);S.fund=0}
  else if(c==='triss'){trissModal();return}
- else if(c==='lotto'){if(S.money<25||(S.lotto||0)>=10)return;S.money-=25;S.lotto=(S.lotto||0)+1;S.stats.spent=(S.stats.spent||0)+25;S.jp??=2000000}
+ else if(c==='lotto'){if(S.money<25||(S.lotto||0)>=10)return;S.money-=25;S.lotto=(S.lotto||0)+1;S.lottoN=(S.lottoN||0)+1;S.stats.spent=(S.stats.spent||0)+25;S.jp??=2000000}
  else if(c==='amort'&&S.loan){const v=Math.min(5000,S.loan.rem);S.money-=v;S.loan.rem-=v;if(S.loan.rem<=1){S.loan=null;S.stats.loanPaid=(S.stats.loanPaid||0)+1;log(`${S.name} har betalat av hela bolånet!`);addMem('betalade av bolånet',6)}}
  else if(c==='bizup'&&S.biz){const up=15000*S.biz.lvl;if(S.money<up)return;S.money-=up;S.biz.lvl++;log(`${BIZ[S.biz.type].n}et växer till nivå ${S.biz.lvl}!`);react('good',[['Nivå '+S.biz.lvl,true]],{icon:'coin'})}
  else if(c.startsWith('biz:')){const k=c.slice(4),T=BIZ[k];if(S.money<T.c)return;S.money-=T.c;S.biz={type:k,lvl:1,g0:S.gen||1};log(`${S.name} startade eget: ${T.n.toLowerCase()}!`);addMem(`startade ${T.n.toLowerCase()}et`,9);react('good',[['Eget företag!',true]],{icon:'coin',big:true})}
