@@ -738,7 +738,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
  <div class="card" id="app-resor"><h2>Bil och resor</h2><div id="travel"></div></div>
  <div class="card" id="app-flode"><h2>Flöde</h2><div id="social"></div></div>
  <div class="card" id="app-fest"><h2>Planera fest</h2><div id="party"></div></div>
- <div class="card" id="app-installningar"><h2>Inställningar</h2><div class="foot" style="padding:0;flex-direction:column;align-items:flex-start"><span class="sub" style="font-size:14px">Sparas i den här webbläsaren och lever vidare när sidan är stängd. 1× = riktig tid. <span id="slotlbl"></span></span></span><p class="sec" style="width:100%">Spelet</p><div class="setg"><button id="fwb">Fri vilja</button><button id="mgb">Minispel</button></div><p class="sec" style="width:100%">Ljud</p><div class="setg"><button id="sfxb">Ljudeffekter</button><button id="musb">Musik</button></div><p class="sec" style="width:100%">Appar</p><div class="setg"><button id="ordna">Ordna appar</button><button id="notif" hidden>Slå på notiser</button></div><p class="sec" style="width:100%">Sparning</p><div class="setg"><button id="slots">Sparplatser och filer</button><button id="xfer">Flytta sparning</button><button id="reset" class="danger">Börja om</button></div></span></div><div id="cloudbox" hidden style="margin-top:16px;width:100%"><p style="margin:0 0 6px"><b>Molnsparning</b> <span class="sub">· samma människa på alla enheter</span></p>
+ <div class="card" id="app-installningar"><h2>Inställningar</h2><div class="foot" style="padding:0;flex-direction:column;align-items:flex-start"><span class="sub" style="font-size:14px">Sparas i den här webbläsaren och lever vidare när sidan är stängd. 1× = riktig tid. <span id="slotlbl"></span></span></span><p class="sec" style="width:100%">Spelet</p><div class="setg"><button id="fwb">Fri vilja</button><button id="mgb">Minispel</button></div><p class="sec" style="width:100%">Val och händelser</p><div class="setg"><button id="evpb">Händelser</button><button id="selfb">Egna beslut</button></div><span class="sub" id="evhelp" style="font-size:13px;margin-top:6px"></span><p class="sec" style="width:100%">Ljud</p><div class="setg"><button id="sfxb">Ljudeffekter</button><button id="musb">Musik</button></div><p class="sec" style="width:100%">Appar</p><div class="setg"><button id="ordna">Ordna appar</button><button id="notif" hidden>Slå på notiser</button></div><p class="sec" style="width:100%">Sparning</p><div class="setg"><button id="slots">Sparplatser och filer</button><button id="xfer">Flytta sparning</button><button id="reset" class="danger">Börja om</button></div></span></div><div id="cloudbox" hidden style="margin-top:16px;width:100%"><p style="margin:0 0 6px"><b>Molnsparning</b> <span class="sub">· samma människa på alla enheter</span></p>
 <label class="sub" for="clurl" style="font-size:14px">Adress till din Firebase-databas</label><input id="clurl" placeholder="https://ditt-projekt-default-rtdb.europe-west1.firebasedatabase.app" style="width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;margin:4px 0 8px">
 <label class="sub" for="clcode" style="font-size:14px">Synkkod (samma på alla dina enheter, håll den hemlig)</label><input id="clcode" style="width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;margin:4px 0 8px">
 <div class="row" style="margin-top:4px"><button id="clon">Slå på molnsparning</button><button id="clnow">Spara nu</button></div><p id="clmsg" class="sub" style="font-size:14px;margin:6px 0 0"></p></div></div>
@@ -3011,14 +3011,27 @@ function renderPaFacts(){const el=$('#pfacts');if(!el)return;const P=S.pa;const 
 const TAL={sang:{n:'en fantastisk sångröst',sk:'musik',a:['guitar','gig','club','choir'],d:'Mitt i en sång tystnar alla runtomkring – ${S.name} har en sångröst som får folk att rysa.',c:'Sveriges största talangjakt på tv'},schack:{n:'ett schackgeni',sk:'intellekt',a:['chess','read','library'],d:'${S.name} slår en gammal klubbmästare på tolv drag. Folk börjar samlas runt brädet.',c:'SM i schack'},boll:{n:'ett otroligt bollsinne',sk:'styrka',a:['park','gym','swim','pool','walk'],d:'En boll kommer flygande i parken och ${S.name} skjuter den rakt i krysset från 30 meter.',c:'en provträning med ett allsvenskt lag'},konst:{n:'en gåva för teckning',sk:'kreativitet',a:['paint','kidpaint'],d:'En snabb skiss av en främling på bussen blir så lik att hen vill köpa den på stället.',c:'en stor nordisk konsttävling'},smak:{n:'ett supersmaksinne',sk:'matlagning',a:['bake','eat','dinner','cafe'],d:'${S.name} smakar på en soppa och räknar upp alla tolv kryddor. Kocken tappar hakan.',c:'Årets kock på tv'},sprak:{n:'en språkbegåvning',sk:'charm',a:['trip','cafe','call','visitnb'],d:'Efter en vecka med en turist pratar ${S.name} plötsligt flytande italienska.',c:'en tävling för tolkar i Bryssel'}};
 const kid=n=>S.kids.find(k=>k.name===n);
 const talOf=id=>Object.keys(TAL).find(k=>TAL[k].a.includes(id));
+const EVIMP=new Set(['gripen','vardnad','uppkor','talent','talent2','dna2','exmeet2','nb_arv','kuni','gyval','relkris','fight2','parsick','arvstrid','biz_take','kidback','varsel','burnout','cond','sick_old','prop2','course2','kquit']);
+const evImp=q=>{const e=EVM[q.id];if(!e)return false;return!!(q.ch||EVIMP.has(q.id)||q.id.startsWith('sp_'))};
+const EVGAP={lugn:[360,600],normal:[150,300],mycket:[45,120]};
+function evPick(e,x){const ok=e.o.map((_,j)=>affordable(e,j,x));const idx=e.o.map((_,j)=>j).filter(j=>ok[j]);if(!idx.length)return e.d||0;
+ const T=S.traits,has=t=>T.includes(t),txt=j=>e.o[j].t,cost=j=>{const m=txt(j).match(/(\d[\d  ]*)\s?kr/);return m?+m[1].replace(/\D/g,''):0};
+ const sc=idx.map(j=>{const t=txt(j);let v=(j===(e.d||0)?1:0)+Math.random()*.8;
+  if((has('Generös')||has('Social')||has('Romantisk'))&&/hjälp|bjud|ge |ställ|följa|träff|ja\b|ta emot|stanna och|fira|ses|lämna in/i.test(t))v+=1.2;
+  if((has('Sparsam')||has('Girig'))){v-=cost(j)/2000;if(/strunta|nej|spara|behålla|avstå/i.test(t))v+=.8}
+  if((has('Äventyrlig')||has('Ambitiös')||has('Rastlös'))&&/satsa|tävla|hänga med|ställa upp|prova|testa|åka|slå till/i.test(t))v+=1;
+  if((has('Lat')||has('Sömnig'))&&/strunta|låt|stanna hemma|ignorera|vila|inte/i.test(t))v+=1;
+  if(has('Blyg')||has('Enstöring')){if(/fest|bjud in|alla|scen|micken/i.test(t))v-=1}
+  return[v,j]});sc.sort((a,b)=>b[0]-a[0]);return sc[0][1]}
+function evAuto(i){const q=S.events[i],e=EVM[q.id];if(!e){S.events.splice(i,1);return}resolve(i,evPick(e,q.x),true)}
 function chain(id,mins,x){S.chain=S.chain||[];S.chain.push({id,at:S.t+mins,x:x??null})}
 function evTick(){
  evClean();
  for(let i=(S.chain||[]).length-1;i>=0;i--){const c=S.chain[i];if(S.t>=c.at){S.chain.splice(i,1);const e=EVM[c.id];if(e&&(!e.v||e.v(S,c.x))){S.events.unshift({id:c.id,t:S.t,x:c.x,ch:1});sfx('event');notify('Följd av ett tidigare val: '+e.t(S,c.x))}}}
  for(let i=S.due.length-1;i>=0;i--)if(S.t>=S.due[i].t){const d=S.due[i];S.money+=d.amt;log(d.s);S.due.splice(i,1)}
- for(let i=S.events.length-1;i>=0;i--)if(S.t-S.events[i].t>=1440){const q=S.events[i],e=EVM[q.id];let c=e?e.d:0;if(e&&!affordable(e,c,q.x)){const k=e.o.findIndex((_,j)=>affordable(e,j,q.x));if(k>=0)c=k}resolve(i,c,true)}
+ {const sd=S.selfDec||'borta';for(let i=S.events.length-1;i>=0;i--){const q=S.events[i],w=S.t-q.t,imp=evImp(q);if(w>=1440){const e=EVM[q.id];let c=e?e.d:0;if(e&&!affordable(e,c,q.x)){const k=e.o.findIndex((_,j)=>affordable(e,j,q.x));if(k>=0)c=k}if(e&&!imp&&sd!=='av')c=evPick(e,q.x);resolve(i,c,true)}else if(!imp&&((sd==='alltid'&&w>=10)||(sd==='borta'&&w>=180)))evAuto(i)}}
  if(Math.random()<.04){const m=pick1(MICRO),b=snap();m[0](S);log(`${S.name} ${m[1]}.`);const d=(S.money-b.money)/100+(mood()-b.mood)+Object.keys(b.n).reduce((a,k)=>a+(S.needs[k]-b.n[k])/10,0);react(d>0?'good':d<0?'bad':'meh',diffChips(b))}
- if(S.events.length<3&&Math.random()<.17){
+ if(!S.events.some(q=>!evImp(q))&&S.events.length<3&&S.t>=(S.evNext||0)&&Math.random()<.05){{const G=EVGAP[S.evPace||'normal'];S.evNext=S.t+G[0]+rnd(G[1]-G[0])}
   const pool=EV.filter(e=>e.c(S)&&!S.events.some(q=>q.id===e.id)&&(S.evLast[e.id]??-1e9)<S.t-(e.cd||4320)&&(!e.r||Math.random()<e.r));
   if(pool.length){const e=pick1(pool);S.events.push({id:e.id,t:S.t,x:e.x?e.x(S):null});sfx('event');notify('Ett val väntar på dig: '+e.t(S,S.events[S.events.length-1].x));S.evLast[e.id]=S.t}}}
 
@@ -3430,7 +3443,7 @@ function resolve(i,c,auto){
  if(!evDry(e,c,q.x)){const k=e.o.findIndex((_,j)=>evDry(e,j,q.x));if(k<0){S.events.splice(i,1);log('En fråga löste sig av sig själv.');return}c=k}
  S.events.splice(i,1);
  const b=snap(),pre={m:S.married,k:S.kids.length,h:S.home,r:!!S.retired,c:carLv(),$:S.money};const r=e.o[c].f(S,q.x);if(!auto)tallyChoice(e.o[c].t);
- log(`${auto?S.name+' väntade på svar och bestämde själv':'Du valde'}: ${e.o[c].t.toLowerCase()}. ${r}`,gOf(q.x));
+ log(`${auto?S.name+' bestämde själv':'Du valde'}: ${e.o[c].t.toLowerCase()}. ${r}`,gOf(q.x));
  if(!bulk){const ch=diffChips(b),dm=S.money-b.money,sc=dm/150+(mood()-b.mood)+(S.lp-b.lp)/40,good=sc>1.2||/!|lycka|vann|ja!/i.test(r)&&sc>-1,bad=sc<-1.2;
   lastRes={title:e.o[c].t,t:gtx(r,gOf(q.x)),ch,good,bad,auto,key:Math.random(),img:evImgFor(pre)};lastRes.until=Date.now()+(lastRes.img?20000:9000);react(good?'good':bad?'bad':'meh',ch,{big:sc>=8||dm>=1000,money:dm>=300})}}
 
@@ -4197,6 +4210,10 @@ if(window.PWA&&'Notification' in window){const nb=$('#notif');nb.hidden=false;co
  const up=()=>{$('#sfxb').textContent='Ljudeffekter: '+(AU.sfx?({.5:'låg',1:'normal',1.7:'hög'}[AU.vol||1]||'på'):'av');$('#musb').textContent='Musik: '+(AU.music?'på':'av');$('#sfxb').classList.toggle('on',AU.sfx);$('#musb').classList.toggle('on',AU.music)};up();
  $('#slots').onclick=()=>slotModal();
  $('#ordna').onclick=()=>{setApp(null);openFold=null;appEdit(true);$('#apps').scrollIntoView({block:'nearest',behavior:'smooth'})};
+ {const PN={lugn:'Lugnt',normal:'Normalt',mycket:'Mycket händer'},SN={av:'Av',borta:'När jag är borta',alltid:'Alltid'},SH={av:'Du svarar på alla frågor själv. Obesvarade frågor avgörs efter ett dygn.',borta:'Små frågor som väntar i några timmar avgörs av figuren själv, efter personlighet. Viktiga frågor sparas till dig.',alltid:'Figuren fattar alla små beslut själv direkt. Bara viktiga frågor kommer till dig.'};
+ const ue=()=>{const p=(S&&S.evPace)||'normal',d=(S&&S.selfDec)||'borta';$('#evpb').textContent='Händelser: '+PN[p];$('#selfb').textContent='Egna beslut: '+SN[d];$('#selfb').classList.toggle('on',d!=='av');$('#evhelp').textContent=SH[d]};ue();
+ $('#evpb').onclick=()=>{if(!S)return;const L=['lugn','normal','mycket'];S.evPace=L[(L.indexOf(S.evPace||'normal')+1)%3];S.evNext=0;save();ue()};
+ $('#selfb').onclick=()=>{if(!S)return;const L=['av','borta','alltid'];S.selfDec=L[(L.indexOf(S.selfDec||'borta')+1)%3];save();ue();render()};setInterval(ue,3000)}
  {const uf=()=>{const on=!S||S.fw!==false;$('#fwb').textContent='Fri vilja: '+(on?'på':'av');$('#fwb').classList.toggle('on',on)};uf();$('#fwb').onclick=()=>{if(!S)return;S.fw=S.fw===false;save();uf();render()};setInterval(uf,3000)}
  $('#sfxb').onclick=()=>{const L=[.5,1,1.7],v=AU.vol||1;if(!AU.sfx){AU.sfx=true;AU.vol=.5}else if(v>=1.7)AU.sfx=false;else AU.vol=L[L.indexOf(v)+1]||1;ac();saveAU();up();sfx('event')};$('#musb').onclick=()=>{AU.music=!AU.music;saveAU();music(AU.music);up()};
  addEventListener('pointerdown',function f(){ac();if(AU.music)music(true);removeEventListener('pointerdown',f)},{once:true})}
