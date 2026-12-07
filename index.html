@@ -451,6 +451,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 @media (prefers-reduced-motion:reduce){.jcarpass,.jflag,.jboat,.jbal,.pbird,.jsnow circle{animation:none}}
 .optg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.optg button{flex:1 1 30%;min-height:44px;padding:6px 8px;font-size:13px}.optg button.on{background:var(--acc,#e2553f);color:#fff;border-color:transparent}
 .post{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--track)}.post i{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:13px}
+.tipbox{display:flex;flex-direction:column;gap:6px;background:#fff6dc;border:1px solid #f0d58a;border-radius:14px;padding:10px 12px;margin:0 0 12px;width:100%;box-sizing:border-box}.tipbox b{font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;color:#8a5a00}.tipbox span{font-size:14px;line-height:1.4;color:#5a4a2a}.tipbox button{align-self:flex-end;min-height:40px;padding:6px 14px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#e2553f">
@@ -4081,7 +4082,17 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
 const FGRP=[['Rummen',['bed','kitchen','shower','decor']],['Nöje och prylar',['tv','phone','music','books','easel']],['Träning och utomhus',['gym','garden','pool']]];
 const AGRP=[['Mat och dryck',['eat','dinner','bake','snack','noodle','drink']],['Vila och hygien',['sleep','shower','toilet','doctor','salon']],['Jobb och studier',['work','biz','jobsearch','study','library','gig','korskola']],['Kärlek och familj',['date','hugp','talkp','kid','play','care','kidread','kidpaint','comfort','callpar','callkid']],['Vänner',['call','host','visitnb','cafe','club']],['Träning',['gym','homegym','swim','park','walk','pool']],['Fritid och hobbyer',['read','paint','guitar','game','chess','fish','koloni','garden','mall','trip','drive','stuga']],['Husdjur',['petfeed','petplay','tank']]];
 let openApp=null;
-function setApp(k){openApp=k;if(k&&typeof foldOf==='function'){const f=foldOf(k);if(f!==openFold){openFold=f;drawApps()}}if(k==='garderob'){render.whp=null;render.wk=null}document.querySelectorAll('#screens .card').forEach(c=>c.classList.toggle('open',c.id==='app-'+k));$('#apps').hidden=!!k;
+const TIPS={
+ flode:['Flöde','Posta bilder och samla följare. Det figuren nyss har gjort går bäst – träna och posta en träningsbild, laga mat och posta en matbild. Från 1 000 följare ger inläggen pengar. Se upp för drev!'],
+ fest:['Planera fest','Välj typ av fest, antal gäster, mat, musik och plats. Bättre val ger en bättre fest och starkare vänskap. Ett bröllop gör er gifta och studentfesten firar ett barn som tagit studenten.'],
+ resor:['Bil och resor','Ta körkort med tre körlektioner och en uppkörning, köp bil och åk på bilutflykter. Här finns också sommarstugan. Under Semesterresor väljer du vilka i familjen som följer med.'],
+ djur:['Husdjur','Nu finns även undulat, marsvin och häst. Hästen bor i ett stall och ridturer ger styrka – och kanske en hopptävling.'],
+ installningar:['Val och händelser','Under ”Val och händelser” styr du hur ofta frågor dyker upp och om figuren får fatta små beslut själv efter sin personlighet. Viktiga frågor kommer alltid till dig.'],
+ trofeer:['Hemliga troféer','Kategorierna Legendariska ögonblick och Talanger är dolda tills du hittar dem. De kommer från extremt ovanliga händelser och gömda talanger.'],
+ stan:['Stan','Jobben har nu egna arbetsplatser, och det finns fem nya yrken plus en riskabel brottslig bana. Byt jobb under Styrning.']};
+const tipSeen=(()=>{try{return JSON.parse(localStorage.getItem('livssim-tips')||'{}')}catch(e){return{}}})();
+function showTip(k){if(!TIPS[k]||tipSeen[k])return;const card=document.getElementById('app-'+k);if(!card||card.querySelector('.tipbox'))return;const [t,d]=TIPS[k];const el=document.createElement('div');el.className='tipbox';el.innerHTML=`<b>Nytt: ${t}</b><span>${d}</span><button>Uppfattat</button>`;let h=card.querySelector('h2');while(h&&h.parentElement!==card)h=h.parentElement;card.insertBefore(el,h?h.nextSibling:card.firstChild);el.querySelector('button').onclick=()=>{tipSeen[k]=1;try{localStorage.setItem('livssim-tips',JSON.stringify(tipSeen))}catch(e){}el.remove()}}
+function setApp(k){openApp=k;if(k)setTimeout(()=>showTip(k),0);if(k&&typeof foldOf==='function'){const f=foldOf(k);if(f!==openFold){openFold=f;drawApps()}}if(k==='garderob'){render.whp=null;render.wk=null}document.querySelectorAll('#screens .card').forEach(c=>c.classList.toggle('open',c.id==='app-'+k));$('#apps').hidden=!!k;
  if(k==='dagbok'&&S)S.logSeen=S.log[0]?S.log[0].t:S.t;if(k){const c=$('#app-'+k);c&&c.scrollIntoView({block:'nearest',behavior:'smooth'})}else $('#apps').scrollIntoView({block:'nearest',behavior:'smooth'});render()}
 document.querySelectorAll('#screens .card').forEach(c=>{const h=c.querySelector('h2');const bar=document.createElement('div');bar.className='appbar';bar.innerHTML='<button class="back" aria-label="Tillbaka till appar">‹ Appar</button>';h.parentNode.insertBefore(bar,h);bar.appendChild(h);bar.querySelector('.back').onclick=()=>setApp(null)});
 $('#apps').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){ac();sfx('tap');setApp(b.dataset.open)}});
