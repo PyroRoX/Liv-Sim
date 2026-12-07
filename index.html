@@ -884,8 +884,8 @@ const TIMG=new Set(['fjall','gotland','kopenhamn','paris','rom','thailand','newy
 const TRIPS=[{k:'fjall',n:'Fjällen',p:2500,h:12,dom:1,pc:'Vi åkte skidor hela dagarna och drack varm choklad i stugan.'},{k:'gotland',n:'Gotland',p:3000,h:14,dom:1,pc:'Ringmuren i Visby, saffranspannkaka och långa cykelturer.'},{k:'kopenhamn',n:'Köpenhamn',p:4000,h:12,pc:'Tivoli, smørrebrød och en båttur i kanalerna.'},{k:'paris',n:'Paris',p:8000,h:18,pc:'Eiffeltornet i solnedgången och croissanter varje morgon.'},{k:'rom',n:'Rom',p:9000,h:18,pc:'Colosseum, glass vid Fontana di Trevi och alldeles för mycket pasta.'},{k:'thailand',n:'Thailand',p:15000,h:24,pc:'Vita stränder, varmt hav och kryddig mat på nattmarknaden.'},{k:'newyork',n:'New York',p:18000,h:24,pc:'Skyskrapor, Central Park och en musikal på Broadway.'}];
 const tripAll=()=>({p:!!S.partner,k:homeKids().map(k=>k.name)});
 const tripW=()=>S.trip?(S.tripW||tripAll()):null;
-const paTrip=()=>{const w=tripW();return!!(w&&w.p&&S.partner)};
-const kTrip=k=>{const w=tripW();return!!(w&&w.k.includes(k.name))};
+const paTrip=()=>{if(S.act&&S.act.id==='stuga'&&S.partner)return true;const w=tripW();return!!(w&&w.p&&S.partner)};
+const kTrip=k=>{if(S.act&&S.act.id==='stuga')return true;const w=tripW();return!!(w&&w.k.includes(k.name))};
 const tripSel=()=>{const sel=render.tw||(render.tw={p:true,x:[]});return{p:sel.p&&!!S.partner,k:homeKids().map(k=>k.name).filter(n=>!sel.x.includes(n))}};
 const tripAlone=w=>homeKids().filter(k=>!w.k.includes(k.name)&&kAge(k)<12&&(w.p||!S.partner));
 const tripCost=(t,w)=>{w=w||tripAll();return Math.round(t.p*(1+(w.p&&S.partner?1:0)+w.k.length*.5)*(t.dom&&S.car>0?.7:1))};
@@ -893,7 +893,6 @@ const tripCost=(t,w)=>{w=w||tripAll();return Math.round(t.p*(1+(w.p&&S.partner?1
 /* ---- vänner ---- */
 const FRL=r=>r>=85?'Bästa vän':r>=60?'God vän':r>=30?'Vän':'Bekant';
 function newFriend(kind){const used=[S.name,S.partner,...S.kids.map(k=>k.name),...S.friends.map(f=>f.n)];const pool=['Gustav','Linnea','Oskar','Hanna','Johan','Sara','Erik','Nora','Ebba','Wilma','Viktor','Emma','Elias','Sofia','Axel','Julia','Isak','Moa'].filter(n=>!used.includes(n));if(!pool.length)return null;const nn=pick1(pool);const f={n:nn,k:kind,rel:15,look:randLook(guessG(nn)),best:false};S.friends.push(f);return f}
-const topFriend=()=>S.friends.slice().sort((a,b)=>b.rel-a.rel)[0];
 const pickFriend=()=>S.friends.length?S.friends.slice().sort((a,b)=>a.rel-b.rel)[Math.random()<.6?0:rnd(S.friends.length)]:null;
 function friendGain(f,v){if(!f)return;const was=FRL(f.rel);f.rel=Math.min(100,f.rel+v);const now=FRL(f.rel);if(now!==was){log(`${f.n} är nu ${now.toLowerCase()} med ${S.name}.`);if(now==='Bästa vän'){addMem(`${f.n} blev bästa vän`,7);addM('Har en bästa vän',8,2880)}}}
 function friendDay(){for(const f of S.friends){const was=FRL(f.rel);f.rel=Math.max(0,f.rel-(f.rel>=85?3:f.rel>=50?5:8));if(was!=='Bekant'&&FRL(f.rel)==='Bekant')log(`${S.name} och ${f.n} har glidit isär lite.`);if(f.rel<=0){f.zero=(f.zero||0)+1}else f.zero=0}
@@ -1213,7 +1212,7 @@ function kidTick(){
   k.hunger=clamp(k.hunger-hr);k.att=clamp(k.att-ar);
   kaTick(k);
   if(a==='comfort'){k.att=clamp(k.att+2.2);if(k.ka&&k.ka.id==='cry'&&k.att>45)kaPick(k)}
-  if(a==='trip'&&kTrip(k)){k.hunger=Math.max(k.hunger,70);k.att=Math.max(k.att,70)}else if(a==='trip'&&paTrip()&&st==='Tonåring'){k.hunger=Math.max(k.hunger,35)}
+  if(a==='jail'){k.hunger=Math.max(k.hunger,50);k.att=Math.max(k.att,40)}else if((a==='trip'||a==='stuga')&&kTrip(k)){k.hunger=Math.max(k.hunger,70);k.att=Math.max(k.att,70)}else if(a==='trip'&&paTrip()&&st==='Tonåring'){k.hunger=Math.max(k.hunger,35)}
   if(a==='care'){k.hunger=clamp(k.hunger+3.2);k.att=clamp(k.att+1.5)}
   if(a==='play'){k.att=clamp(k.att+2.5);k.up.social+=.02;k.up.active+=.02}
   if(a==='kidread'&&kAge(k)>=6){k.att=clamp(k.att+1.5);k.up.book+=.04;k.grade=clamp((k.grade??60)+.04)}
@@ -1410,7 +1409,7 @@ const EV=[
   {t:'Parterapi (1 500 kr)',f:S=>{S.money-=1500;S.strain=0;paLove(20);if(S.pa)S.pa.mood=clamp(S.pa.mood+30);addM('Starkare tillsammans',10,4320);return'Terapin hjälpte er att förstå varandra.'}},
   {t:'Dejtkväll (400 kr)',f:S=>{S.money-=400;S.strain=Math.max(0,(S.strain||0)-1);if(S.pa)S.pa.mood=clamp(S.pa.mood+15);return'Middag och promenad. Det kändes som förr.'}},
   {t:'Låtsas att allt är bra',f:S=>{S.strain=(S.strain||0)+1;if(S.pa)S.pa.mood=clamp(S.pa.mood-10);return`${S.partner} suckade och gick därifrån.`}}]},
- {id:'course2',c:S=>false,v:S=>!S.retired,t:S=>`Kursen har gett resultat: ett techbolag erbjuder ${S.name} jobb!`,d:1,o:[
+ {id:'course2',c:S=>false,v:S=>!S.retired&&!S.unemp&&S.career!=='tech',t:S=>`Kursen har gett resultat: ett techbolag erbjuder ${S.name} jobb!`,d:1,o:[
   {t:'Byta till teknik',f:S=>{S.career='tech';S.payMult=1.1;S.shifts=0;syncCtrl();addM('Nytt jobb!',10,2880);return`Välkommen till techbranschen som ${job().toLowerCase()}!`}},
   {t:'Stanna och förhandla',f:S=>{S.payMult*=1.05;return'Chefen ville inte tappa hen – lönen höjdes 5 %.'}}]},
  {id:'blind2',c:S=>false,v:S=>!S.partner,t:S=>`Dejten från blinddejten skickar sms: ”Ses vi igen?”`,d:0,o:[
@@ -2099,8 +2098,8 @@ const EV=[
  {id:'smskandal',c:S=>false,t:S=>`Ett gammalt inlägg av ${S.name} har grävts fram och folk är upprörda i kommentarerna.`,d:0,o:[
   {t:'Be om ursäkt',f:S=>{const M=SM();const l=Math.round(M.f*.1);M.f-=l;addM('Drev på nätet',-5,720);return`Ursäkten togs emot ganska väl. −${l} följare.`}},
   {t:'Ignorera det',f:S=>{const M=SM();if(Math.random()<.5)return'Drevet blåste över efter en dag.';const l=Math.round(M.f*.35);M.f-=l;addM('Drev på nätet',-12,1440);return`Det blev ett riktigt drev. −${l} följare.`}}]},
- {id:'smsponsor',c:S=>!!S.sm&&S.sm.f>=2000,t:S=>`Ett klädmärke vill göra ett samarbete med ${S.name} för ${Math.round(S.sm.f*.8).toLocaleString('sv-SE')} kr.`,d:0,o:[
-  {t:'Tacka ja',f:S=>{const v=Math.round(S.sm.f*.8);S.money+=v;S.stats.earned+=v;if(Math.random()<.2){S.sm.f=Math.round(S.sm.f*.92);return`+${v.toLocaleString('sv-SE')} kr, men några följare tyckte det var för mycket reklam.`}S.sm.f+=rnd(200);return`+${v.toLocaleString('sv-SE')} kr och nya följare!`}},
+ {id:'smsponsor',c:S=>!!S.sm&&S.sm.f>=2000,t:S=>`Ett klädmärke vill göra ett samarbete med ${S.name} för ${smDeal().toLocaleString('sv-SE')} kr.`,d:0,o:[
+  {t:'Tacka ja',f:S=>{const v=smDeal();S.money+=v;S.stats.earned+=v;if(Math.random()<.2){S.sm.f=Math.round(S.sm.f*.92);return`+${v.toLocaleString('sv-SE')} kr, men några följare tyckte det var för mycket reklam.`}S.sm.f+=rnd(200);return`+${v.toLocaleString('sv-SE')} kr och nya följare!`}},
   {t:'Tacka nej',f:S=>'Trovärdigheten är viktigare än pengar.'}]},
  {id:'uppkor',c:S=>false,t:S=>`Dags för uppkörning! Inspektören sätter sig i passagerarsätet. Hur kör ${S.name}?`,d:0,o:[
   {t:'Lugnt och försiktigt',f:S=>{if(Math.random()<.65+.03*lvl(S.xp.intellekt)){S.lic=1;addM('Körkort!',14,2880);addMem('tog körkort',8);return'Godkänd! Körkortet är klart.'}S.lessons=1;addM('Underkänd på uppkörningen',-8,1440);return'Underkänd – glömde blinka i rondellen. Två lektioner till.'}},
@@ -2150,7 +2149,7 @@ function wxTick(){S.wx??={k:'sol',until:0};if(S.t<S.wx.until)return;const w=WXW[
  const was=S.wx.k;S.wx={k,until:S.t+240+rnd(360)};if(k!==was&&!bulk){const M={regn:'Det börjar regna.',åska:'Mörka moln – det åskar!',snö:'Det börjar snöa.',sol:'Solen tittar fram.',dimma:'Tät dimma lägger sig.',moln:'Det mulnar på.'};if(Math.random()<.5)log(M[k])}
  if(k==='åska')for(const kk of homeKids())if(kStage(kk)!=='Tonåring'&&Math.random()<.5){kk.att=clamp(kk.att-15)}}
 const POST=[[S=>{addM('Vykort från en vän',4,720)},S=>`Posten: ett vykort från ${S.friends[0]?S.friends[0].n:'en gammal vän'}!`],[S=>{S.money-=300},S=>'Posten: en räkning på 300 kr. Suck.'],[S=>{S.needs.hunger=clamp(S.needs.hunger+20);addM('Paket med hembakat',6,720)},S=>'Posten: ett paket med hembakade kakor från mormor!'],[S=>{},S=>'Posten: bara reklam.'],[S=>{S.money+=200},S=>'Posten: en återbetalning på 200 kr från försäkringen.']];
-function lifeOutside(){if(!S.partner&&false)return;const h=hour();
+function lifeOutside(){const h=hour();
  if(h>=10&&h<16&&Math.random()<.02){const P=pick1(POST);const b=snap();P[0](S);log(P[1](S));if(!bulk){part('spark',150,150);react((S.money-b.money)<0?'bad':'good',diffChips(b),{icon:'bang'})}}
  if(h>=10&&h<21&&Math.random()<.04&&charHome()&&leisure()&&S.act?.id!=='sleep'&&S.act?.id!=='host'){const fr=S.friends.filter(f=>f.rel>=30);if(fr.length){const f=pick1(fr);if(S.act)stopAct(true);S.guest=f.n;S.act={id:'host',left:60};log(`${f.n} kom förbi spontant!`);react('good',[['Besök!',true]],{icon:'heart'})}}}
 
@@ -2229,7 +2228,7 @@ function crisisDay(){const E=EC(),P=ECO[E.ph];
  if(E.bb>0&&Math.random()<.2){const k=S.kids.find(k=>k.out&&!k.sp&&!k.back&&kAge(k)>=18&&kAge(k)<=28);if(k&&homeKids().length<HOMES[S.home].kids)S.events.unshift({id:'kidback',t:S.t,x:k.name})}
  if(S.unemp){if(S.retired){S.unemp=null}else{S.unemp.y++;S.money+=S.unemp.y>2?150:S.unemp.k;if(S.unemp.y===3)log(`${S.name} är utförsäkrad från a-kassan och får bara försörjningsstöd, 150 kr per dygn.`)}}
  else if(!S.retired&&age()>=18&&!S.dead){const ch=P.lay*Math.max(.35,1-carLv()*.04)*(S.dressOK?.8:1)*(S.perks&&S.perks.idrott?.9:1);if(Math.random()<ch&&!S.events.some(q=>q.id==='varsel'))S.events.unshift({id:'varsel',t:S.t,x:null})}}
-function econDay(){const E=[];
+function econDay(){
  if(S.loan&&S.loan.rem>0){const i=S.loan.rem*rate(),am=Math.min(S.loan.rem,S.loan.orig/25),pay=Math.round(i+am);S.money-=pay;S.loan.rem-=am;S.loan.paid=(S.loan.paid||0)+pay;if(S.loan.rem<=1){S.loan=null;S.stats.loanPaid=(S.stats.loanPaid||0)+1;log(`${S.name} har betalat av hela bolånet!`);addMem('betalade av bolånet',6)}}
  if(S.sav>0)S.sav=Math.round(S.sav*1.02);
  if(S.fund>0){const r=Math.max(-.4,ECO[EC().ph].fund+.16*gauss());const d=Math.round(S.fund*r);S.fund=Math.max(0,S.fund+d);S.fundHist=[...(S.fundHist||[]),r].slice(-12);if(Math.abs(r)>.2)log(r>0?`Fonden steg med ${Math.round(r*100)} % i år (+${d.toLocaleString('sv-SE')} kr)!`:`Börsras! Fonden föll ${Math.round(-r*100)} % (−${(-d).toLocaleString('sv-SE')} kr).`)}
@@ -2684,7 +2683,7 @@ function petTick(){const n=S.pn,k=S.pk,id=S.act&&S.act.id;if(!n)return;
  if(id==='tank')n.ren=Math.min(100,n.ren+6);
  if(id==='petfeed')n.mat=Math.min(100,n.mat+20);
  if(id==='walk'){n.ut=Math.min(100,n.ut+3);n.glad=Math.min(100,n.glad+.6)}
- if(id==='trip'){n.mat=Math.max(n.mat,55);n.glad=Math.max(n.glad,45);if(k==='hund')n.ut=Math.max(n.ut,55);if(k==='fisk')n.ren=Math.max(n.ren,55)}
+ if(id==='trip'||id==='jail'||id==='stuga'){n.mat=Math.max(n.mat,55);n.glad=Math.max(n.glad,45);if(k==='hund')n.ut=Math.max(n.ut,55);if(k==='fisk')n.ren=Math.max(n.ren,55)}
  if(k!=='fisk'){const hk=homeKids().filter(c=>kAge(c)>=4).length;if(hk)n.glad=Math.min(100,n.glad+.025*hk)}
  const helper=S.partner&&paAwake()?S.partner:(kidsIn(11,17)[0]||{}).name;
  if(helper&&n.mat<20&&Math.random()<.01){n.mat=100;if(!bulk)log(`${helper} gav ${k==='fisk'?'fiskarna':S.pet} mat.`)}
@@ -2788,7 +2787,6 @@ function camFollow(x,W){const scn=document.querySelector('.scene'),sc=$('#sc');i
 /* ---- livsgraf ---- */
 function histHour(){S.hacc??=[0,0];S.hacc[0]+=mood();S.hacc[1]++}
 function histDay(){const a=age()-1;S.hist??={a0:a,m:[],w:[],h:[]};const H=S.hist,acc=S.hacc&&S.hacc[1]?S.hacc[0]/S.hacc[1]:mood();while(H.a0+H.m.length<a){H.m.push(H.m.at(-1)??Math.round(acc));H.w.push(H.w.at(-1)??0);H.h.push(H.h.at(-1)??Math.round(S.health))}if(H.a0+H.m.length>a)return;H.m.push(Math.round(acc));H.w.push(Math.round(netWorth()/100));H.h.push(Math.round(S.health));S.hacc=[0,0]}
-function histNow(P){const H=P.hist;if(!H||!H.m.length)return null;return H}
 function histSum(P){const H=P.hist;if(!H||!H.m.length)return null;const n=H.m.length,avg=Math.round(H.m.reduce((a,b)=>a+b,0)/n),mx=Math.max(...H.w),st=Math.max(1,Math.ceil(n/14)),mc=[];for(let i=0;i<n;i+=st)mc.push(H.m[i]);return{m:avg,w:mx*100,mc,a0:H.a0}}
 function lgPath(vals,X,Y){return vals.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}
 function lgChart(o){const W=320,H=o.h||120,L=30,R=8,T=8,B=18,n=o.n,X=i=>L+(n<=1?0:i/(n-1))*(W-L-R),lo=o.lo,hi=o.hi,Y=v=>T+(1-(v-lo)/((hi-lo)||1))*(H-T-B);
@@ -2826,7 +2824,7 @@ function renderGraph(){const el=$('#lgraf');if(!el)return;const H0=S.hist,live=S
 const TP={Glupsk:{l:['bake','cafe','eat','dinner'],h:['noodle']},Sömnig:{l:['read','guitar'],h:['club','gym']},Pigg:{l:['park','swim','gym','homegym']},Social:{l:['call','visitnb','cafe','club','host','talkp'],h:['library']},
  Enstöring:{l:['read','paint','fish','chess','garden'],h:['club','host','visitnb','date']},Pedant:{l:['shower','tank'],h:['koloni','garden']},Bokmal:{l:['read','library','chess','study','kidread'],h:['gym','homegym','club']},
  Atlet:{l:['gym','homegym','park','swim'],h:['game']},Kreativ:{l:['paint','guitar','bake','kidpaint'],h:['jobsearch']},Rastlös:{l:['park','swim','fish','club','gym'],h:['read','study','library','chess']},
- Musikalisk:{l:['guitar','gig','club'],h:['library']},Romantisk:{l:['date','hugp','talkp','dinner'],h:['jobsearch']},Ambitiös:{l:['work','study','library','jobsearch'],h:['game']},Lat:{l:['tv','game','sleep','noodle'],h:['gym','homegym','study']},Gladlynt:{l:['play','park','cafe','host']},Grinig:{l:['read','chess'],h:['club','host']},Hemmakär:{l:['eat','bake','garden','dinner'],h:['club','mall']},Friluftsmänniska:{l:['park','fish','koloni','swim','walk'],h:['game','mall']},Klantig:{l:['game','play'],h:['chess']},Nattuggla:{l:['paint','guitar','game'],h:['park']},Generös:{l:['visitnb','host','call']},Girig:{l:['biz'],h:['host']},Orolig:{l:['read','game','petplay'],h:['club']},Äventyrlig:{l:['club','swim','fish','park']},Modig:{l:['club','date']},Vis:{l:['chess','read','kidread']}};
+ Musikalisk:{l:['guitar','gig','club'],h:['library']},Romantisk:{l:['date','hugp','talkp','dinner'],h:['jobsearch']},Ambitiös:{l:['work','study','library','jobsearch'],h:['game']},Lat:{l:['game','sleep','noodle','read'],h:['gym','homegym','study']},Gladlynt:{l:['play','park','cafe','host']},Grinig:{l:['read','chess'],h:['club','host']},Hemmakär:{l:['eat','bake','garden','dinner'],h:['club','mall']},Friluftsmänniska:{l:['park','fish','koloni','swim','walk'],h:['game','mall']},Klantig:{l:['game','play'],h:['chess']},Nattuggla:{l:['paint','guitar','game'],h:['park']},Generös:{l:['visitnb','host','call']},Girig:{l:['biz'],h:['host']},Orolig:{l:['read','game','petplay'],h:['club']},Äventyrlig:{l:['club','swim','fish','park']},Modig:{l:['club','date']},Vis:{l:['chess','read','kidread']}};
 function likes(id){let v=0;for(const t of S.traits||[]){const p=TP[t];if(!p)continue;if(p.l&&p.l.includes(id))v++;if(p.h&&p.h.includes(id))v--}return v}
 function wpick(o){if(!o.length)return null;const w=o.map(id=>{const l=likes(id);return l>0?1+2.5*l:l<0?.25:1}),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<o.length;i++)if((r-=w[i])<0)return o[i];return o.at(-1)}
 const wxBad=()=>S.wx&&['regn','åska','snö'].includes(S.wx.k);
@@ -3163,12 +3161,7 @@ function jobScene(k,c){
   <rect x="360" y="40" width="96" height="62" rx="2" fill="#fff" ${JO}/><polyline class="gdraw" points="366,92 380,82 394,86 408,68 422,72 446,48" fill="none" stroke="#2e8b57" stroke-width="2.5"/><circle cx="446" cy="48" r="2.4" fill="#2e8b57"/><text x="366" y="52" font-size="7" font-family="Nunito" font-weight="800" fill="#2f3b40">Försäljning</text>
   <rect x="340" y="136" width="120" height="8" rx="1.5" fill="#d8c7a8" ${JO}/><rect x="346" y="144" width="4" height="28" fill="#8a7a63"/><rect x="450" y="144" width="4" height="28" fill="#8a7a63"/><g class="pkpop"><rect x="356" y="118" width="34" height="18" fill="#d6b88c" ${JO}/><path d="M356 126h34M373 118v18" stroke="#a88d68"/></g><circle cx="410" cy="130" r="6" fill="none" stroke="#c9a24a" stroke-width="3"/><rect x="424" y="124" width="24" height="12" rx="2" fill="#3a3f44"/><rect x="428" y="122" width="16" height="4" fill="#fff"/>${jPlant(470,172,.6)}`;
  return''}
-const JDEFS=`<pattern id="jcarpet" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#000" opacity="0"/><path d="M0 12H24M12 0V12" stroke="#000" stroke-opacity=".06"/></pattern>
-<pattern id="jvinyl" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 20H40M20 0V20" stroke="#000" stroke-opacity=".05"/></pattern>
-<pattern id="jtech" width="30" height="16" patternUnits="userSpaceOnUse"><path d="M0 16H30M15 0V16" stroke="#3fd0ff" stroke-opacity=".08"/></pattern>
-<pattern id="jwood" width="60" height="14" patternUnits="userSpaceOnUse"><path d="M0 14H60M30 0V14" stroke="#000" stroke-opacity=".1"/><path d="M6 6q8 -2 16 0" stroke="#000" stroke-opacity=".05" fill="none"/></pattern>
-<pattern id="jtile" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#fff" opacity=".35"/><path d="M0 10H14M7 0V10" stroke="#c9b79c" stroke-opacity=".7"/></pattern>
-<linearGradient id="jpitch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient>`;
+
 
 function fxCloud(id,rects,y=34){return`<clipPath id="${id}">${rects.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`).join('')}</clipPath><g clip-path="url(#${id})" opacity=".9"><g class="jcl">${[0,480].map(o=>`<g transform="translate(${o} 0)"><ellipse cx="60" cy="${y}" rx="18" ry="6" fill="#fff"/><ellipse cx="72" cy="${y-4}" rx="11" ry="7" fill="#fff"/><ellipse cx="230" cy="${y+6}" rx="16" ry="5" fill="#f4f8fa"/><ellipse cx="242" cy="${y+2}" rx="10" ry="6" fill="#f4f8fa"/><ellipse cx="380" cy="${y-2}" rx="20" ry="6" fill="#fff"/><ellipse cx="394" cy="${y-6}" rx="12" ry="7" fill="#fff"/></g>`).join('')}</g></g>`}
 function fxWalker(L,y,cls,sc=.9){return`<g class="walker ${cls}"><g transform="translate(0 ${y}) scale(${sc})">${figure(L,30)}</g></g>`}
@@ -3337,7 +3330,6 @@ if(typeof window!=='undefined'&&window.addEventListener)setInterval(lifeTick,900
 function optCost(e,c,x){const sv=S,bk=bulk;try{bulk=true;S=JSON.parse(JSON.stringify(sv));const m0=S.money;e.o[c].f(S,x);return Math.round(S.money-m0)}catch(_){return 0}finally{S=sv;bulk=bk}}
 function optRange(e,c,x){let lo=1e9,hi=-1e9;for(let i=0;i<6;i++){const v=optCost(e,c,x);lo=Math.min(lo,v);hi=Math.max(hi,v)}return[lo,hi]}
 function affordable(e,c,x){return S.money+optRange(e,c,x)[1]>=0}
-function anyAfford(e,x){return e.o.some((_,j)=>affordable(e,j,x))}
 function evDry(e,j,x){const sv=S,bk=bulk;try{bulk=true;S=JSON.parse(JSON.stringify(sv));e.o[j].f(S,x);return true}catch(_){return false}finally{S=sv;bulk=bk}}
 function evStale(q){const e=EVM[q.id];if(!e)return true;try{const t=e.t(S,q.x);if(/\bnull\b|undefined|NaN/.test(t))return true}catch(_){return true}return!e.o.some((_,j)=>evDry(e,j,q.x))}
 function evClean(){if(!S.events)return;const n=S.events.length;S.events=S.events.filter(q=>!evStale(q));if(S.events.length<n&&!bulk)render.ek=null}
@@ -3352,7 +3344,6 @@ function resolve(i,c,auto){
 
 const POS={gym:[602,208],garden:[722,208],pool:[898,224],date:[200,208],bed:[92,132,1],bath:[150,206],kitchen:[245,206],desk:[338,206],sofa:[428,200],idle:[200,208],out:[200,208]};
 POS.pet=[346,208];
-const JOBS=['Praktikant','Kontorsassistent','Handläggare','Projektledare','Chef'];
 const SPEEDS=[1,10,60,300];
 
 let S=null, paused=false, acc=0, logLen=-1;
@@ -3440,13 +3431,14 @@ const SM=()=>S.sm||(S.sm={f:0,p:[],cd:0,last:null,tot:0});
 const smRank=f=>f>=20000?'Kändis':f>=2000?'Influencer':f>=300?'Lokal profil':'Nybörjare';
 function smPost(k){const M=SM(),T=SMT.find(x=>x.k===k);if(!T||S.t<M.cd||S.dead||S.jail)return;M.cd=S.t+120;
  let likes=(4+M.f*.09)*(1+lvl(S.xp[T.sk]||0)*.12)*(.6+Math.random()*.8);if(M.last===k)likes*=1.6;if(S.traits.includes('Social'))likes*=1.15;
- let viral=Math.random()<.04;if(viral)likes*=12;likes=Math.round(likes);let nf=Math.max(1,Math.round(likes*(.18+Math.random()*.2)));M.f+=nf;M.tot++;
- let earn=0;if(M.f>=1000){earn=Math.round(M.f*.06*(viral?3:1));S.money+=earn;S.stats.earned+=earn}
+ let viral=Math.random()<.04;if(viral)likes*=12;likes=Math.round(likes);let nf=Math.max(1,Math.round(likes*(.18+Math.random()*.2)*4000/(4000+M.f)));M.f+=nf;M.tot++;
+ let earn=0;if(M.f>=1000){earn=Math.round(Math.min(M.f,40000)*.04*(viral?3:1));S.money+=earn;S.stats.earned+=earn}
  M.p.unshift({k,l:likes,a:age(),v:viral?1:0,e:earn});M.p=M.p.slice(0,8);if(M.last===k)M.last=null;
  log(`${S.name} postade ${T.n.toLowerCase()} och fick ${likes.toLocaleString('sv-SE')} gillningar${earn?` (+${earn} kr i sponsring)`:''}.`);
  if(viral){addM('Viralt inlägg!',12,1440);react('good',[['Viralt!',true],['+'+nf+' följare',true]],{icon:'spark'})}else{addM('Gillningar',3,240);if(!bulk)react('good',[['+'+nf+' följare',true]])}
  if(M.f>=300&&Math.random()<.04&&!S.events.some(e=>e.id==='smskandal'))S.events.unshift({id:'smskandal',t:S.t});
  save();render()}
+const smDeal=()=>Math.round(Math.min(S.sm?S.sm.f:0,60000)*.5/100)*100;
 function smDay(){if(!S.sm)return;const M=S.sm;if(!M.p.length||M.p[0].a<age())M.f=Math.floor(M.f*.97)}
 /* ---- fester ---- */
 const PTYPE={kalas:{n:'Födelsedagskalas',b:'Kalas',ok:S=>true},grill:{n:'Grillfest',ok:S=>true},brollop:{n:'Bröllop',ok:S=>!!S.partner&&!S.married,why:'Kräver en partner som ni inte gift er med än'},student:{n:'Studentfest',ok:S=>!!studKid(),why:'Kräver ett barn på 18–20 år som tagit studenten'}};
@@ -3454,7 +3446,7 @@ const PG=[8,20,50],PFOOD=[['Enkelt',50],['Buffé',120],['Trerätters',250]],PMUS
 const studKid=()=>homeKids().find(k=>{const a=kAge(k);return a>=18&&a<=20&&!k.stud});
 const partyCost=p=>PG[p.g]*PFOOD[p.f][1]+PMUS[p.m][1]+PVEN[p.v][1];
 function partyStart(p){if(!PTYPE[p.k].ok(S))return;const c=partyCost(p);if(S.money<c||S.dead||S.jail)return;if(S.partyD===day()){log('Det blir max en stor fest om dagen.');return}
- S.money-=c;S.partyPlan={k:p.k,g:PG[p.g],gi:p.g,f:p.f+1,m:p.m+1,v:p.v+1,cost:c};S.partyD=day();if(!start('party')){S.money+=c;S.partyPlan=null;return}
+ S.money-=c;S.partyPlan={k:p.k,g:PG[p.g],gi:p.g,f:p.f+1,m:p.m+1,v:p.v+1,cost:c};if(!start('party')){S.money+=c;S.partyPlan=null;return}S.partyD=day();
  log(`${S.name} håller ${PTYPE[p.k].n.toLowerCase()} med ${PG[p.g]} gäster.`);render.pk2=null;save();render()}
 function partyDone(early){const P=S.partyPlan;if(!P)return;S.partyPlan=null;
  let q=(P.f+P.m+P.v)/3+lvl(S.xp.charm)*.06+(Math.random()-.5)*.6;if(P.v===1&&P.g>20)q-=.8;if(early)q-=1;
@@ -3612,7 +3604,7 @@ function newLife(name,r,ex={}){
  logLen=-1;save();syncCtrl();render()}
 function midnight(){
  smDay();histDay();kidBirthdays();schoolDay();friendDay();healthDay();petDay();crisisDay();paDay();relDay();nbDay();legacyDay();if(S.board)S.money+=40;famDay();econDay();luckDay();recallMem();if(mood()<35){S.tally??={kind:0,greed:0,brave:0,stress:0};S.tally.stress++}growTraits();if(S.pa&&S.partner){if(S.pa.mood<30)addM('Spänd stämning hemma',-6,1440);else if(S.pa.mood>80)addM('Kärlek hemma',4,1440)}if(S.retired){S.money+=pension();}
- const rent=Math.round(HOMES[S.home].rent*rentIdx())+KIDRENT*homeKids().length+(S.pk?PETS[S.pk].rent:0)+30*S.car+(S.stuga?60:0)+(S.pk==='hast'?0:0),a=age();
+ const rent=Math.round(HOMES[S.home].rent*rentIdx())+KIDRENT*homeKids().length+(S.pk?PETS[S.pk].rent:0)+30*S.car+(S.stuga?60:0),a=age();
  S.money-=rent;
  if(S.money<0){addM('Pengaoro',-12,1440);log(`${S.name} fyllde ${a} men hade inte råd med hyran (${rent} kr).`)}
  else log(`${S.name} fyllde ${a} år. Hyran på ${rent} kr är betald.`);
@@ -3861,7 +3853,7 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
   if(S.car&&S.lic)h+=`<div class="row" style="margin:-2px 0 8px"><button data-drive="1"${S.money<80||S.dead||(S.act&&S.act.id==='drive')?' disabled':''}>Bilutflykt · 80 kr</button></div>`;
   h+=`<p class="sec">Sommarstuga</p>`+(S.stuga?`<div class="homebox"><div><b>Röd stuga vid sjön</b><span>Brygga, bastu och flaggstång · 60 kr/dygn i drift</span><span>Ärvs av nästa generation</span></div><button data-stuga2="1"${S.money<150||S.dead||(S.act&&S.act.id==='stuga')?' disabled':''}>Åk dit · 150 kr</button></div><div class="row" style="margin:-2px 0 8px"><button data-stuga3="1"${S.dead?' disabled':''}>Sälj stugan · 70 000 kr</button></div>`:`<div class="homebox"><div><b>Röd stuga vid sjön</b><span>Ett eget sommarparadis för helger och semestrar. Bad, grill och fiske – och den går i arv.</span></div><button data-stuga1="1"${S.money<90000||S.dead?' disabled':''}>Köp · 90 000 kr</button></div>`);
   h+=`<p class="sec">Semesterresor${S.car?' · bilen ger 30 % rabatt inom Sverige':''}</p>`;
-  const tw=tripSel(),alone=tripAlone(tw),sel=render.tw;
+  const tw=tripSel(),alone=tripAlone(tw);
   if(S.partner||homeKids().length){h+=`<p class="sub" style="font-size:14px;margin:0 0 4px">Vem följer med?</p><div class="optg">`+(S.partner?`<button data-tw="p" class="${tw.p?'on':''}"${S.trip?' disabled':''}>${esc(S.partner)}</button>`:'')+homeKids().map(k=>`<button data-tw="${esc(k.name)}" class="${tw.k.includes(k.name)?'on':''}"${S.trip?' disabled':''}>${esc(k.name)} · ${kAge(k)} år</button>`).join('')+`</div>`;
    h+=`<p class="sub" style="font-size:13px;margin:-4px 0 8px">${alone.length?`<span style="color:#b8441f">${alone.map(k=>esc(k.name)).join(' och ')} är för ${alone.length>1?'små':'liten'} för att stanna hemma utan en vuxen.</span>`:tw.p||tw.k.length?'Med: '+[tw.p?S.partner:null,...tw.k].filter(Boolean).map(esc).join(', ')+'. Varje person kostar extra.':S.name+' reser ensam.'}</p>`}
   h+=TRIPS.map(t=>{const c=tripCost(t,tw);return`${TIMG.has(t.k)?`<img class="trimg" src="img/trip-${t.k}.webp" alt="${t.n}" loading="lazy" onerror="this.remove()">`:''}<div class="fr${TIMG.has(t.k)?' trfr':''}"><div><div class="nm">${t.n}</div><div class="cur">${fmtDur(t.h*60)} borta${t.dom?' · inom Sverige':''}</div></div><button data-trip="${t.k}"${S.money<c||S.trip||S.dead||alone.length?' disabled':''}>${S.trip===t.k?'På resa nu':'Åk · '+c.toLocaleString('sv-SE')+' kr'}</button></div>`}).join('');
