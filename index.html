@@ -1248,8 +1248,8 @@ const EV=[
  {id:'wallet',c:S=>true,t:S=>`${S.name} hittar en plånbok med 800 kr på gatan.`,d:0,o:[
   {t:'Lämna in den',f:S=>{chain('wallet_ret',2880);addM('Gjorde det rätta',10,1440);gain('charm',15);if(Math.random()<.35){S.money+=200;return'Ägaren gav 200 kr i hittelön!'}return'Ägaren blev väldigt glad.'}},
   {t:'Behålla pengarna',f:S=>{chain('wallet_keep',1440);S.money+=800;addM('Skuldkänslor',-10,2880);return'+800 kr, men samvetet gnager.'}}]},
- {id:'course',c:S=>S.money>=600,t:S=>`En kvällskurs i programmering kostar 600 kr. Den skulle ge ett lyft för intellektet.`,d:1,o:[
-  {t:'Gå kursen',f:S=>{chain('course2',2880+rnd(1440));S.money-=600;gain('intellekt',150);S.needs.energy=clamp(S.needs.energy-20);return'Hjärnan fick sig en rejäl uppgradering.'}},
+ {id:'course',c:S=>S.money>=600&&!S.retired&&S.career!=='tech',r:.3,cd:17280,t:S=>`En kvällskurs i programmering kostar 600 kr. Den skulle ge ett lyft för intellektet.`,d:1,o:[
+  {t:'Gå kursen',f:S=>{if(Math.random()<.4)chain('course2',2880+rnd(1440));S.money-=600;gain('intellekt',150);S.needs.energy=clamp(S.needs.energy-20);return'Hjärnan fick sig en rejäl uppgradering.'}},
   {t:'Inte nu',f:S=>'Kanske en annan gång.'}]},
  {id:'ill',c:S=>false,t:(S,x)=>`${S.name} är ${ILL[x].n}. Hur ska hen ta hand om sig?`,d:1,o:[
   {t:'Gå till doktorn',f:(S,x)=>{const c=S.career==='vard'?0:200;S.money-=c;if(S.sick)S.sick.until=S.t+Math.round((S.sick.until-S.t)/3);addM('Fick hjälp av doktorn',4,720);return c?`Doktorn skrev ut medicin (200 kr). Snart frisk igen!`:'Kollegorna på jobbet fixade medicin gratis.'}},
