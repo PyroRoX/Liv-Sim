@@ -1804,7 +1804,7 @@ const EV=[
   {t:'Tacka nej',f:(S,x)=>'Talangen får vara en hemlis för de närmaste.'}]},
 
  {id:'vs_utland',c:S=>age()>=25&&age()<=55&&!S.vsU&&!S.retired&&!S.unemp&&!S.jail&&S.career!=='brott',r:.08,cd:14400,x:S=>pick1(['Berlin','London','Barcelona','Amsterdam','Tokyo','Melbourne']),t:(S,x)=>`★ Ett livsavgörande erbjudande: ${S.name} får ett jobb i ${x} med 25 % högre lön. Men det betyder att lämna allt hemma${S.partner?` – och ${S.partner} måste följa med`:''}.`,d:1,o:[
-  {t:'Flytta utomlands',f:(S,x)=>{S.vsU=1;S.abroad={c:x,t:S.t};S.payMult*=1.25;S.friends.forEach(f=>f.rel=Math.max(5,f.rel-20));S.nb=null;if(S.partner)paLove(Math.random()<.6?8:-10);addMem(`flyttade till ${x}`,10);addM('Nytt liv utomlands',12,4320);chain('vs_hem',1440*(3+rnd(4)),x);return`Flyttlådor, nytt språk och nya grannar. Livet i ${x} börjar nu.`}},
+  {t:'Flytta utomlands',f:(S,x)=>{S.vsU=1;S.abroad={c:x,t:S.t};S.abroadC=x;S.payMult*=1.25;S.friends.forEach(f=>f.rel=Math.max(5,f.rel-20));S.nb=null;if(S.partner)paLove(Math.random()<.6?8:-10);addMem(`flyttade till ${x}`,10);addM('Nytt liv utomlands',12,4320);chain('vs_hem',1440*(3+rnd(4)),x);return`Flyttlådor, nytt språk och nya grannar. Livet i ${x} börjar nu.`}},
   {t:'Stanna hemma',f:(S,x)=>{S.vsU=1;addM('Valde tryggheten',2,1440);return`${S.name} tackade nej. Ibland undrar hen hur det hade blivit.`}}]},
  {id:'vs_hem',c:S=>false,v:S=>!!S.abroad,t:(S,x)=>`Efter några år i ${x} längtar ${S.name} ibland hem. Dags att flytta tillbaka?`,d:1,o:[
   {t:'Flytta hem igen',f:(S,x)=>{S.abroad=null;S.payMult/=1.1;S.nb=null;S.friends.forEach(f=>f.rel=clamp(f.rel+15));addMem(`flyttade hem från ${x}`,7);addM('Hemma igen',10,2880);return'Det luktar som vanligt i trapphuset. Vännerna ordnade en välkomstfest.'}},
@@ -2277,16 +2277,30 @@ function emotion(){const M=S.moodlets.map(x=>x.t).join('|'),m=mood();
  if(/Stressad|väggen|Spänd/.test(M)||(S.needs.energy<18&&S.act&&A[S.act.id]&&A[S.act.id].work))return'Stressad';
  if(S.inspUntil>S.t)return'Inspirerad';if(S.nostUntil>S.t)return'Nostalgisk';
  return m>=75?'Glad':m>=50?'Okej':m>=30?'Nere':'Olycklig'}
-function lifeStory(P){const L=[],nm=P.name,a=P.t?Math.floor((P.t-P.born)/1440)+P.age0:0;const g=P.look&&P.look.g==='k';const hon=g?'hon':'han',hen2=g?'Hon':'Han';
- L.push(`${nm} levde i ${a} år${P.gen>1?' som generation '+P.gen+' i släkten':''}.`);
- L.push(`${hen2} var ${P.traits.slice(0,2).map(t=>t.toLowerCase()).join(' och ')}${P.traits.length>2?', och livet gjorde '+(g?'henne':'honom')+' '+P.traits.slice(2).map(t=>t.toLowerCase()).join(' och '):''}.`);
- const j=P.retired?'pensionär efter en karriär inom '+CAREERS[P.career].n.toLowerCase():CAREERS[P.career].t[Math.min(4,Math.floor((lvl(P.xp[CAREERS[P.career].sk[0]])+lvl(P.xp[CAREERS[P.career].sk[1]]))/3))].toLowerCase()+' inom '+CAREERS[P.career].n.toLowerCase();L.push(`Yrkeslivet slutade som ${j}.`);
- if(P.partner)L.push(`${hen2} ${P.married?'var gift':'levde'} med ${P.partner}${P.kids.length?' och fick '+P.kids.length+' barn: '+P.kids.map(k=>k.name).join(', '):''}.`);else if(P.kids.length)L.push(`${hen2} fick ${P.kids.length} barn.`);
- const gk=P.kids.reduce((x,k)=>x+(k.gk||[]).length,0);if(gk)L.push(`${hen2} hann bli ${g?'mormor/farmor':'morfar/farfar'} till ${gk} barnbarn.`);
- if(P.asp)L.push(P.aspDone?`Livsmålet ${ASP[P.asp].n.toLowerCase()} uppfylldes.`:`Livsmålet ${ASP[P.asp].n.toLowerCase()} hann aldrig riktigt uppfyllas.`);
- if((P.souv||[]).length)L.push(`${hen2} reste till ${[...new Set(P.souv.map(x=>x.n))].slice(0,4).join(', ')}.`);
- const best=(P.mems||[]).slice().sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)).slice(0,3);if(best.length)L.push(`Starkaste minnena: ${best.map(x=>x.s+' ('+x.a+' år)').join('; ')}.`);
- return L.join(' ')}
+const SPECTXT={kontor:'blev VD för hela koncernen',vard:'fick Nobelpriset i medicin',konst:'blev en världsberömd konstnär',idrott:'tog OS-guld',tech:'byggde en app som hela världen använde',kock:'lagade Nobelmiddagen',musik:'vann Eurovision',bygg:'hittade en vikingaskatt',skola:'utsågs till Årets lärare',polis:'hittade de stulna kronjuvelerna',brott:'genomförde århundradets kupp',meteor:'hittade en meteorit',dubbel:'förväxlades med en filmstjärna',ufo:'såg mystiska ljus på natthimlen'};
+function lifeStory(P){const nm=P.name,a=P.t?Math.floor((P.t-P.born)/1440)+P.age0:0,g=P.look&&P.look.g==='k',H=g?'Hon':'Han',h=g?'hon':'han',sig=g?'henne':'honom';
+ const lst=x=>x.length<2?x.join(''):x.slice(0,-1).join(', ')+' och '+x[x.length-1];const C=CAREERS[P.career]||CAREERS.kontor;const P1=[],P2=[],P3=[],P4=[],P5=[];
+ const BGT={fattig:'en fattig familj',arbetar:'en arbetarfamilj',medel:'en medelklassfamilj',valb:'en välbärgad familj',rik:'en rik familj'};P1.push(`${nm} växte upp i ${BGT[P.bg]||'en vanlig familj'} och levde i ${a} år${P.gen>1?' – generation '+P.gen+' i släkten':''}.`);
+ P1.push(`${H} var ${P.traits.slice(0,2).map(t=>t.toLowerCase()).join(' och ')}${P.traits.length>2?', och livet gjorde '+sig+' '+P.traits.slice(2).map(t=>t.toLowerCase()).join(' och '):''}.`);
+ if(P.talS&&P.talent&&TAL[P.talent])P1.push(`Tidigt visade det sig att ${h} hade ${TAL[P.talent].n}${P.talW?' – och vann till slut '+TAL[P.talent].c:''}.`);
+ const lv=Math.min(4,Math.floor((lvl(P.xp[C.sk[0]])+lvl(P.xp[C.sk[1]]))/3));
+ P2.push(P.retired?`Yrkeslivet ägnades åt ${C.n.toLowerCase()}, och ${h} gick i pension som ${C.t[lv].toLowerCase()}.`:`Yrkeslivet slutade som ${C.t[lv].toLowerCase()} inom ${C.n.toLowerCase()}.`);
+ if(P.vsO)P2.push(`Mitt i livet vågade ${h} byta bana helt.`);
+ if(P.abroadC)P2.push(`En period bodde ${h} i ${P.abroadC}${P.abroad&&P.abroad.perm?' – och stannade där för gott':''}.`);
+ if(P.rec)P2.push(P.rec>1?`Livet tog flera mörka vändningar: ${P.rec} domar och tid bakom galler.`:`En gång hamnade ${h} på fel sida om lagen och fick sitta i fängelse.`);
+ const sp=Object.keys(P.spec||{}).filter(k=>SPECTXT[k]).map(k=>SPECTXT[k]);if(sp.length)P2.push(`Det mest otroliga: ${h} ${lst(sp)}.`);
+ if(P.sm&&P.sm.f>=300)P2.push(`På nätet var ${h} ${smRank(P.sm.f).toLowerCase()} med ${P.sm.f.toLocaleString('sv-SE')} följare.`);
+ const ad=P.kids.filter(k=>k.adopt).length,gk=P.kids.reduce((x,k)=>x+(k.gk||[]).length,0),wed=P.kids.filter(k=>k.wed).length;
+ if(P.partner)P3.push(`${H} ${P.married?'var gift':'levde'} med ${P.partner}${P.kids.length?' och fick '+P.kids.length+' barn: '+lst(P.kids.map(k=>k.name)):''}${ad?(ad>1?`, varav ${ad} adopterade`:', varav ett adopterat'):''}.`);else if(P.kids.length)P3.push(`${H} fick ${P.kids.length} barn: ${lst(P.kids.map(k=>k.name))}.`);else P3.push(`${H} fick aldrig några barn, men ${(P.friends||[]).length?'hade vänner som '+lst(P.friends.slice(0,3).map(f=>f.n)):'levde ett självständigt liv'}.`);
+ if(P.ex&&!P.partner)P3.push(`Kärleken till ${P.ex.n} tog slut, och ${h} fick börja om.`);
+ if(wed)P3.push(wed>1?`${H} fick se ${wed} av sina barn gifta sig.`:`${H} fick vara med när ett av barnen gifte sig.`);
+ if(gk)P3.push(`${H} hann bli ${g?'mormor eller farmor':'morfar eller farfar'} till ${gk} barnbarn.`);
+ const hm=HOMES[P.home]?HOMES[P.home].n.toLowerCase():'lägenhet';P4.push(`Hemmet blev till slut ${P.home===0?'en etta':P.home===1?'en tvåa':'ett '+hm}${P.stuga?', med en röd sommarstuga vid sjön':''}${P.car>0&&CARS[P.car]?' och en '+CARS[P.car].n.toLowerCase()+' på uppfarten':''}.`);
+ if(P.pk&&PETS[P.pk])P4.push(`${PETS[P.pk].def} ${P.pet} var en trogen följeslagare.`);
+ const tr=[...new Set((P.souv||[]).map(x=>x.n))];if(tr.includes('Jorden runt med segelbåt'))P4.push(`Ett helt år seglade ${h} jorden runt.`);const tr2=tr.filter(x=>x!=='Jorden runt med segelbåt');if(tr2.length)P4.push(`${H} reste till ${lst(tr2.slice(0,4))}.`);
+ if(P.asp)P5.push(P.aspDone?`Livsmålet – ${ASP[P.asp].n.toLowerCase()} – uppfylldes.`:`Livsmålet – ${ASP[P.asp].n.toLowerCase()} – hann aldrig riktigt uppfyllas.`);
+ const best=(P.mems||[]).slice().sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)).slice(0,3);if(best.length)P5.push(`De starkaste minnena: ${best.map(x=>x.s+' ('+x.a+' år)').join('; ')}.`);
+ return[P1,P2,P3,P4,P5].filter(x=>x.length).map(x=>x.join(' ')).join('\n\n')}
 /* ===== släkt ===== */
 const OLDK=['Birgitta','Eva','Karin','Margareta','Anna','Kerstin','Ingrid','Lena'],OLDM=['Lars','Per','Mats','Anders','Hans','Bengt','Göran','Ulf'];
 function initFam(ex){if(S.fam)return;if(ex&&ex.fam){S.fam=ex.fam;return}
@@ -3811,7 +3825,8 @@ function showCreate(){
 function showDeath(){
  const why=S.cause==='age'?`${esc(S.name)} somnade in vid ${age()} års ålder efter ett långt liv.`:`${esc(S.name)} dog vid ${age()} års ålder när hunger eller törst fick gå på noll för länge.`;
  const kids=S.kids.filter(k=>Math.floor((S.t-k.born)/1440)>=0);
- modal(`<img class="endimg" src="img/slut.webp" alt="" onerror="this.remove()"><h2>${esc(S.name)} är borta</h2><p>${why}</p><div style="background:var(--track);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px"><b>Livsberättelse</b><br>${esc(lifeStory(S))}</div>${S.hist&&S.hist.m.length>=2?`<div style="margin:4px 0 8px"><p class="sec">Humör genom livet</p>${lgChart({n:S.hist.m.length,a0:S.hist.a0,lo:0,hi:100,h:90,ticks:[0,50,100],fmt:v=>v,series:[{v:S.hist.m,c:'#e0a33a',area:1}],marks:(S.mems||[]).filter(m=>Math.abs(m.v)>=6).map(m=>({a:m.a,v:m.v})),label:'Humör genom livet'})}</div>`:''}${kids.length?`<p>Barnen kan ta över hemmet, ärva pengarna, halva förälderns kunskaper och det de lärt sig under uppväxten.${(()=>{const k=hlFor(S);return k?` ${esc(S.name)} lämnar efter sig en ${HL[k].n} som arvegods.`:''})()} Testamente: ${{arvinge:'allt till arvingen',lika:'lika delar',valgorenhet:'halva till välgörenhet'}[S.will||'arvinge']}.</p>`:''}<div class="row">${kids.map((k,i)=>`<button class="primary" data-k="${i}">Fortsätt som ${esc(k.name)}</button>`).join('')}<button id="again">Starta ett nytt liv</button></div>`);
+ modal(`<img class="endimg" src="img/slut.webp" alt="" onerror="this.remove()"><h2>${esc(S.name)} är borta</h2><p>${why}</p><div style="background:var(--track);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px;white-space:pre-line;max-height:46vh;overflow:auto"><b>Livsberättelse</b>
+${esc(lifeStory(S))}</div>${S.hist&&S.hist.m.length>=2?`<div style="margin:4px 0 8px"><p class="sec">Humör genom livet</p>${lgChart({n:S.hist.m.length,a0:S.hist.a0,lo:0,hi:100,h:90,ticks:[0,50,100],fmt:v=>v,series:[{v:S.hist.m,c:'#e0a33a',area:1}],marks:(S.mems||[]).filter(m=>Math.abs(m.v)>=6).map(m=>({a:m.a,v:m.v})),label:'Humör genom livet'})}</div>`:''}${kids.length?`<p>Barnen kan ta över hemmet, ärva pengarna, halva förälderns kunskaper och det de lärt sig under uppväxten.${(()=>{const k=hlFor(S);return k?` ${esc(S.name)} lämnar efter sig en ${HL[k].n} som arvegods.`:''})()} Testamente: ${{arvinge:'allt till arvingen',lika:'lika delar',valgorenhet:'halva till välgörenhet'}[S.will||'arvinge']}.</p>`:''}<div class="row">${kids.map((k,i)=>`<button class="primary" data-k="${i}">Fortsätt som ${esc(k.name)}</button>`).join('')}<button id="again">Starta ett nytt liv</button></div>`);
  $('#again').onclick=()=>{closeModal();showCreate()};
  document.querySelectorAll('#mbox [data-k]').forEach(b=>b.onclick=()=>{const k=kids[+b.dataset.k];closeModal();inherit(k)})}
 function showAway(prevT,mins){
@@ -3967,7 +3982,7 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
   h+=`<p class="sec">Önskningar just nu</p><div class="wl">${S.wishes.length?S.wishes.map(w=>`<span class="chip">${esc(w.t)} · +${w.lp}</span>`).join(''):'<span class="sub" style="font-size:14px">Inga just nu</span>'}</div>`;
   h+=`<p class="sec">Förmåner att köpa med lyckopoäng</p><div id="perks">${Object.entries(PERKS).map(([k,x])=>{const o=S.perks[k];return`<button data-pk="${k}" class="${o?'owned':''}"${o||S.lp<x.p||S.dead?' disabled':''}><b>${x.n}${o?' · köpt':' · '+x.p}</b><span>${x.d}</span></button>`}).join('')}</div>`;
   {const ar=Object.keys(ARC()).map(k=>[k,arcHint(k)]).filter(x=>x[1]);if(ar.length)h+=`<p class="sec">Berättelser som pågår</p>`+ar.map(([k,t])=>`<div class="trait"><b>${ARCN[k]}</b>${esc(t)}</div>`).join('')}
-  if(S.tree.length)h+=`<p class="sec">Släktträdet</p>`+S.tree.map(t=>`<div class="trait"><b>Gen ${t.g}</b>${esc(t.n)}, ${t.a} år · ${esc(t.j)}${t.asp?' · '+t.asp+(t.ok?' ✓':''):''}${t.k?' · '+t.k+' barn':''}${t.story?`<details style="margin-top:4px"><summary style="cursor:pointer;font-size:14px;color:var(--teal);font-weight:700">Läs livsberättelsen</summary><p style="font-size:14px;margin:6px 0">${esc(t.story)}</p></details>`:''}</div>`).join('');
+  if(S.tree.length)h+=`<p class="sec">Släktträdet</p>`+S.tree.map(t=>`<div class="trait"><b>Gen ${t.g}</b>${esc(t.n)}, ${t.a} år · ${esc(t.j)}${t.asp?' · '+t.asp+(t.ok?' ✓':''):''}${t.k?' · '+t.k+' barn':''}${t.story?`<details style="margin-top:4px"><summary style="cursor:pointer;font-size:14px;color:var(--teal);font-weight:700">Läs livsberättelsen</summary><p style="font-size:14px;margin:6px 0;white-space:pre-line">${esc(t.story)}</p></details>`:''}</div>`).join('');
   $('#goals').innerHTML=h}}
  {const tk=JSON.stringify([S.car,S.lic,S.lessons,S.stuga,S.act&&S.act.id,S.car,S.trip,Math.floor(S.money/500),S.souv.length,!!S.partner,homeKids().length,S.dead,render.tw]);
  if(tk!==render.tk){render.tk=tk;const C=CARS[S.car],N=CARS[S.car+1];
