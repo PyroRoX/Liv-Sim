@@ -3595,7 +3595,7 @@ function jailFor(mo,fine){S.jail={until:S.t+Math.round(mo*120)};S.rec=(S.rec||0)
 function stopAct(early){if(!S.act)return;actDone(S.act.id,early);if(early&&S.act&&S.act.id==='salon'&&S.salon){S.money+=S.salon.cost;S.salon=null}
  const id=S.act.id;
  if(id==='work'&&!early&&S.career==='brott'&&!S.events.some(e=>e.id==='gripen')){const risk=Math.max(.04,.08+.03*CT()+.02*Math.min(3,S.rec||0)-.01*lvl(S.xp.intellekt));if(Math.random()<risk)arrest(CT())}
-  if(id==='work'&&!early){S.shifts++;if(S.friends.length<8&&Math.random()<.12){const f=newFriend('kollega');if(f)log(`${S.name} lärde känna kollegan ${f.n}.`)}}
+  if(id==='work'&&!early){S.shifts++;{const c=CAREERS[S.career].sk;gain(c[0],10);gain(c[1],10)}if(S.friends.length<8&&Math.random()<.12){const f=newFriend('kollega');if(f)log(`${S.name} lärde känna kollegan ${f.n}.`)}}
  if(id==='trip'&&early){log(`${S.name} kom hem tidigt från semestern.`);S.trip=null;S.tripW=null}
  if(id==='work'&&!early)react('good',[['+'+Math.round(S.pay).toLocaleString('sv-SE')+' kr',true]],{money:true});
  if(id==='work')log(early?`Gick hem tidigt från jobbet (+${Math.round(S.pay)} kr).`:`Jobbade ett pass som ${job().toLowerCase()} och tjänade ${Math.round(S.pay)} kr.`);
