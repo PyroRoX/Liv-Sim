@@ -2543,8 +2543,8 @@ function renderMap(){const P=hoodPeople(),key=JSON.stringify([hour()>=9&&hour()<
 const paCan=()=>!!S.partner&&paAwake()&&S.pa.id!=='jail';
 function visitStart(id,fika,inv){const P=hoodPeople(),p=P.find(q=>q.id===id);if(!p||S.dead||(fika?!isOpen('cafe'):!visitOK()||p.gone))return false;
  const tr=fika?(S.car>0?0:30):visitTravel(p);if(S.money<tr)return false;const pa=paCan()&&render.mpa!==false?1:0,wp=pa?` och ${S.partner}`:'';
- if(fika){S.vis={id:p.id,k:p.k,n:p.n,fika:1,pa};if(start('cafe',false)===false){S.vis=null;return false}S.money-=tr;log(`${S.name}${pa?', '+S.partner:''} och ${p.n} tog ${S.car>0?'bilen':'bussen'} in till stan för att fika.`);return true}
- S.vis={id:p.id,k:p.k,n:p.n,pa,inv:inv?1:0};if(start('visit',false)===false){S.vis=null;return false}S.act.left=p.dur;S.money-=tr;
+ if(fika){S.vis={id:p.id,k:p.k,n:p.n,fika:1,pa};if(start('cafe',false)===false){S.vis=null;return false}if(pa){S.pa.id='trip';S.pa.left=1}S.money-=tr;log(`${S.name}${pa?', '+S.partner:''} och ${p.n} tog ${S.car>0?'bilen':'bussen'} in till stan för att fika.`);return true}
+ S.vis={id:p.id,k:p.k,n:p.n,pa,inv:inv?1:0};if(start('visit',false)===false){S.vis=null;return false}if(pa){S.pa.id='trip';S.pa.left=1}S.act.left=p.dur;S.money-=tr;
  log(`${S.name}${wp} ${p.k==='nb'||p.walk?(pa?'gick':'gick över'):'åkte'} till ${p.k==='par'?(S.fam.parents.filter(q=>q.alive).length>1?'föräldrarna':p.sub.toLowerCase()):p.n} för att hälsa på.`);return true}
 function visitDone(id,early){const V=S.vis;if(!V)return;if(id!=='visit'&&!(id==='cafe'&&V.fika))return;S.vis=null;if(early)return;const w=V.pa&&S.partner?` och ${S.partner}`:'';
  if(V.pa&&S.partner){paTog();paLove(3);if(S.pa)S.pa.mood=clamp(S.pa.mood+5);addM('Ute tillsammans',4,480);const f=S.friends.find(x=>x.n===V.n);if(f&&!V.fika)friendGain(f,3);if(V.k==='nb')nbGain(V.n,3)}
@@ -2635,6 +2635,78 @@ function visitRoom(){const V=S.vis,H=visitHost(V);if(!H)return'';const R=seedR(V
  const px=[300,350],L=H.hosts;h+=L.map((q,i)=>q[0]?`<g transform="translate(${px[i]||300} 216)">${figure(q[0],q[1])}</g>`:'').join('');
  if(V.pa&&S.partner&&S.plook)h+=`<g transform="translate(118 216)">${figure(S.plook,age())}</g>`;
  return h}
+
+/* ---- små händelser under besök ---- */
+function visRel(V,v){if(V.k==='nb')nbGain(V.n,v);else if(V.k==='par'&&S.fam){for(const P of S.fam.parents)if(P.alive)P.rel=Math.min(100,P.rel+v)}else if(V.k==='kid'){const k=S.kids.find(x=>x.name===V.n);if(k)k.att=clamp((k.att??50)+v)}else{const f=S.friends.find(x=>x.n===V.n);if(f)friendGain(f,v)}}
+const VMOM={
+ mormor:[
+  {ch:'Fotoalbum',t:'{h} plockar fram fotoalbumen från sextiotalet. Vilka frisyrer!',f:V=>{visRel(V,4);S.needs.fun=clamp(S.needs.fun+6);addM('Gamla minnen',4,480)},i:'heart'},
+  {ch:'Sju sorters kakor',t:'{h} bjuder på sju sorters kakor. Det går inte att tacka nej.',f:V=>{S.needs.hunger=clamp(S.needs.hunger+25);addM('Mätt på kakor',3,360)},i:'star'},
+  {ch:'Virkning',t:'{h} lär {n} att virka en grytlapp. Den blir sned men fin.',f:V=>{gain('kreativitet',20);visRel(V,3)},i:'spark'},
+  {ch:'Bong!',t:'Golvuret slår tolv slag och {n} hoppar högt av skrället.',f:V=>{S.needs.fun=clamp(S.needs.fun+4)},i:'star',k:'meh'},
+  {c:H=>H.st>=2,ch:'Hjälpte till',t:'{h} ber {n} om hjälp att läsa den lilla texten på medicinburken.',f:V=>{visRel(V,6);repAdd('hjalp',3);addM('Gjorde gott',4,720)},i:'heart'}],
+ familj:[
+  {ch:'En teckning!',t:'Barnen ritar en teckning till {n}. Den föreställer visst en drake.',f:V=>{visRel(V,3);addM('Fick en teckning',5,720)},i:'heart'},
+  {c:H=>H.st===0,ch:'Bebismys',t:'Bebisen somnar i {n}s famn. Ingen vågar röra sig.',f:V=>{visRel(V,5);S.needs.social=clamp(S.needs.social+10);addM('Bebismys',6,480)},i:'heart'},
+  {ch:'Aj, lego!',t:'{n} trampar på en legobit i strumplästen. Aj!',f:V=>{addM('Legofot',-3,120)},i:'star',k:'meh'},
+  {ch:'Middag för alla',t:'{n} hjälper {h} att laga middag åt hela familjen.',f:V=>{gain('matlagning',20);S.needs.hunger=clamp(S.needs.hunger+30);visRel(V,3)},i:'star'}],
+ student:[
+  {ch:'Tv-spelsrace',t:'{h} utmanar {n} på ett race i tv-spelet. Det blir revansch på revansch.',f:V=>{S.needs.fun=clamp(S.needs.fun+15);visRel(V,3)},i:'star'},
+  {c:H=>H.st<2,ch:'Brandlarmet!',t:'Brandlarmet tjuter när {h} försöker värma pizza i brödrosten.',f:V=>{S.needs.fun=clamp(S.needs.fun+6);addM('Pizzakaos',2,240)},i:'star',k:'meh'},
+  {ch:'Tentaplugg',t:'{h} ber om tips inför en tenta. {n} förklarar så gott det går.',f:V=>{gain('intellekt',15);visRel(V,4)},i:'spark'},
+  {c:H=>H.st>=2,ch:'Nytt jobb',t:'{h} visar stolt upp sitt nya passerkort från jobbet.',f:V=>{visRel(V,3);addM('Glad för grannens skull',3,480)},i:'heart'}],
+ ordning:[
+  {ch:'Budgetmöte',t:'{h} går igenom föreningens budget rad för rad och vill höra vad {n} tycker.',f:V=>{gain('intellekt',15);S.needs.fun=clamp(S.needs.fun-4)},i:'coin',k:'meh'},
+  {ch:'Valberedningen',t:'{h} undrar om {n} vill sitta i valberedningen. Kanske nästa år.',f:V=>{visRel(V,3)},i:'star'},
+  {ch:'Svanservetter',t:'Kaffet serveras på slaget tre, med servetter vikta som svanar.',f:V=>{S.needs.fun=clamp(S.needs.fun+4);visRel(V,2)},i:'star'}],
+ atelje:[
+  {ch:'Ett penseldrag',t:'{h} låter {n} göra ett eget penseldrag på en tavla.',f:V=>{gain('kreativitet',25);visRel(V,3)},i:'spark'},
+  {ch:'Färg på tröjan',t:'{n} får blå färg på tröjan. {h} säger att den är konst nu.',f:V=>{S.needs.fun=clamp(S.needs.fun+6)},i:'star',k:'meh'},
+  {c:H=>H.st>=2,ch:'I tidningen',t:'{h} visar en recension av utställningen i lokaltidningen.',f:V=>{visRel(V,3);addM('Inspirerad',4,480)},i:'spark'}],
+ barndom:[
+  {ch:'Skolfoton',t:'{h} plockar fram {n}s gamla skolfoton. Så pinsamt!',f:V=>{S.needs.fun=clamp(S.needs.fun+6);addM('Nostalgi',5,720)},i:'heart'},
+  {ch:'Matlådor',t:'{h} packar matlådor som räcker i minst tre dagar.',f:V=>{S.needs.hunger=clamp(S.needs.hunger+20);visRel(V,3)},i:'heart'},
+  {c:()=>!S.kids.length,ch:'Barnbarn?',t:'{h} frågar lite för ofta när det blir barnbarn.',f:V=>{addM('Tjat om barnbarn',-2,480)},i:'star',k:'meh'},
+  {ch:'Den nya grillen',t:'{h} vill absolut visa den nya grillen. Det tar en halvtimme.',f:V=>{visRel(V,4)},i:'star'}],
+ forsta:[
+  {ch:'Möbelbygge',t:'{n} hjälper {h} att skruva ihop en bokhylla. Tre skruvar blir över.',f:V=>{gain('styrka',15);visRel(V,5)},i:'spark'},
+  {ch:'Nudlar igen',t:'{h} bjuder på nudlar. Det är det enda som finns i kylen.',f:V=>{S.needs.hunger=clamp(S.needs.hunger+15)},i:'star',k:'meh'},
+  {c:()=>S.money>=150,ch:'Inflyttningspresent',t:'{n} ger {h} en krukväxt till det nya hemmet.',f:V=>{S.money-=150;visRel(V,8);addM('Gav en present',4,720)},i:'heart'}],
+ bok:[
+  {ch:'Boktips',t:'{h} lånar ut sin favoritbok och vill höra vad {n} tycker.',f:V=>{gain('intellekt',20);visRel(V,3)},i:'spark'},
+  {ch:'Deckardebatt',t:'Ni hamnar i en lång diskussion om vem som egentligen var mördaren.',f:V=>{S.needs.fun=clamp(S.needs.fun+10);visRel(V,4)},i:'star'}],
+ sport:[
+  {ch:'Träningspass',t:'{h} vill visa sitt nya träningspass mitt i vardagsrummet.',f:V=>{gain('styrka',20);S.needs.energy=clamp(S.needs.energy-10)},i:'spark'},
+  {ch:'Matchen!',t:'Ni tittar på matchen och skriker åt domaren på tv.',f:V=>{S.needs.fun=clamp(S.needs.fun+15);visRel(V,3)},i:'star'}],
+ musik:[
+  {ch:'Ny låt',t:'{h} spelar en helt ny låt för {n}. Den sätter sig direkt.',f:V=>{gain('musik',15);S.needs.fun=clamp(S.needs.fun+8)},i:'spark'},
+  {ch:'Jam!',t:'Ni jammar tillsammans tills grannen knackar i väggen.',f:V=>{gain('musik',20);visRel(V,4);addM('Jammade',5,480)},i:'star'}],
+ modern:[
+  {ch:'Kaffemaskinen',t:'{h} visar stolt sin nya kaffemaskin. Den gör sju sorters kaffe.',f:V=>{S.needs.fun=clamp(S.needs.fun+5);S.needs.energy=clamp(S.needs.energy+8)},i:'star'},
+  {c:()=>S.money>=100,ch:'Hemkörd mat',t:'Ni beställer hem mat och pratar i timmar.',f:V=>{S.money-=100;S.needs.hunger=clamp(S.needs.hunger+35);visRel(V,4)},i:'heart'}],
+ any:[
+  {ch:'Skrattattack',t:'{n} och {h} skrattar så de gråter åt en gammal historia.',f:V=>{visRel(V,5);addM('Skrattattack',6,360)},i:'heart'},
+  {c:H=>!['forsta','student','ordning'].includes(H.sty),ch:'Kattkel',t:'Katten hoppar upp i {n}s knä och vägrar flytta på sig.',f:V=>{S.needs.fun=clamp(S.needs.fun+8);addM('Kattkel',4,360)},i:'heart'},
+  {ch:'Förtroende',t:'{h} berättar något som ingen annan vet. {n} lovar att inte säga något.',f:V=>{visRel(V,7)},i:'heart'}],
+ pa:[
+  {ch:'Internskämt',t:'{p} och {h} hittar på ett internskämt som ingen annan förstår.',f:V=>{paLove(1);visRel(V,3)},i:'star'},
+  {ch:'Hur ni träffades',t:'{p} berättar för {h} om hur ni träffades. {n} rodnar.',f:V=>{paLove(3);addM('Kär',4,480)},i:'heart'}],
+ best:[
+  {ch:'Fotot på kylen',t:'{h} har satt upp ett foto på er två på kylskåpet.',f:V=>{addM('Bästa vänner',6,720);visRel(V,2)},i:'heart'}],
+ fika:[
+  {ch:'Nybakat',t:'Kanelbullarna är nybakade. {h} tar två, och sedan en till.',f:V=>{S.needs.hunger=clamp(S.needs.hunger+12);S.needs.fun=clamp(S.needs.fun+5)},i:'star'},
+  {ch:'Gammal klasskompis',t:'Vid bordet bredvid sitter en gammal klasskompis. Det blir mycket "minns du…".',f:V=>{S.needs.social=clamp(S.needs.social+12);addM('Gamla minnen',4,480)},i:'heart'},
+  {ch:'Livets stora frågor',t:'Fikat drar ut på tiden. {n} och {h} löser alla livets stora frågor.',f:V=>{visRel(V,5)},i:'heart'}]};
+function visHostName(V){if(V.k==='par'&&S.fam){const P=S.fam.parents.filter(p=>p.alive);const p=pick1(P);return p?p.role.toLowerCase():'föräldrarna'}return V.n}
+function visitTick(){const V=S.vis;if(!V||!S.act)return;if(!(S.act.id==='visit'||(S.act.id==='cafe'&&V.fika)))return;
+ V.m??=0;V.mt??=S.t-20;if(V.m>=2||S.t-V.mt<35||S.act.left<5||Math.random()>.05)return;
+ const H=V.fika?{sty:'fika',st:0,rel:(S.friends.find(x=>x.n===V.n)||{}).rel||0}:visitHost(V);if(!H)return;
+ let pool=[...(VMOM[V.fika?'fika':H.sty]||VMOM.modern),...(VMOM[V.fika?'fika':H.sty]||VMOM.modern),...VMOM.any];if(V.pa&&S.partner)pool.push(...VMOM.pa);if(H.rel>=85&&!V.fika)pool.push(...VMOM.best);
+ pool=pool.filter(m=>(!m.c||m.c(H))&&!(V.seen||[]).includes(m.ch));if(!pool.length)return;
+ const m=pick1(pool);V.m++;V.mt=S.t;(V.seen=V.seen||[]).push(m.ch);
+ const txt=m.t.replace(/\{n\}/g,S.name).replace(/\{h\}/g,visHostName(V)).replace(/\{p\}/g,S.partner||'');
+ m.f(V);const t2=txt.charAt(0).toUpperCase()+txt.slice(1);log(t2);
+ if(!bulk){react(m.k||'good',[[m.ch,m.k!=='meh']],{icon:m.i});if(!lastRes||lastRes.until<Date.now())lastRes={title:m.ch,t:t2,ch:[],good:m.k!=='meh',bad:false,auto:false,key:Math.random(),img:null,plain:1,until:Date.now()+9000}}}
 
 /* ===== inredning ===== */
 const ITEMS={bed:{n:'Säng',b:[12,118],t:'f'},kitchen:{n:'Kök',b:[222,302],t:'f'},desk:{n:'Skrivbord',b:[312,368],t:'f'},sofa:{n:'Soffa och TV',b:[386,478],t:'f'},plant:{n:'Krukväxt',b:[372,392],t:'f',need:()=>S.furn.decor>0},rug:{n:'Matta',b:[180,320],t:'r',need:()=>S.furn.decor>1},books:{n:'Bokhylla',b:[30,108],t:'w',need:()=>S.furn.books>0},art:{n:'Tavla',b:[292,332],t:'w',need:()=>S.furn.decor>1},xbed:{n:'Gästsäng',b:[490,552],t:'f',need:()=>S.home>=1}};
@@ -3855,6 +3927,7 @@ function step(){
   if(a.xp)for(const k in a.xp)gain(k,.35*a.xp[k]*tr('xp',k)*moodMult()*fmult(S.act.id,'xp',k)*((k==='musik'&&hlHas('gitarr'))||(k==='styrka'&&hlHas('medalj'))||(k==='matlagning'&&hlHas('receptbok'))?1.2:1));
   if(a.work){const p=(2.6+.13*carLv())*moodMult()*S.payMult*ecoPay()*(hlHas('klocka')?1.03:1)*(S.career==='brott'?1.7:1)*(S.traits.includes('Girig')?1.05:1)*(S.traits.includes('Ambitiös')?1.05:1)*(S.traits.includes('Lat')?.95:1)*(S.dressOK?1.05:1)*(S.otm||1);S.money+=p;S.pay+=p;S.stats.earned+=p}
   S.act.left--;
+  if(S.vis)visitTick();
   if(S.act.left<=0||(a.full&&S.needs[a.full]>=99.5))stopAct(false);
  }
  const n=S.needs;
@@ -4132,7 +4205,7 @@ $('#stars').style.opacity=h<5||h>=21?1:0;
  if(id!=='game'){$('#tv').setAttribute('fill','#3b4a52');$('#tv2').setAttribute('fill','#3b4a52')}
  const c=(m-50)/8;$('#mouth').setAttribute('d',`M-5 -49Q0 ${-49+c} 5 -49`);
  $('#status').innerHTML=S.dead?'':a?(pk?`${esc(S.name)} ${esc(pk.startsWith('v:')?visWhere():PNAME[pk]||a.n.toLowerCase())} <small>· ${fmtDur(S.act.left)} kvar</small>`:`${esc(S.name)}: ${a.n.toLowerCase()} <small>· ${fmtDur(S.act.left)} kvar</small>`):`${esc(S.name)} ${S.auto?'funderar på vad som ska göras':'står och väntar'} <small>${S.auto?'':S.fw!==false?'· gör något själv om en stund':'· autopilot är av'}</small>`;
- {const parts=[];if(S.partner&&S.pa)parts.push(`${esc(S.partner)} ${PACT[S.pa.id]||''}`);for(const k of homeKids())parts.push(`${esc(k.name)} ${hour()>=21||hour()<7?(kStage(k)==='Tonåring'?KACT[k.ka?.id]||'':'sover'):KACT[k.ka?.id]||''}`);const t=parts.join(' · ');if(t!==render.hht){render.hht=t;$('#hh').textContent=t}}
+ {const parts=[];if(S.partner&&S.pa)parts.push(`${esc(S.partner)} ${S.vis&&S.vis.pa&&paTrip()?'är med på besöket':PACT[S.pa.id]||''}`);for(const k of homeKids())parts.push(`${esc(k.name)} ${hour()>=21||hour()<7?(kStage(k)==='Tonåring'?KACT[k.ka?.id]||'':'sover'):KACT[k.ka?.id]||''}`);const t=parts.join(' · ');if(t!==render.hht){render.hht=t;$('#hh').textContent=t}}
  const rf=lastRes&&Date.now()<lastRes.until?lastRes:null;const ek=(S.events.length?S.events.length+'|'+S.events[0].id+S.events[0].t+'|'+Math.floor(S.money/200):'')+'|'+(rf?rf.key:'');
  if(ek!==render.ek){render.ek=ek;const q=S.events[0],e=q&&EVM[q.id];$('#ev').innerHTML=(rf?`<div class="evc res ${rf.good?'good':rf.bad?'bad':''}">${rf.img?`<img class="evimg" src="img/ev-${rf.img}.webp" alt="" onerror="this.remove()">`:''}<b class="h">${rf.plain?esc(rf.title):`${rf.auto?'Bestämde själv':'Du valde'}: ${esc(rf.title.toLowerCase())}`}</b><p>${esc(rf.t)}</p>${rf.ch.length?`<div class="chips">${rf.ch.map(c=>`<span class="chip ${c[1]?'pos':'neg'}">${esc(c[0])}</span>`).join('')}</div>`:''}<button data-ok="1">Okej</button></div>`:'')+(e?`<div class="evc">${HIMG[q.id]?`<img class="evimg" src="img/ev-hol-${HIMG[q.id]}.webp" alt="" onerror="this.remove()">`:''}<b class="h">${q.ch?'Följd av ett tidigare val':'Ett val väntar'}${S.events.length>1?' · '+S.events.length+' st':''}</b><p>${esc(gtx(e.t(S,q.x),gOf(q.x)))}</p><div class="row">${(()=>{const R=e.o.map((o,i)=>optRange(e,i,q.x)),anyOk=R.some(r=>S.money+r[1]>=0),best=R.reduce((b,r,i)=>r[1]>R[b][1]?i:b,0);const OL=q.id==='gyval'?(()=>{const k=S.kids.find(k=>k.name===q.x);const sg=k?(k._sg||(k._sg=gymSug(k))):[];return e.o.map((o,i)=>i<3&&sg[i]?GYM[sg[i]].n:o.t)})():e.o.map(o=>o.t);return e.o.map((o,i)=>{const[lo,hi]=R[i],ok=S.money+hi>=0||(!anyOk&&i===best);const kr=v=>(-v).toLocaleString('sv-SE')+' kr';const lab=lo<=-50&&!/\d kr/.test(o.t)?(lo===hi?'−'+kr(lo):hi>=0?'kan kosta upp till '+kr(lo):'−'+kr(hi)+' till −'+kr(lo)):'';return`<button data-c="${i}"${i===0?' class="primary"':''}${ok?'':' disabled title="Du har inte råd"'}>${esc(OL[i])}${lab?`<span style="display:block;font-size:12px;font-weight:600;opacity:.8">${lab}</span>`:''}${ok?(!anyOk?'<span style="display:block;font-size:12px;font-weight:600">Blir skuld</span>':''):'<span style="display:block;font-size:12px;font-weight:600">Inte råd</span>'}</button>`}).join('')})()}</div></div>`:'')}
  {const gk=JSON.stringify([S.asp,S.aspStep,S.aspDone,Math.floor(S.lp/50),S.perks,S.wishes.map(w=>w.t),S.dead]);
