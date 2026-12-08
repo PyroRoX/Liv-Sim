@@ -888,7 +888,7 @@ const TIMG=new Set(['fjall','gotland','kopenhamn','paris','rom','thailand','newy
 const TRIPS=[{k:'segel',n:'Jorden runt med segelbåt',p:0,h:24,hide:1,pc:'Passadvindar, delfiner vid fören och stjärnhimlar utan slut.'},{k:'fjall',n:'Fjällen',p:2500,h:12,dom:1,pc:'Vi åkte skidor hela dagarna och drack varm choklad i stugan.'},{k:'gotland',n:'Gotland',p:3000,h:14,dom:1,pc:'Ringmuren i Visby, saffranspannkaka och långa cykelturer.'},{k:'kopenhamn',n:'Köpenhamn',p:4000,h:12,pc:'Tivoli, smørrebrød och en båttur i kanalerna.'},{k:'paris',n:'Paris',p:8000,h:18,pc:'Eiffeltornet i solnedgången och croissanter varje morgon.'},{k:'rom',n:'Rom',p:9000,h:18,pc:'Colosseum, glass vid Fontana di Trevi och alldeles för mycket pasta.'},{k:'thailand',n:'Thailand',p:15000,h:24,pc:'Vita stränder, varmt hav och kryddig mat på nattmarknaden.'},{k:'newyork',n:'New York',p:18000,h:24,pc:'Skyskrapor, Central Park och en musikal på Broadway.'}];
 const tripAll=()=>({p:!!S.partner,k:homeKids().map(k=>k.name)});
 const tripW=()=>S.trip?(S.tripW||tripAll()):null;
-const paTrip=()=>{if(S.act&&S.act.id==='stuga'&&S.partner)return true;const w=tripW();return!!(w&&w.p&&S.partner)};
+const paTrip=()=>{if(S.vis&&S.vis.pa&&S.act&&(S.act.id==='visit'||S.act.id==='cafe'))return true;if(S.act&&S.act.id==='stuga'&&S.partner)return true;const w=tripW();return!!(w&&w.p&&S.partner)};
 const kTrip=k=>{if(S.act&&S.act.id==='stuga')return true;const w=tripW();return!!(w&&w.k.includes(k.name))};
 const tripSel=()=>{const sel=render.tw||(render.tw={p:true,x:[]});return{p:sel.p&&!!S.partner,k:homeKids().map(k=>k.name).filter(n=>!sel.x.includes(n))}};
 const tripAlone=w=>homeKids().filter(k=>!w.k.includes(k.name)&&kAge(k)<12&&(w.p||!S.partner));
@@ -1239,6 +1239,10 @@ function kidBirthdays(){
   if(a>=18){k.out=true;log(`${k.name} fyllde 18 och flyttade hemifrån.`);addMem(`${k.name} flyttade hemifrån`,5);addM('Tomt i boet',-6,2880)}}}
 
 const EV=[
+ {id:'vinbj',c:S=>visitOK()&&!S.vis&&!S.dead&&!(S.act&&A[S.act.id]&&A[S.act.id].work)&&S.friends.some(f=>f.rel>=40),r:.3,cd:2880,x:S=>pick1(S.friends.filter(f=>f.rel>=40)).n,t:(S,x)=>`${x} ringer och undrar om ${S.name} vill komma över en stund${S.partner?' – '+S.partner+' är också välkommen':''}.`,d:2,o:[
+  {t:'Tacka ja och åka dit',f:(S,x)=>{if(!visitOK())return`Det hann bli för sent. ${x} lovar att fråga igen.`;const p=hoodPeople().find(q=>q.n===x&&(q.k==='f'||q.k==='best'||q.k==='nb'));if(!p||!visitStart(p.id,false,1))return`Det gick inte att ta sig dit just nu. ${x} förstod.`;return`${x} har satt på kaffe och väntar.${S.vis&&S.vis.pa?' '+S.partner+' följer med.':''}`}},
+  {t:'Bjuda hem dem hit i stället (60 kr)',f:(S,x)=>{if(start('host',false)===false)return'Det blev inget besök den här gången.';S.guest=x;return`${x} tar med sig bullar och kommer över.`}},
+  {t:'Tacka nej',f:(S,x)=>{const f=S.friends.find(q=>q.n===x);if(f)f.rel=Math.max(0,f.rel-3);return`${x} blev lite besviken men förstod.`}}]},
  {id:'promo',c:S=>S.shifts>=3&&S.payMult<2,t:S=>`Chefen erbjuder ${S.name} en befordran. Lönen höjs med 25 %, men ansvaret och stressen ökar.`,d:1,o:[
   {t:'Tacka ja',f:S=>{S.payMult*=1.25;if(Math.random()<.6)chain('burnout',2880+rnd(1440));addM('Stressad på nya tjänsten',-8,1440);return'Lönen höjdes med 25 %.'}},
   {t:'Tacka nej',f:S=>{addM('Lugn i själen',4,720);return'Livet fortsätter i lugn takt.'}}]},
@@ -2509,7 +2513,7 @@ function hoodSpots(P){const inner=P.filter(p=>!p.far),outer=P.filter(p=>p.far),o
  const ring=(L,rx,ry,a0)=>L.forEach((p,i)=>{const a=a0+i/L.length*Math.PI*2;out[p.id]=[Math.round(200+rx*Math.cos(a)),Math.round(150+ry*Math.sin(a))]});
  ring([{id:'home'},...inner],98,74,Math.PI/2);ring(outer,168,118,-Math.PI/2+(outer.length%2?0:Math.PI/outer.length));return out}
 function visitTravel(p){return p.k==='nb'||p.walk||S.car>0?0:30}
-function renderMap(){const P=hoodPeople(),key=JSON.stringify([hour()>=9&&hour()<21,P.map(p=>[p.id,Math.round(p.rel/5),p.gone]),render.msel,S.act&&S.act.id,S.dead,S.car>0,Math.floor(S.money/30),isOpen('cafe')]);if(key===render.mk)return;render.mk=key;
+function renderMap(){const P=hoodPeople(),key=JSON.stringify([hour()>=9&&hour()<21,P.map(p=>[p.id,Math.round(p.rel/5),p.gone]),render.msel,render.mpa,S.partner&&paCan(),S.act&&S.act.id,S.dead,S.car>0,Math.floor(S.money/30),isOpen('cafe')]);if(key===render.mk)return;render.mk=key;
  const pos=hoodSpots(P);let sel=render.msel||'town';if(sel!=='town'&&sel!=='home'&&!P.some(p=>p.id===sel))sel='town';
  const pin=(id,x,y,c,label,ext)=>`<g class="pin${id===sel?' sel':''}" data-mp="${esc(id)}" tabindex="0" role="button" aria-label="${esc(label)}"><circle cx="${x}" cy="${y}" r="17" fill="transparent"/><path d="M${x-11} ${y+1}l11-10 11 10v10h-22z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><rect x="${x-3}" y="${y+5}" width="6" height="6" fill="#fff" opacity=".85"/>${ext||''}<text x="${x}" y="${y+24}" text-anchor="middle" font-size="10" font-weight="700" font-family="Nunito" fill="#2b2118" paint-order="stroke" stroke="#eef4e6" stroke-width="3">${esc(label)}</text></g>`;
  let h=`<svg id="hoodmap" viewBox="0 0 400 300" role="img" aria-label="Karta över grannskapet"><rect width="400" height="300" fill="#cfe0c3"/>
@@ -2532,21 +2536,24 @@ function renderMap(){const P=hoodPeople(),key=JSON.stringify([hour()>=9&&hour()<
   const fr=p.k==='f'||p.k==='best',co=A.cafe.cost||0,fikaOK=fr&&isOpen('cafe');
   h+=`<div class="homebox" style="margin-top:12px;align-items:center">${p.look?`<svg viewBox="-24 -84 48 90" width="42" height="56" aria-hidden="true" style="flex:none">${figure(p.look,p.ag)}</svg>`:''}<div style="flex:1"><b>${esc(p.n)}</b><span>${esc(p.sub)}</span><div class="bar" style="height:6px;margin-top:4px" aria-label="Relation ${Math.round(p.rel)} av 100"><i style="width:${Math.round(p.rel)}%"></i></div>
    <span>${p.gone?'Packar flyttlådor':ok?`Hemma nu · besök ca ${fmtDur(p.dur)}${tr?' · buss '+tr+' kr':p.k==='nb'||p.walk?' · promenadavstånd':' · bil'}`:'Sover nu – besök mellan 09 och 21'}</span></div></div>
-   <div class="row" style="margin-top:8px">${onVis?'<button disabled>På besök nu</button>':`<button class="primary" data-mv="visit"${busy||p.gone||!ok||S.money<tr?' disabled':''}>Hälsa på</button>`}${fr?`<button data-mv="fika"${busy||!fikaOK||S.money<co+(S.car>0?0:30)?' disabled':''}>${fikaOK?'Fika i stan ihop':'Caféet är stängt'}</button>`:''}</div>`}
+   ${paCan()&&!onVis?`<button data-mpa="1" aria-pressed="${render.mpa!==false}" class="${render.mpa!==false?'on':''}" style="margin-top:8px;min-height:36px;padding:4px 12px;border-radius:99px">${render.mpa!==false?'✓ ':''}${esc(S.partner)} följer med</button>`:''}<div class="row" style="margin-top:8px">${onVis?'<button disabled>På besök nu</button>':`<button class="primary" data-mv="visit"${busy||p.gone||!ok||S.money<tr?' disabled':''}>Hälsa på</button>`}${fr?`<button data-mv="fika"${busy||!fikaOK||S.money<co+(S.car>0?0:30)?' disabled':''}>${fikaOK?'Fika i stan ihop':'Caféet är stängt'}</button>`:''}</div>`}
  const L=P.slice().sort((a,b)=>b.rel-a.rel);if(L.length)h+=`<p class="sec">Bor i grannskapet</p><div class="chips" style="margin:0">${L.map(p=>`<button data-mp="${esc(p.id)}" class="${p.id===sel?'on':''}" style="min-height:36px;padding:4px 12px;border-radius:99px">${esc(p.k==='par'?p.sub:p.n)}</button>`).join('')}</div>`;
  else h+=`<p class="sub" style="margin:10px 0 0;font-size:13px">Här dyker vänner och familj upp när ${esc(S.name)} lär känna fler.</p>`;
  $('#hmap').innerHTML=h}
-function visitStart(id,fika){const P=hoodPeople(),p=P.find(q=>q.id===id);if(!p||S.dead||(fika?!isOpen('cafe'):!visitOK()||p.gone))return;
- const tr=fika?(S.car>0?0:30):visitTravel(p);if(S.money<tr)return;
- if(fika){S.vis={id:p.id,k:p.k,n:p.n,fika:1};if(start('cafe',false)===false){S.vis=null;return}S.money-=tr;log(`${S.name} och ${p.n} tog ${S.car>0?'bilen':'bussen'} in till stan för att fika.`);return}
- S.vis={id:p.id,k:p.k,n:p.n};if(start('visit',false)===false){S.vis=null;return}S.act.left=p.dur;S.money-=tr;
- log(`${S.name} ${p.k==='nb'||p.walk?'gick över':'åkte'} till ${p.k==='par'?(S.fam.parents.filter(q=>q.alive).length>1?'föräldrarna':p.sub.toLowerCase()):p.n} för att hälsa på.`)}
-function visitDone(id,early){const V=S.vis;if(!V)return;if(id!=='visit'&&!(id==='cafe'&&V.fika))return;S.vis=null;if(early)return;
- if(V.fika){const f=S.friends.find(x=>x.n===V.n);if(f){friendGain(f,10);addM('Fika med '+f.n,6,480);log(`${S.name} och ${f.n} fikade på caféet och pratade i timmar.`)}return}
- if(V.k==='nb'){nbGain(V.n,12);addM('Trevlig visit',5,480);log(`${S.name} hälsade på grannen ${V.n} och fick en rundvisning i lägenheten.`)}
- else if(V.k==='par'&&S.fam){for(const P of S.fam.parents)if(P.alive)P.rel=Math.min(100,P.rel+18);addM('Hemma hos föräldrarna',7,720);log(`${S.name} hälsade på hemma hos föräldrarna och fick med sig matlådor.`);S.needs.hunger=clamp(S.needs.hunger+30)}
- else if(V.k==='kid'){const k=S.kids.find(x=>x.name===V.n);if(k){k.att=clamp((k.att??50)+12);addM('Besök hos '+k.name,6,720);log(`${S.name} hälsade på ${k.name} i den nya lägenheten.`)}}
- else{const f=S.friends.find(x=>x.n===V.n);if(f){friendGain(f,12);addM('Hos '+f.n,6,480);log(`${S.name} hälsade på ${f.n} hemma.`)}}}
+const paCan=()=>!!S.partner&&paAwake()&&S.pa.id!=='jail';
+function visitStart(id,fika,inv){const P=hoodPeople(),p=P.find(q=>q.id===id);if(!p||S.dead||(fika?!isOpen('cafe'):!visitOK()||p.gone))return false;
+ const tr=fika?(S.car>0?0:30):visitTravel(p);if(S.money<tr)return false;const pa=paCan()&&render.mpa!==false?1:0,wp=pa?` och ${S.partner}`:'';
+ if(fika){S.vis={id:p.id,k:p.k,n:p.n,fika:1,pa};if(start('cafe',false)===false){S.vis=null;return false}S.money-=tr;log(`${S.name}${pa?', '+S.partner:''} och ${p.n} tog ${S.car>0?'bilen':'bussen'} in till stan för att fika.`);return true}
+ S.vis={id:p.id,k:p.k,n:p.n,pa,inv:inv?1:0};if(start('visit',false)===false){S.vis=null;return false}S.act.left=p.dur;S.money-=tr;
+ log(`${S.name}${wp} ${p.k==='nb'||p.walk?(pa?'gick':'gick över'):'åkte'} till ${p.k==='par'?(S.fam.parents.filter(q=>q.alive).length>1?'föräldrarna':p.sub.toLowerCase()):p.n} för att hälsa på.`);return true}
+function visitDone(id,early){const V=S.vis;if(!V)return;if(id!=='visit'&&!(id==='cafe'&&V.fika))return;S.vis=null;if(early)return;const w=V.pa&&S.partner?` och ${S.partner}`:'';
+ if(V.pa&&S.partner){paTog();paLove(3);if(S.pa)S.pa.mood=clamp(S.pa.mood+5);addM('Ute tillsammans',4,480);const f=S.friends.find(x=>x.n===V.n);if(f&&!V.fika)friendGain(f,3);if(V.k==='nb')nbGain(V.n,3)}
+ if(V.inv){const f=S.friends.find(x=>x.n===V.n);if(f)friendGain(f,5);if(V.k==='nb')nbGain(V.n,5)}
+ if(V.fika){const f=S.friends.find(x=>x.n===V.n);if(f){friendGain(f,10);addM('Fika med '+f.n,6,480);log(`${S.name}${w?', '+S.partner:''} och ${f.n} fikade på caféet och pratade i timmar.`)}return}
+ if(V.k==='nb'){nbGain(V.n,12);addM('Trevlig visit',5,480);log(`${S.name}${w} hälsade på grannen ${V.n} och fick en rundvisning i lägenheten.`)}
+ else if(V.k==='par'&&S.fam){for(const P of S.fam.parents)if(P.alive)P.rel=Math.min(100,P.rel+18);addM('Hemma hos föräldrarna',7,720);log(`${S.name}${w} hälsade på hemma hos föräldrarna och fick med sig matlådor.`);S.needs.hunger=clamp(S.needs.hunger+30)}
+ else if(V.k==='kid'){const k=S.kids.find(x=>x.name===V.n);if(k){k.att=clamp((k.att??50)+12);addM('Besök hos '+k.name,6,720);log(`${S.name}${w} hälsade på ${k.name} i den nya lägenheten.`)}}
+ else{const f=S.friends.find(x=>x.n===V.n);if(f){friendGain(f,12);addM('Hos '+f.n,6,480);log(`${S.name}${w} hälsade på ${f.n} hemma.`)}}}
 
 /* ===== inredning ===== */
 const ITEMS={bed:{n:'Säng',b:[12,118],t:'f'},kitchen:{n:'Kök',b:[222,302],t:'f'},desk:{n:'Skrivbord',b:[312,368],t:'f'},sofa:{n:'Soffa och TV',b:[386,478],t:'f'},plant:{n:'Krukväxt',b:[372,392],t:'f',need:()=>S.furn.decor>0},rug:{n:'Matta',b:[180,320],t:'r',need:()=>S.furn.decor>1},books:{n:'Bokhylla',b:[30,108],t:'w',need:()=>S.furn.books>0},art:{n:'Tavla',b:[292,332],t:'w',need:()=>S.furn.decor>1},xbed:{n:'Gästsäng',b:[490,552],t:'f',need:()=>S.home>=1}};
@@ -4178,7 +4185,7 @@ const TIPS={
  djur:['Husdjur','Nu finns även undulat, marsvin och häst. Hästen bor i ett stall och ridturer ger styrka – och kanske en hopptävling.'],
  installningar:['Val och händelser','Under ”Val och händelser” styr du hur ofta frågor dyker upp och om figuren får fatta små beslut själv efter sin personlighet. Viktiga frågor kommer alltid till dig.'],
  trofeer:['Hemliga troféer','Kategorierna Legendariska ögonblick och Talanger är dolda tills du hittar dem. De kommer från extremt ovanliga händelser och gömda talanger.'],
- karta:['Kartan','Staden ligger i mitten och runt omkring bor grannar, vänner och familj. Tryck på ett hus för att hälsa på eller bjuda en vän på fika i stan. Besök går mellan 09 och 21 och stärker relationen.'],
+ karta:['Kartan','Staden ligger i mitten och runt omkring bor grannar, vänner och familj. Tryck på ett hus för att hälsa på eller bjuda en vän på fika i stan. Besök går mellan 09 och 21 och stärker relationen. Är din partner hemma kan hen följa med, och ibland ringer vännerna själva och bjuder hem dig.'],
  stan:['Stan','Jobben har nu egna arbetsplatser, och det finns fem nya yrken plus en riskabel brottslig bana. Byt jobb under Styrning.']};
 const tipSeen=(()=>{try{return JSON.parse(localStorage.getItem('livssim-tips')||'{}')}catch(e){return{}}})();
 function showTip(k){if(!TIPS[k]||tipSeen[k])return;const card=document.getElementById('app-'+k);if(!card||card.querySelector('.tipbox'))return;const [t,d]=TIPS[k];const el=document.createElement('div');el.className='tipbox';el.innerHTML=`<b>Nytt: ${t}</b><span>${d}</span><button>Uppfattat</button>`;let h=card.querySelector('h2');while(h&&h.parentElement!==card)h=h.parentElement;card.insertBefore(el,h?h.nextSibling:card.firstChild);el.querySelector('button').onclick=()=>{tipSeen[k]=1;try{localStorage.setItem('livssim-tips',JSON.stringify(tipSeen))}catch(e){}el.remove()}}
@@ -4313,6 +4320,7 @@ $('#city').addEventListener('click',e=>{const pin=e.target.closest('[data-cp]');
 $('#city').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-cp]')){e.preventDefault();e.target.closest('[data-cp]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('#hmap').addEventListener('click',e=>{const pin=e.target.closest('[data-mp]');if(pin){sfx('tap');render.msel=pin.dataset.mp;render.mk=null;render();return}const b=e.target.closest('button');if(!b||!S)return;
  if(b.dataset.mgo){setApp(b.dataset.mgo);return}
+ if(b.dataset.mpa){render.mpa=render.mpa===false;render.mk=null;render();return}
  if(b.dataset.mv&&render.msel){visitStart(render.msel,b.dataset.mv==='fika');render.mk=null;setApp(null);save();render()}});
 $('#hmap').addEventListener('keydown',e=>{const g=e.target.closest('g[data-mp]');if((e.key==='Enter'||e.key===' ')&&g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('#travel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S||S.dead)return;if(b.dataset.lesson){start('korskola')}else if(b.dataset.drive){start('drive')}else if(b.dataset.stuga1){if(S.money<90000||S.stuga)return;S.money-=90000;S.stuga=1;log(`${S.name} köpte en röd sommarstuga vid sjön!`);addM('Egen sommarstuga',14,2880);addMem('köpte en sommarstuga',8)}else if(b.dataset.stuga2){start('stuga')}else if(b.dataset.stuga3){if(!S.stuga)return;if(S.act&&S.act.id==='stuga')stopAct(true);S.stuga=0;S.money+=70000;log(`${S.name} sålde sommarstugan för 70 000 kr.`);addM('Sålde stugan',-4,1440)}else if(b.dataset.car2){const N=CARS[S.car+1];if(!N||S.money<N.p||!S.lic)return;S.money-=N.p;S.car++;log(`${S.name} köpte en ${N.n.toLowerCase()}!`);addM('Ny bil',10,1440)}else if(b.dataset.tw){const sel=render.tw||(render.tw={p:true,x:[]}),v=b.dataset.tw;if(v==='p')sel.p=!sel.p;else{const i=sel.x.indexOf(v);if(i>=0)sel.x.splice(i,1);else sel.x.push(v)}render.tw={...sel,x:[...sel.x]}}else if(b.dataset.trip){const t=TRIPS.find(x=>x.k===b.dataset.trip),w=tripSel(),c=tripCost(t,w);if(S.money<c||S.trip||tripAlone(w).length)return;if(S.act)stopAct(true);S.money-=c;S.trip=t.k;S.tripW=w;S.act={id:'trip',left:t.h*60};const who=[w.p?S.partner:null,...w.k].filter(Boolean);log(`${S.name} åkte på semester till ${t.n}${who.length?' med '+who.join(', ').replace(/, ([^,]*)$/,' och $1'):' på egen hand'}.`)}save();render()});
